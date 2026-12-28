@@ -429,7 +429,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
-- On Vercel, photo uploads need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
+- On Vercel, photo uploads need `SUPABASE_SERVICE_ROLE_KEY`, and reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
 - Pages and saves are slow while the database is in Ireland (see the status table).
 - Photos uploaded before the bucket is set up are only on this PC. `npm run storage:copy` copies them.
 - The wards are samples, not the corporation's official list.

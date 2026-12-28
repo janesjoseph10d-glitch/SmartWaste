@@ -27,7 +27,7 @@ export function maxUploadBytes() {
 function bucket() {
   const b = bucketConfig();
   if (!b && process.env.VERCEL) {
-    console.error("[storage] SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set, so photos cannot be stored.");
+    console.error("[storage] SUPABASE_SERVICE_ROLE_KEY is not set, so photos cannot be stored.");
     throw new AppError(503, "Photo uploads are not set up on this site yet. Please try again later.", undefined, "NOT_CONFIGURED");
   }
   return b;

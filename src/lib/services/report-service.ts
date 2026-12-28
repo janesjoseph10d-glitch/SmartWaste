@@ -107,7 +107,7 @@ export async function createReport(user: CurrentUser, input: CreateReportInput, 
     for (const [i, f] of photos.entries()) stored.push(await storeImage(f, photos.length > 1 ? `Photo ${i + 1}` : "Photo"));
   } catch (e) {
     await Promise.all(stored.map((s) => deleteImage(s.fileKey)));
-    if (e instanceof AppError) e.details = { photos: e.message };
+    if (e instanceof AppError && e.status === 400) e.details = { photos: e.message };
     throw e;
   }
 
@@ -605,7 +605,7 @@ export async function completeTask(worker: CurrentUser, taskId: number, completi
   try {
     stored = await storeImage(photo, "After-cleanup photo");
   } catch (e) {
-    if (e instanceof AppError) e.details = { photo: e.message };
+    if (e instanceof AppError && e.status === 400) e.details = { photo: e.message };
     throw e;
   }
   try {

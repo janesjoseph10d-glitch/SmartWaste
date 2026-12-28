@@ -70,7 +70,7 @@ Rate-limit counters are in the `rate_limits` table, so limits hold across server
 
 Both need settings in `.env`, and in Vercel under Project → Settings → Environment Variables. `.env.example` explains each one.
 
-- **Photos**: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The private bucket is made with the first photo.
+- **Photos**: set `SUPABASE_SERVICE_ROLE_KEY`; the project is taken from `DATABASE_URL`. The private bucket is made with the first photo.
   `npm run storage:copy` copies photos already in `storage/uploads/` to it. Without these settings photos stay in that
   folder, and on Vercel, which wipes its disk, uploads are refused.
 - **Password reset emails**: set the `SMTP_*` values and `APP_BASE_URL`. Without them, development prints the link to the

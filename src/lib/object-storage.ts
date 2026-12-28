@@ -1,3 +1,4 @@
+import { databaseUrl } from "@/lib/config";
 import { AppError } from "@/lib/errors";
 
 // Private bucket in Supabase Storage, reached over its REST API with the secret key. The bucket is
@@ -6,9 +7,20 @@ import { AppError } from "@/lib/errors";
 export type Bucket = { url: string; key: string; name: string };
 type Env = Record<string, string | undefined>;
 
+/** Address of the Supabase project the database is in: its name is part of the database address. */
+function projectUrl(env: Env): string | undefined {
+  try {
+    const { username, hostname } = new URL(databaseUrl(env.DATABASE_URL ?? ""));
+    const ref = hostname.endsWith(".pooler.supabase.com") ? /^postgres\.([a-z0-9]+)$/.exec(username)?.[1] : /^db\.([a-z0-9]+)\.supabase\.co$/.exec(hostname)?.[1];
+    return ref && `https://${ref}.supabase.co`;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The bucket's settings, or null when Supabase Storage is not set up here. */
 export function bucketConfig(env: Env = process.env): Bucket | null {
-  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, "") || projectUrl(env);
   const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   return url && key ? { url, key, name: env.SUPABASE_STORAGE_BUCKET?.trim() || "report-photos" } : null;
 }

@@ -118,6 +118,12 @@ describe("Supabase Storage", () => {
     expect(bucketConfig({ SUPABASE_URL: "https://x.supabase.co" })).toBeNull();
     expect(bucketConfig({ SUPABASE_URL: "https://x.supabase.co/", SUPABASE_SERVICE_ROLE_KEY: "k" })).toEqual({ url: "https://x.supabase.co", key: "k", name: "report-photos" });
   });
+  it("finds the project from the database address", () => {
+    const at = (DATABASE_URL: string) => bucketConfig({ DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY: "k" })?.url;
+    expect(at("postgresql://postgres.abc123:p#w@aws-0-eu-west-1.pooler.supabase.com:6543/postgres")).toBe("https://abc123.supabase.co");
+    expect(at("postgresql://postgres:p@db.abc123.supabase.co:5432/postgres")).toBe("https://abc123.supabase.co");
+    expect(at("postgresql://postgres:p@127.0.0.1:5432/sww")).toBeUndefined();
+  });
   it("makes the private bucket with the first photo", async () => {
     serve(answer(400, { message: "Bucket not found" }), answer(200), answer(200));
     await putObject(b, "k.jpg", Buffer.from("x"), "image/jpeg");
