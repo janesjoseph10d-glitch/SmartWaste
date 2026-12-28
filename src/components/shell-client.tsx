@@ -56,7 +56,7 @@ function PressTint() {
   return <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-current transition-opacity duration-300 ${useLinkStatus().pending ? "opacity-10" : "opacity-0"}`} />;
 }
 
-export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; variant?: "top" | "side" | "onBrand"; onNavigate?: () => void }) {
+export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; variant?: "top" | "side"; onNavigate?: () => void }) {
   const active = useActive(item);
   const Icon = ICONS[item.icon] ?? List;
   const base =
@@ -64,9 +64,7 @@ export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; 
       ? "flex h-11 items-center gap-3 rounded-[14px] px-3 text-sm"
       : "flex h-9 items-center rounded-full px-3.5 text-sm whitespace-nowrap";
   const tone =
-    variant === "onBrand"
-      ? active ? "bg-white/20 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]" : "font-semibold text-white hover:bg-white/15 hover:text-white"
-      : active ? "bg-brand-fill bg-(image:--gradient-button) font-semibold text-button-ink shadow-[var(--shadow-button)]" : "font-semibold text-secondary hover:bg-brand-soft hover:text-brand-ink";
+    active ? "bg-brand-fill bg-(image:--gradient-button) font-semibold text-button-ink shadow-[var(--shadow-button)]" : "font-semibold text-secondary hover:bg-brand-soft hover:text-brand-ink";
   return (
     <Link
       href={item.href}
@@ -78,6 +76,94 @@ export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; 
       {variant === "side" && <Icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
       {item.label}
     </Link>
+  );
+}
+
+type Span = { from: number; to: number };
+// Where the droplet was when the header last unmounted, for the same reason as `left` below.
+let dropletAt: (Span & { time: number }) | null = null;
+
+/**
+ * Slides the droplet from `old` to where it now is. The edge in front hurries and overshoots a little, the
+ * one behind follows, so the glass stretches and gathers again. Worked out beforehand and played as a
+ * transform: that keeps running smoothly while the next page is being drawn.
+ */
+function pour(drop: HTMLElement, old: Span, now: Span) {
+  const right = now.from > old.from;
+  const width = now.to - now.from;
+  const lag = Math.min(1, 80 / Math.abs(now.from - old.from)); // or it would cover every link on a long way
+  const steps = 32;
+  const frames = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const x = Math.min(1, t / 0.72) - 1;
+    const front = 1 + 1.9 * x ** 3 + 0.9 * x ** 2;
+    const back = front + ((t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) - front) * lag;
+    const from = old.from + (now.from - old.from) * (right ? back : front);
+    const to = old.to + (now.to - old.to) * (right ? front : back);
+    const squash = 1 - 0.15 * Math.sin(Math.PI * t) + 0.05 * Math.sin(Math.PI * t) * t ** 2;
+    return { transform: `translateX(${(from + to - now.from - now.to) / 2}px) scale(${(to - from) / width}, ${squash})` };
+  });
+  drop.animate(frames, { duration: 560 });
+}
+
+/**
+ * Main links in the desktop header. One droplet of glass slides to a link as soon as it is clicked:
+ * see pour() for how it moves and .glass-nav for how it looks.
+ */
+export function GlassNav({ items }: { items: NavItem[] }) {
+  const path = usePathname();
+  const current = items.findIndex((i) => isActive(i, path));
+  const [shown, tap] = useTappedIndex(current, path);
+  const track = useRef<HTMLDivElement>(null);
+  const droplet = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const box = track.current!;
+    const drop = droplet.current!;
+    const where = (): Span => {
+      const { left: x, right } = drop.getBoundingClientRect(); // as seen, so also half-way through a slide
+      const start = box.getBoundingClientRect().left;
+      return { from: x - start, to: right - start };
+    };
+    const settle = (slide: boolean) => {
+      const link = box.querySelectorAll("a")[shown];
+      if (!link?.offsetWidth) {
+        delete box.dataset.ready; // no page of this menu is open, or the menu is hidden on this screen
+        return;
+      }
+      const old = box.dataset.ready ? where() : dropletAt && Date.now() - dropletAt.time < 1000 ? dropletAt : null;
+      const now = { from: link.offsetLeft, to: link.offsetLeft + link.offsetWidth };
+      drop.getAnimations().forEach((a) => a.cancel());
+      drop.style.left = `${now.from}px`;
+      drop.style.width = `${now.to - now.from}px`;
+      box.dataset.ready = "true";
+      if (slide && old && Math.abs(old.from - now.from) > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) pour(drop, old, now);
+    };
+    settle(true);
+    // Fonts arriving or the window changing size move the links; follow them without sliding.
+    let first = true;
+    const watch = new ResizeObserver(() => {
+      if (!first) settle(false);
+      first = false;
+    });
+    watch.observe(box);
+    return () => {
+      watch.disconnect();
+      dropletAt = box.dataset.ready ? { ...where(), time: Date.now() } : null;
+    };
+  }, [shown]);
+
+  return (
+    <nav aria-label="Main" className="hidden md:block">
+      <div ref={track} className="glass-nav">
+        <span ref={droplet} aria-hidden className="glass-drop" />
+        {items.map((item, i) => (
+          <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined}>
+            {item.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }
 

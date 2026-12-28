@@ -6,7 +6,7 @@ import { changeStamp } from "@/lib/services/update-service";
 import { Avatar } from "./avatar";
 import { Canvas } from "./canopy";
 import { NotificationBell } from "./notification-bell";
-import { AdminMenu, LiveRefresh, LogoutButton, NavLink, PageEnter, PwaRegister, TabBar, type NavItem } from "./shell-client";
+import { AdminMenu, GlassNav, LiveRefresh, LogoutButton, NavLink, PageEnter, PwaRegister, TabBar, type NavItem } from "./shell-client";
 
 const NAV: Record<string, NavItem[]> = {
   CITIZEN: [
@@ -117,11 +117,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
       <TopBar>
         <div className="mx-auto flex h-[68px] max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px]">
           {greeting}
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {nav.map((n) => (
-              <NavLink key={n.href} item={n} variant="onBrand" />
-            ))}
-          </nav>
+          <GlassNav items={nav} />
           <div className="flex items-center gap-2">
             {bell}
             <LogoutButton onBrand />

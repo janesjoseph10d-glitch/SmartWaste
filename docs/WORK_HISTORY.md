@@ -393,6 +393,15 @@ Asked: carry out the 19 fixes in the prompt file, in three groups, and check the
 
 **Checked:** see the status table; also 23 API checks and 19 browser checks on a production build, with a local database and stand-ins for Supabase Storage and the mail server. **Not checked:** the real Supabase bucket and a real mailbox, because their keys are not set yet, and a real phone.
 
+### Session 17 — 28 Dec 2026: logo, sliding glass menu
+
+Asked: publish the new glass logo, icons and splash; make the highlight in the desktop header slide like liquid glass.
+
+- The new logo, app icons and splash are live (`76c8d5c`).
+- The main links for citizens and workers sit in a glass channel. One glass droplet slides to the clicked link, stretching on the way (`GlassNav` in `shell-client.tsx`, `.glass-nav` in `glass.css`). It does not slide with reduced motion on. Phones keep their tab bar.
+
+**Checked:** unit tests, type-check, lint and build; in Chrome, every link, a click during a slide, 768 and 1280 pixels, reduced motion and reduced transparency. Not checked: Safari and Firefox.
+
 ## How to run
 
 ```bash
