@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { databaseProblem, missingSettings } from "@/lib/config";
+import { databaseProblem, databaseUrl, missingSettings } from "@/lib/config";
 
 const good = { DATABASE_URL: "postgresql://u:p@host:6543/postgres", SESSION_SECRET: "x".repeat(32) };
 
@@ -26,4 +26,16 @@ describe("naming a database problem", () => {
     ["Please make sure to provide valid database credentials", pooled, "password-wrong"],
     ["Please make sure your database server is running at `x`.", pooled, "unreachable"],
   ])("%s", (message, url, reason) => expect(databaseProblem(message, url)).toBe(reason));
+});
+
+describe("reading the database address", () => {
+  const at = (pw: string) => `postgresql://postgres.abc:${pw}@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connect_timeout=30`;
+  it("leaves a correct address alone", () => expect(databaseUrl(at("p%40ss%23word-1!"))).toBe(at("p%40ss%23word-1!")));
+  it.each(["a#b", "a/b", "a@b", "a?b", "a:b", "a%b", "[a]", "a#b@c/d"])("encodes the password %s", (pw) => {
+    const url = new URL(databaseUrl(at(pw)));
+    expect(decodeURIComponent(url.password)).toBe(pw);
+    expect(url.host).toBe("aws-0-eu-west-1.pooler.supabase.com:6543");
+  });
+  it("drops quotes and spaces around it", () => expect(databaseUrl(` "${at("x")}" `)).toBe(at("x")));
+  it("stays empty when there is none", () => expect(databaseUrl("")).toBe(""));
 });

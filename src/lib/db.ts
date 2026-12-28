@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "@prisma/client";
+import { databaseUrl } from "@/lib/config";
 
 // Reuse one client across hot reloads in development.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -9,7 +10,9 @@ const wasClosed = (e: unknown) =>
   (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P1017") || (e instanceof Prisma.PrismaClientUnknownRequestError && /"57P0[1-3]"/.test(e.message));
 
 function createClient() {
+  const url = databaseUrl();
   const client = new PrismaClient({
+    ...(url && { datasourceUrl: url }),
     // The database is remote, so a multi-step save needs longer than the 5 s default.
     transactionOptions: { maxWait: 10_000, timeout: 30_000 },
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
