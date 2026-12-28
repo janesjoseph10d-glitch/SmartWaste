@@ -129,84 +129,99 @@ function ReportTicket() {
   ];
   return (
     <figure className="relative mx-auto w-full max-w-[520px]" aria-label="Example of a filed report">
-      <div aria-hidden className="ticket-glow" />
-      <div className="ticket on-light enter [animation-delay:80ms]">
-        <div className="ticket-map h-52 sm:h-60">
+      <Aurora />
+      <div className="ticket enter p-3 [animation-delay:80ms] sm:p-4">
+        <div className="ticket-map aspect-[2/1]">
           <WardMap />
-          <span className="ticket-chip absolute left-3 top-3 px-2 py-1 text-xs">Example report · Vyttila</span>
+          <span className="ticket-chip absolute left-2.5 top-2.5 px-2 py-1 text-xs">Example report · Vyttila</span>
         </div>
-        <div className="ticket-body pad">
-          <p className="flex items-center gap-1 font-mono text-xs font-medium">
-            <MapPin aria-hidden size={13} strokeWidth={1.75} className="text-brand" />
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
+          <p className="flex items-center gap-1.5 font-mono text-xs font-medium">
+            <MapPin aria-hidden size={14} strokeWidth={1.75} />
             SWW-261216-K4P2QX
           </p>
-          <p className="mt-4 text-[15px] font-medium">Plastic · Medium (a handcart load)</p>
-          <p className="text-sm text-muted">Near Vyttila bus stop, opposite the pharmacy</p>
-          <ol className="mt-5 space-y-3 border-t border-border-strong pt-5">
-            {timeline.map((x, i) => (
-              <li key={x.s} className="relative flex items-center gap-3 text-sm">
-                {i < timeline.length - 1 && <span aria-hidden className={`ticket-line ${timeline[i + 1].done ? "ticket-line-done" : ""}`} />}
-                <span aria-hidden style={{ "--delay": `${900 + i * 220}ms` } as React.CSSProperties} className={`step-dot ticket-dot ${x.done ? "ticket-dot-done" : ""}`} />
-                <span className={x.done ? "text-foreground" : "text-muted"}>{x.s}</span>
-                <span className="ml-auto font-mono text-xs text-muted tabular-nums">{x.t}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="ticket-badge flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-amber" />
+            In Progress
+          </p>
         </div>
+        <p className="mt-3 text-[15px] font-semibold">Plastic · Medium (a handcart load)</p>
+        <p className="text-sm text-muted">Near Vyttila bus stop, opposite the pharmacy</p>
+        <ol className="mt-5 space-y-3 border-t border-border pb-1 pt-5">
+          {timeline.map((x, i) => (
+            <li key={x.s} className="flex items-center gap-3 text-sm">
+              <span aria-hidden style={{ "--delay": `${900 + i * 220}ms` } as React.CSSProperties} className={`step-dot ticket-dot ${x.done ? "ticket-dot-done" : ""}`} />
+              <span>{x.s}</span>
+              <span className="ml-auto font-mono text-xs text-muted tabular-nums">{x.t}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </figure>
   );
 }
 
-/**
- * A quiet street-map fragment: backwater, roads, a ward boundary and the reported pin. It has no
- * ground of its own, so the glass shows through. The drawing is taller than its box: below y=240 the
- * two main roads carry on, fading, under the frosted text panel. YMax keeps that seam on the box's edge.
- */
+/** Ribbons of teal, blue and gold light behind the ticket, for its glass to pick up. */
+function Aurora() {
+  return (
+    <div aria-hidden className="ticket-aurora">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="h-full w-full">
+        <rect width="1000" height="1000" fill="#0d3f47" />
+        <ellipse cx="60" cy="800" rx="330" ry="260" fill="#0a3558" />
+        <ellipse cx="330" cy="690" rx="250" ry="130" fill="#1583a0" />
+        <path d="M560 0 C 640 160, 420 300, 60 420 L 0 480 L 0 330 C 220 260, 470 180, 480 0Z" fill="#0f7d6c" />
+        <path d="M600 0 L 1000 0 L 1000 240 C 860 330, 700 300, 600 0Z" fill="#17a385" />
+        <path d="M1000 190 C 880 280, 780 400, 560 475 C 660 535, 820 525, 1000 490Z" fill="#d99a55" />
+        <path d="M930 350 C 830 410, 760 450, 640 480 C 730 505, 830 490, 930 440Z" fill="#f3cf8d" />
+        <ellipse cx="470" cy="385" rx="120" ry="45" fill="#3cc7b4" />
+        <path d="M250 440 C 420 480, 400 860, 610 860 C 770 860, 760 660, 900 600" fill="none" stroke="#2fc0a8" strokeWidth="70" strokeOpacity="0.8" />
+        <ellipse cx="610" cy="720" rx="110" ry="80" fill="#0e4340" />
+        <path d="M1000 640 C 880 660, 820 780, 780 1000 L 1000 1000Z" fill="#0c4a40" />
+      </svg>
+    </div>
+  );
+}
+
+/** A quiet street-map fragment on clear glass: backwater, roads, a ward boundary and the reported pin. */
 function WardMap() {
   return (
-    <svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+    <svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
-        <clipPath id="ticket-map-clip"><rect x="-200" y="-100" width="920" height="340" /></clipPath>
-        <linearGradient id="ticket-road-fade" gradientUnits="userSpaceOnUse" x1="0" y1="240" x2="0" y2="410">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        <linearGradient id="ticket-pin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff8674" />
+          <stop offset="0.45" stopColor="#ee4a41" />
+          <stop offset="1" stopColor="#c22a2c" />
         </linearGradient>
-        <linearGradient id="ticket-pin" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff6a33" />
-          <stop offset="1" stopColor="#e8430f" />
-        </linearGradient>
+        <radialGradient id="ticket-heat">
+          <stop offset="0" stopColor="#f0453f" stopOpacity="0.75" />
+          <stop offset="0.55" stopColor="#f0453f" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#f0453f" stopOpacity="0.06" />
+        </radialGradient>
       </defs>
-      <g clipPath="url(#ticket-map-clip)">
-        <path d="M190 -10 L 330 -10 L 150 250 L 60 250Z" fill="#fff" fillOpacity="0.07" />
-        <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="#fff" fillOpacity="0.36" />
-        <path d="M-60 206 L 0 196 C 90 170, 150 214, 240 190 S 400 150, 520 178 L 580 192 L 580 250 L -60 250Z" fill="#92dcd0" fillOpacity="0.94" />
-        <g stroke="#6fbfa0" strokeOpacity="0.7" fill="#7fcfae" fillOpacity="0.5">
-          <rect x="170" y="140" width="46" height="30" rx="4" />
-          <rect x="330" y="20" width="50" height="40" rx="4" />
-          <rect x="16" y="62" width="40" height="34" rx="4" />
-          <rect x="340" y="128" width="36" height="28" rx="4" />
-        </g>
-        <g stroke="#eef7f5" strokeOpacity="0.82" strokeLinecap="round" fill="none">
-          <path d="M-60 121 L -10 120 C 120 110, 260 132, 530 96 L 580 88" strokeWidth="11" />
-          <path d="M300 -10 C 290 70, 318 140, 296 250" strokeWidth="9" />
-          <path d="M60 -10 L 150 250" strokeWidth="6" />
-          <path d="M400 -10 C 420 60, 380 120, 470 190" strokeWidth="6" />
-          <path d="M-60 34 L -10 40 C 100 56, 200 30, 300 48" strokeWidth="5" />
-        </g>
-        <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="none" stroke="#1f7a68" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="6 4" />
-        <circle cx="302" cy="104" r="34" fill="#fff" fillOpacity="0.4" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.25" />
-        <circle className="pin-ripple" cx="302" cy="104" r="34" fill="none" stroke="#fff" strokeWidth="2" opacity="0" />
-        <g transform="translate(302 104)">
-          <g className="pin-fall ticket-pin">
-            <path d="M0 0 C -10 -12, -12 -18, -12 -24 A 12 12 0 1 1 12 -24 C 12 -18, 10 -12, 0 0Z" fill="url(#ticket-pin)" stroke="#ffe9df" strokeWidth="2.25" />
-            <circle cx="0" cy="-24" r="4" fill="#ffe9df" />
-          </g>
-        </g>
+      <path d="M0 196 C 90 170, 150 214, 240 190 S 400 150, 520 178 L520 240 L0 240Z" fill="#4fbfc9" fillOpacity="0.55" />
+      <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="#fff" fillOpacity="0.3" />
+      <g stroke="#5fb596" strokeOpacity="0.6" fill="#86d3b4" fillOpacity="0.5">
+        <rect x="170" y="140" width="46" height="30" rx="4" />
+        <rect x="330" y="20" width="50" height="40" rx="4" />
+        <rect x="16" y="62" width="40" height="34" rx="4" />
+        <rect x="340" y="128" width="36" height="28" rx="4" />
       </g>
-      <g stroke="url(#ticket-road-fade)" fill="none">
-        <path d="M146.5 240 C 165 300, 190 345, 236 378" strokeWidth="6" />
-        <path d="M298 240 C 288 310, 262 360, 200 410" strokeWidth="9" />
+      <g stroke="#f4fbfa" strokeOpacity="0.85" strokeLinecap="round" fill="none">
+        <path d="M-10 120 C 120 110, 260 132, 530 96" strokeWidth="11" />
+        <path d="M300 -10 C 290 70, 318 140, 296 250" strokeWidth="9" />
+        <path d="M60 -10 L 150 250" strokeWidth="6" />
+        <path d="M400 -10 C 420 60, 380 120, 470 190" strokeWidth="6" />
+        <path d="M-10 40 C 100 56, 200 30, 300 48" strokeWidth="5" />
+      </g>
+      <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="none" stroke="#3d8f80" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="6 4" />
+      <circle cx="302" cy="106" r="35" fill="url(#ticket-heat)" stroke="#d8655c" strokeOpacity="0.45" strokeWidth="1.25" />
+      <circle className="pin-ripple" cx="302" cy="106" r="35" fill="none" stroke="#e8564d" strokeWidth="2" opacity="0" />
+      <g transform="translate(302 106) scale(1.15)">
+        <g className="pin-fall ticket-pin">
+          <path d="M0 0 C -10 -12, -13 -18, -13 -24 A 13 13 0 1 1 13 -24 C 13 -18, 10 -12, 0 0Z" fill="url(#ticket-pin)" />
+          <path d="M-10.5 -25 A 10.5 10.5 0 0 1 0 -34.8" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="0" cy="-24" r="5.2" fill="#f6f4f2" />
+        </g>
       </g>
     </svg>
   );

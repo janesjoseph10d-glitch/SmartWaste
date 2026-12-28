@@ -110,75 +110,67 @@ html:has(.canvas-dark) body {
 }
 
 /*
- * Example report on the start page: one frosted sheet over the deep canvas. The map half is smoky
- * glass, the text half milky enough to read on (4.5:1 or better at its darkest corner).
+ * Example report on the start page: a sheet of dark, clear glass with the map set into it as a paler
+ * pane. The tint deepens downwards so white text stays readable over the light behind (4.5:1 or better).
  */
 .ticket {
-  --foreground: #12332f;
-  --muted: #2f4d48;
-  --border-strong: rgba(47, 96, 92, 0.3);
+  --muted: #e2efec;
+  --border: rgba(255, 255, 255, 0.26);
   position: relative;
-  overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: 0 24px 56px rgba(2, 30, 26, 0.42), 0 4px 12px rgba(2, 30, 26, 0.2);
-}
-/* Light behind the sheet, for the glass to pick up. */
-.ticket-glow {
-  position: absolute;
-  inset: -56px;
-  pointer-events: none;
   background:
-    radial-gradient(38% 34% at 88% 22%, rgba(45, 212, 160, 0.5) 0%, transparent 100%),
-    radial-gradient(34% 30% at 8% 78%, rgba(20, 184, 166, 0.42) 0%, transparent 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.07) 100%),
+    linear-gradient(180deg, rgba(20, 52, 58, 0.2) 34%, rgba(20, 52, 58, 0.58) 48%, rgba(20, 52, 58, 0.54) 100%);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: 0 24px 56px rgba(2, 24, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+/* Fades out on every side, so the light has no edge against the canvas. */
+.ticket-aurora {
+  position: absolute;
+  inset: -72px;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+.ticket-aurora svg {
+  filter: blur(16px);
 }
 .ticket-map {
   position: relative;
-  background: linear-gradient(100deg, rgba(160, 181, 196, 0.82) 0%, rgba(142, 178, 184, 0.76) 42%, rgba(124, 205, 178, 0.74) 100%);
-}
-.ticket-body {
-  position: relative;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.7);
-  background:
-    radial-gradient(60% 55% at 100% 0%, rgba(134, 214, 190, 0.55) 0%, transparent 100%),
-    linear-gradient(125deg, rgba(244, 249, 249, 0.95) 0%, rgba(228, 240, 239, 0.91) 45%, rgba(178, 208, 207, 0.88) 100%);
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(206, 217, 222, 0.72) 0%, rgba(214, 232, 230, 0.68) 50%, rgba(224, 246, 234, 0.62) 100%);
+  box-shadow: 0 8px 20px rgba(2, 30, 32, 0.24);
 }
 .ticket-chip {
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 8px;
-  background: rgba(236, 244, 245, 0.82);
-  color: var(--foreground);
-  box-shadow: 0 4px 12px rgba(2, 44, 34, 0.14);
+  background: rgba(226, 235, 236, 0.86);
+  color: #23423f;
+  box-shadow: 0 3px 10px rgba(2, 44, 34, 0.16);
+}
+.ticket-badge {
+  border: 1px solid rgba(255, 246, 228, 0.7);
+  background: linear-gradient(100deg, #f6e2bd 0%, #ebc9a3 100%);
+  color: var(--warning-ink);
+  box-shadow: 0 3px 10px rgba(60, 36, 8, 0.22);
 }
 .ticket-pin {
-  filter: drop-shadow(0 3px 5px rgba(214, 62, 12, 0.5));
+  filter: drop-shadow(0 2px 3px rgba(130, 20, 20, 0.4));
 }
 .ticket-dot {
-  position: relative;
   flex: none;
-  width: 12px;
-  height: 12px;
-  border: 2px solid #9db5b3;
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgba(220, 235, 232, 0.6);
   border-radius: 999px;
 }
 .ticket-dot-done {
-  border-color: #0f9f72;
-  background: #0f9f72;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
-}
-/* From the foot of one dot to the head of the next: a row plus the 12px gap, less the dot. */
-.ticket-line {
-  position: absolute;
-  top: calc(50% + 6px);
-  left: 5px;
-  width: 2px;
-  height: 100%;
-  background: rgba(120, 155, 152, 0.4);
-}
-.ticket-line-done {
-  background: rgba(16, 165, 118, 0.55);
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.45);
+  border-color: #34c98a;
+  background: #34c98a;
+  box-shadow: 0 0 8px rgba(52, 201, 138, 0.5);
 }
 
 /* Fallback for devices without blur, or people who ask for less transparency: solid surfaces. */
@@ -190,7 +182,7 @@ html:has(.canvas-dark) body {
     background: #f0fdf4;
   }
   .ticket {
-    background: #dcebe9;
+    background: #2a5559;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -203,8 +195,11 @@ html:has(.canvas-dark) body {
     backdrop-filter: none;
   }
   .ticket {
-    background: #dcebe9;
+    background: #2a5559;
     backdrop-filter: none;
+  }
+  .ticket-aurora {
+    display: none;
   }
   .panel-brand,
   .panel-dark {
