@@ -39,7 +39,7 @@
 .stagger > :nth-child(11) { animation-delay: 330ms; }
 /* Clickable card: lifts on hover (pointer devices), presses on tap. */
 .lift {
-  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease), --glow 500ms var(--ease);
 }
 @media (hover: hover) {
   .lift:hover {
@@ -124,8 +124,9 @@
     transform: translateY(-8px) scale(0.95);
   }
 }
-/* Leaves on the hero panels move as if in a light breeze. */
+/* The leaf on an empty list moves as if in a light breeze. */
 .sway {
+  transform-origin: 20% 90%;
   animation: sway 7s ease-in-out infinite alternate;
 }
 @keyframes sway {
@@ -251,11 +252,52 @@
   .pop-in {
     animation: pop-in 300ms var(--ease) backwards;
   }
-  /* Plants at the foot of the sign-in and success screens. */
-  .meadow-plant {
-    transform-origin: 0 0;
-    animation: sway 6s ease-in-out infinite alternate;
+  /* The canopy. Front leaves swing about their stems, each at its own pace; light and pollen drift. */
+  .front-leaf > div {
+    animation: breeze 9s ease-in-out infinite alternate;
   }
+  .front-leaf-b > div {
+    animation-duration: 11s;
+    animation-delay: -4s;
+  }
+  .front-leaf-c > div {
+    animation-duration: 7.5s;
+    animation-delay: -2s;
+  }
+  .canopy-light {
+    animation: light-drift 14s ease-in-out infinite alternate;
+  }
+  .pollen span {
+    animation: pollen 16s ease-in-out infinite;
+  }
+  .pollen :nth-child(3n + 1) { animation-duration: 21s; animation-delay: -7s; }
+  .pollen :nth-child(3n + 2) { animation-duration: 18s; animation-delay: -12s; }
+  /* Opening the start page or sign-in: the leaves hang across the view, then part. */
+  .canvas-opening .front-leaf {
+    animation: part 1700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .canvas-opening .front-leaf-a { --from: -34vw 24vh; --turn: 26deg; }
+  .canvas-opening .front-leaf-b { --from: 34vw -26vh; --turn: 24deg; }
+  .canvas-opening .front-leaf-c { --from: -26vw -30vh; --turn: -28deg; }
+  .canvas-opening .canopy {
+    animation: settle 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  /*
+   * Glass arrives panel by panel, with light crossing it once. The page wrapper itself must not fade:
+   * a see-through parent switches off the blur of everything inside it until it is done.
+   */
+  .on-dark .enter:not(.card) {
+    animation: none;
+  }
+  .on-dark .enter:not(.card) > :not(.card, .panel-brand, :has(.card, .panel-brand)) {
+    animation: rise 480ms var(--ease) backwards;
+  }
+  .on-dark .enter:not(.card) :is(.card:not(.lift, .reveal), .panel-brand),
+  .on-dark .card.enter {
+    animation: glass-in 640ms var(--ease) backwards, sheen 1300ms ease-out 260ms backwards;
+  }
+  .on-dark .enter:not(.card) .card ~ .card { animation-delay: 90ms, 380ms; }
+  .on-dark .enter:not(.card) .card ~ .card ~ .card { animation-delay: 180ms, 500ms; }
   @supports (animation-timeline: view()) {
     /* Line between the steps on the start page: drawn as it scrolls up. */
     .line-draw {
@@ -270,6 +312,35 @@
       animation-range: entry 0% entry min(100%, 90px);
     }
   }
+}
+@keyframes breeze {
+  from { transform: rotate(-2.6deg) scaleY(0.985); }
+  50% { transform: rotate(0.6deg) scaleY(1); }
+  to { transform: rotate(3.2deg) scaleY(0.97); }
+}
+@keyframes light-drift {
+  from { opacity: 0.55; transform: rotate(-3deg); }
+  to { opacity: 1; transform: rotate(4deg); }
+}
+@keyframes pollen {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.5; }
+  50% { opacity: 0.2; transform: translate(-38px, 46px); }
+  75% { opacity: 0.45; }
+  99% { opacity: 0; transform: translate(-84px, 110px); }
+}
+@keyframes part {
+  from { translate: var(--from); rotate: calc(var(--r) + var(--turn)); scale: 1.35; }
+}
+@keyframes settle {
+  from { scale: 1.12; filter: brightness(0.45); }
+}
+@keyframes glass-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+}
+@keyframes sheen {
+  from { --sheen: -30%; }
+  to { --sheen: 130%; }
 }
 @keyframes pin-drop {
   from { opacity: 0; transform: translateY(-34px) rotate(-45deg); }
@@ -318,10 +389,6 @@
     justify-content: center;
     pointer-events: none;
     animation: splash-out 350ms var(--ease) 850ms forwards;
-  }
-  .splash .meadow {
-    position: absolute;
-    inset: auto 0 0;
   }
   .splash img {
     border-radius: 32px;

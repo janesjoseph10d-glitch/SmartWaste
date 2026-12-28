@@ -20,7 +20,7 @@ function Tiles({ onTrouble }: { onTrouble: (failed: boolean) => void }) {
 function TileWarning({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <div role="status" className="absolute inset-x-2 top-2 z-[500] rounded-md bg-warning-soft px-3 py-2 text-xs text-warning-ink shadow">
+    <div role="status" className="on-light absolute inset-x-2 top-2 z-[500] rounded-md bg-warning-soft px-3 py-2 text-xs text-warning-ink shadow">
       Map tiles could not be loaded (offline or provider unavailable). Locations are still recorded and shown as coordinates.
     </div>
   );

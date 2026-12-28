@@ -4,6 +4,7 @@
  * Two token scopes share the same names, so components never need to know where they sit:
  *   light  :root, .card, .on-light                          forest text on mint and white glass
  *   dark   .on-dark, .panel-dark, .panel-brand, .brand-band white text on deep emerald
+ *   canopy .on-dark and the panels in it                    white text on clear glass over dark leaves
  */
 :root {
   color-scheme: light;
@@ -24,20 +25,6 @@
   --amber: #f59e0b;
   --error: #dc2626;
   --info: #0ea5a4;
-  /* soft fills behind status messages, and the darker text each one carries (all 4.5:1 or better) */
-  --success-soft: #dcfce7;
-  --success-ink: #14532d;
-  --warning-soft: #fef3c7;
-  --warning-ink: #78350f;
-  --danger-soft: #fee2e2;
-  --danger-ink: #991b1b;
-  --info-soft: #d5f5f3;
-  --info-ink: #115e59;
-  --leaf-soft: #ecfccb;
-  --leaf-ink: #3f6212;
-  --neutral-soft: #e1efe8;
-  --neutral-ink: #3d5e51;
-  --brand-fill: var(--emerald);
 }
 
 @layer components {
@@ -64,6 +51,20 @@
     --series-neutral: #a7c9b7;
     --grid: rgba(6, 78, 59, 0.08);
     --button-ink: #ffffff;
+    --brand-fill: var(--emerald);
+    /* soft fills behind status messages, and the darker text each one carries (all 4.5:1 or better) */
+    --success-soft: #dcfce7;
+    --success-ink: #14532d;
+    --warning-soft: #fef3c7;
+    --warning-ink: #78350f;
+    --danger-soft: #fee2e2;
+    --danger-ink: #991b1b;
+    --info-soft: #d5f5f3;
+    --info-ink: #115e59;
+    --leaf-soft: #ecfccb;
+    --leaf-ink: #3f6212;
+    --neutral-soft: #e1efe8;
+    --neutral-ink: #3d5e51;
     color: var(--foreground);
   }
   .on-dark,
@@ -90,6 +91,43 @@
     --series-neutral: rgba(167, 201, 183, 0.75);
     --grid: rgba(255, 255, 255, 0.14);
     --button-ink: #022c22;
+    color: var(--foreground);
+  }
+  /* Citizen, worker, sign-in and start screens. Written after the scopes above, and one class stronger for panels. */
+  .on-dark,
+  .on-dark .card,
+  .on-dark .panel-brand,
+  .on-dark .brand-band {
+    --background: #0a1c10;
+    --surface: rgba(255, 255, 255, 0.08);
+    --raised: rgba(255, 255, 255, 0.11);
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23dcebd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    --field: rgba(255, 255, 255, 0.07);
+    --foreground: #f7fbf3;
+    --secondary: #d3e2ca;
+    --muted: #c3d5ba;
+    --border: rgba(236, 250, 224, 0.17);
+    --border-strong: rgba(236, 250, 224, 0.32);
+    --brand: #d3f0b4;
+    --brand-soft: rgba(222, 247, 196, 0.16);
+    --brand-ink: #eefade;
+    --brand-fill: #cdeeaa;
+    --danger: #ffc2bb;
+    --warning: #ffe0a0;
+    --priority-high: #ffd0a6;
+    --button-ink: #10290f;
+    --success-soft: rgba(110, 220, 130, 0.2);
+    --success-ink: #cdf7cf;
+    --warning-soft: rgba(245, 180, 60, 0.22);
+    --warning-ink: #ffe3a8;
+    --danger-soft: rgba(248, 113, 105, 0.24);
+    --danger-ink: #ffd6d1;
+    --info-soft: rgba(80, 210, 200, 0.2);
+    --info-ink: #c9f6ef;
+    --leaf-soft: rgba(170, 230, 70, 0.2);
+    --leaf-ink: #e4f8b8;
+    --neutral-soft: rgba(255, 255, 255, 0.14);
+    --neutral-ink: #e2ecdc;
     color: var(--foreground);
   }
 }

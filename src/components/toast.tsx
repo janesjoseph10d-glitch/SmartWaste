@@ -37,9 +37,9 @@ export function Toast({ title, children, duration = 7000, onClose }: { title: st
       <div
         role="status"
         aria-live="polite"
-        className={`on-light pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-[20px] bg-surface p-4 shadow-[var(--shadow-float)] ring-1 ring-brand/15 transition-[transform,opacity] duration-300 ease-out ${shown && !leaving ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"}`}
+        className={`card card-solid pointer-events-auto flex w-full max-w-md items-start gap-3 p-4 transition-[transform,opacity] duration-300 ease-out ${shown && !leaving ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"}`}
       >
-        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-fill text-white">
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-fill text-button-ink">
           <CheckCircle2 size={22} strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">

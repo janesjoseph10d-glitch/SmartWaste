@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
-import { Meadow } from "@/components/leaf-art";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#022c22",
+  themeColor: "#0a1c10",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -29,10 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
-        <div aria-hidden className="splash backdrop-brand">
+        <div aria-hidden className="splash canopy">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={132} height={132} />
-          <Meadow tone="dark" />
         </div>
       </body>
     </html>

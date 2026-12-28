@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Logo } from "@/components/app-shell";
+import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
 
 export const metadata = { title: "Privacy notice" };
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen">
+    <div className="on-dark min-h-screen">
+      <Canvas dark />
       <header className="brand-band relative z-10">
         <div className="mx-auto flex h-16 max-w-3xl items-center px-4"><Logo onBrand /></div>
       </header>

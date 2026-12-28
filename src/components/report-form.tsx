@@ -8,7 +8,6 @@ import { CameraCapture, canUseLiveCamera } from "@/components/camera-capture";
 import { LocationPickerMap } from "@/components/map";
 import { Toast } from "@/components/toast";
 import { FormMessage } from "@/components/form-message";
-import { Meadow, Sprig } from "@/components/leaf-art";
 import { SEVERITY_BANDS, SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { Button, LinkSpinner } from "@/components/button";
 
@@ -227,8 +226,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
         Reference <span className="font-mono font-semibold text-foreground">{done.referenceNo}</span>. We&apos;ll notify you as it moves to cleanup.
       </Toast>
       <div className="card relative mx-auto max-w-xl overflow-hidden text-center" role="status">
-        <Sprig className="pointer-events-none absolute -left-10 -top-12 w-36 rotate-[150deg] opacity-25" />
-        <div className="relative px-6 pt-10 sm:px-8">
+        <div className="relative px-6 py-10 sm:px-8">
           <svg aria-hidden viewBox="0 0 96 96" className="mx-auto h-24 w-24" fill="none">
             <circle className="tick-disc" cx="48" cy="48" r="46" fill="var(--mint)" />
             <circle className="tick-disc" cx="48" cy="48" r="34" fill="var(--emerald)" />
@@ -237,7 +235,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
           </svg>
           <h2 className="mt-4 text-[26px] font-bold leading-tight">Report submitted</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Staff will review it shortly. You will get a notification each time its status changes.</p>
-          <div className="mt-4 rounded-[var(--radius-tile)] border border-eco/30 bg-mint/50 px-4 py-3">
+          <div className="mt-4 rounded-[var(--radius-tile)] border border-border bg-surface px-4 py-3">
             <p className="text-xs text-muted">Your reference number</p>
             <p className="mt-1 select-all font-mono text-[21px] font-semibold text-foreground">{done.referenceNo}</p>
           </div>
@@ -246,7 +244,6 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             <button type="button" className="btn-secondary min-h-12" onClick={() => window.location.reload()}>Report another</button>
           </div>
         </div>
-        <Meadow className="mt-6 h-auto" />
       </div>
       </>
     );
@@ -279,16 +276,16 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             </div>
           ))}
           {photos.length < MAX_PHOTOS && (
-            <div className={`flex w-full flex-col gap-2 ${photos.length === 0 ? "items-stretch rounded-[var(--radius-tile)] border-2 border-dashed border-eco/50 bg-mint/40 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:p-6" : "sm:w-auto"}`}>
+            <div className={`flex w-full flex-col gap-2 ${photos.length === 0 ? "items-stretch rounded-[var(--radius-tile)] border-2 border-dashed border-border-strong bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:p-6" : "sm:w-auto"}`}>
               {photos.length === 0 && (
-                <span aria-hidden className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-white text-brand shadow-[var(--shadow-sm)] sm:mx-0 sm:mb-0 sm:mr-2">
+                <span aria-hidden className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-raised text-brand sm:mx-0 sm:mb-0 sm:mr-2">
                   <Camera size={24} strokeWidth={1.75} />
                 </span>
               )}
               <button type="button" className="btn-primary" onClick={openCamera} disabled={busy}>
                 <Camera aria-hidden size={16} strokeWidth={1.75} />Take photo
               </button>
-              <button type="button" className="btn-mint" onClick={() => galleryRef.current?.click()} disabled={busy}>
+              <button type="button" className="btn-secondary" onClick={() => galleryRef.current?.click()} disabled={busy}>
                 <ImagePlus aria-hidden size={16} strokeWidth={1.75} />Choose from gallery
               </button>
             </div>
@@ -374,7 +371,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
                 <input type="radio" name="category" value={v} checked={on} onChange={() => setCategoryId(v)} className="sr-only" />
                 <span
                   aria-hidden
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "tab-hop bg-brand-fill text-white" : "bg-raised text-brand"}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "tab-hop bg-brand-fill text-button-ink" : "bg-raised text-brand"}`}
                 >
                   <Icon size={19} strokeWidth={1.9} />
                 </span>
@@ -384,7 +381,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
                 </span>
                 <span
                   aria-hidden
-                  className={`absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-all duration-200 ${on ? "scale-100 border-brand bg-brand-fill text-white" : "scale-90 border-border-strong bg-surface text-transparent"}`}
+                  className={`absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-all duration-200 ${on ? "scale-100 border-brand bg-brand-fill text-button-ink" : "scale-90 border-border-strong bg-surface text-transparent"}`}
                 >
                   <Check size={12} strokeWidth={3} />
                 </span>

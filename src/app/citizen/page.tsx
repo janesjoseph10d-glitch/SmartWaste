@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Camera, ChevronRight, CircleSlash, List, Sparkles, Truck } from "lucide-react";
 import { ReportCards } from "@/components/report-cards";
-import { Sprig } from "@/components/leaf-art";
 import { StatCard } from "@/components/stat-card";
 import { EmptyState } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
@@ -33,12 +32,11 @@ export default async function CitizenDashboard() {
   return (
     <>
       <section className="panel-brand relative overflow-hidden pad">
-        <Sprig className="pointer-events-none absolute -right-8 -top-14 w-44 rotate-[205deg] opacity-20 sm:right-6 sm:opacity-45 sm:w-60 sway" />
         <div className="relative">
         <h1 className="page-title">Welcome back</h1>
         <p className="mt-1.5 max-w-[17rem] text-sm leading-5 text-muted sm:max-w-md">Spotted waste in a public place? Add a photo and a pin, and follow it until it is cleaned up.</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/citizen/reports/new" className="btn-white"><LinkSpinner /><Camera aria-hidden size={18} strokeWidth={1.75} />Report waste</Link>
+          <Link href="/citizen/reports/new" className="btn-primary"><LinkSpinner /><Camera aria-hidden size={18} strokeWidth={1.75} />Report waste</Link>
           <Link href="/citizen/reports" className="btn-secondary"><LinkSpinner /><List aria-hidden size={18} strokeWidth={1.75} />My reports</Link>
         </div>
       {total > 0 && (

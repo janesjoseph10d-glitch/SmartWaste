@@ -63,7 +63,7 @@ export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; 
       : "flex h-9 items-center rounded-full px-3.5 text-sm whitespace-nowrap";
   const tone =
     variant === "onBrand"
-      ? active ? "bg-white font-semibold text-forest" : "font-semibold text-white hover:bg-white/15 hover:text-white"
+      ? active ? "bg-white/20 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]" : "font-semibold text-white hover:bg-white/15 hover:text-white"
       : active ? "bg-brand-fill bg-(image:--gradient-button) font-semibold text-button-ink shadow-[var(--shadow-button)]" : "font-semibold text-secondary hover:bg-brand-soft hover:text-brand-ink";
   return (
     <Link
@@ -115,7 +115,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="on-light glass-bar fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto rounded-full px-3 md:hidden"
+      className="glass-bar fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto rounded-full px-3 md:hidden"
       style={{ maxWidth: tabs * 112 }}
     >
       <div className="relative">
@@ -125,7 +125,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
           className={`absolute left-0 top-2 flex justify-center transition-[translate,opacity] duration-[420ms] ease-out ${shown < 0 ? "opacity-0" : "opacity-100"}`}
           style={{ width: `${100 / tabs}%`, translate: `${Math.max(0, shown) * 100}% 0` }}
         >
-          <span key={shown} className="disc-stretch h-10 w-10 rounded-full bg-emerald bg-(image:--gradient-button) shadow-[0_0_0_4px_rgba(16,185,129,0.2),var(--shadow-button)]" />
+          <span key={shown} className="disc-stretch h-10 w-10 rounded-full bg-brand-fill bg-(image:--gradient-button) shadow-[var(--shadow-button)]" />
         </span>
         <ul className="relative grid" style={{ gridTemplateColumns: `repeat(${tabs}, minmax(0, 1fr))` }}>
           {items.map((item, i) => {
@@ -133,8 +133,8 @@ export function TabBar({ items }: { items: NavItem[] }) {
             const Icon = ICONS[item.icon] ?? List;
             return (
               <li key={item.href}>
-                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-[72px] flex-col items-center gap-1 pt-2 text-xs text-forest max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
-                  <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-white" : "text-forest/80"}`}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-[72px] flex-col items-center gap-1 pt-2 text-xs text-foreground max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
+                  <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-button-ink" : "text-secondary"}`}>
                     <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
                   </span>
                   <span className="whitespace-nowrap">{item.short ?? item.label}</span>

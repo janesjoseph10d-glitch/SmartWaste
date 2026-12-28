@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, MapPin, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, Leaf, MapPin, XCircle } from "lucide-react";
 import { STATUS_LABELS, type ReportStatus } from "@/lib/constants";
 import { LinkSpinner } from "@/components/button";
-import { Sprig } from "@/components/leaf-art";
 
 // Status chips always carry a text label plus a dot, never colour alone (NFR-07).
 // Soft tint, darker text of the same hue (4.5:1 or better), and a dot in the exact status colour.
@@ -84,9 +83,7 @@ export function SampleTag() {
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center gap-2 px-4 py-8 sm:py-10 text-center">
-      <span className="flex h-24 w-24 items-end justify-center overflow-hidden rounded-full bg-mint">
-        <Sprig className="sway w-16 origin-bottom translate-y-1" />
-      </span>
+      <Leaf aria-hidden size={48} strokeWidth={1.25} className="sway text-brand" />
       <p className="mt-2 font-display text-[17px] font-semibold text-foreground">{title}</p>
       {children && <div className="max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-3">{action}</div>}

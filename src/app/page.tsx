@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Camera, ClipboardCheck, Landmark, MapPin, Smartphone, Truck } from "lucide-react";
 import { Logo } from "@/components/app-shell";
 import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
-import { Sprig } from "@/components/leaf-art";
+import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
 
 export default async function LandingPage() {
@@ -18,17 +18,18 @@ export default async function LandingPage() {
     { t: "The corporation", d: "Review queue, assignment, ward-wise analytics and a map of report concentrations.", icon: Landmark },
   ];
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="on-dark flex min-h-screen flex-col">
+      <Canvas dark opening />
       <header className="brand-band sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo onBrand tight />
           <nav aria-label="Account" className="flex items-center gap-1 sm:gap-2">
             {user ? (
-              <Link href={homeFor(user.role)} className="btn-white"><LinkSpinner />Open dashboard</Link>
+              <Link href={homeFor(user.role)} className="btn-secondary"><LinkSpinner />Open dashboard</Link>
             ) : (
               <>
                 <Link href="/login" className="btn px-3 text-white hover:bg-white/15 sm:px-5"><LinkSpinner />Sign in</Link>
-                <Link href="/register" className="btn px-3.5 bg-white text-forest hover:bg-white/90 sm:px-5"><LinkSpinner />Register</Link>
+                <Link href="/register" className="btn-secondary px-3.5 sm:px-5"><LinkSpinner />Register</Link>
               </>
             )}
           </nav>
@@ -36,9 +37,7 @@ export default async function LandingPage() {
       </header>
 
       <main id="main" className="flex-1">
-        <section className="on-dark backdrop-brand relative overflow-hidden">
-          <Sprig className="leaf-blur -left-28 -bottom-20 w-[420px] rotate-[35deg] opacity-25" />
-          <Sprig className="leaf-blur -right-20 -top-16 w-[380px] rotate-[205deg] opacity-30" />
+        <section>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
             <div className="stagger">
               <h1 className="text-[34px] font-bold leading-[1.12] text-foreground sm:text-5xl lg:text-[56px]">
@@ -129,8 +128,7 @@ function ReportTicket() {
   ];
   return (
     <figure className="relative mx-auto w-full max-w-[520px]" aria-label="Example of a filed report">
-      <Aurora />
-      <div className="ticket enter p-3 [animation-delay:80ms] sm:p-4">
+      <div className="card enter p-3 [animation-delay:80ms] sm:p-4">
         <div className="ticket-map aspect-[2/1]">
           <WardMap />
           <span className="ticket-chip absolute left-2.5 top-2.5 px-2 py-1 text-xs">Example report · Vyttila</span>
@@ -158,27 +156,6 @@ function ReportTicket() {
         </ol>
       </div>
     </figure>
-  );
-}
-
-/** Ribbons of teal, blue and gold light behind the ticket, for its glass to pick up. */
-function Aurora() {
-  return (
-    <div aria-hidden className="ticket-aurora">
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="h-full w-full">
-        <rect width="1000" height="1000" fill="#0d3f47" />
-        <ellipse cx="60" cy="800" rx="330" ry="260" fill="#0a3558" />
-        <ellipse cx="330" cy="690" rx="250" ry="130" fill="#1583a0" />
-        <path d="M560 0 C 640 160, 420 300, 60 420 L 0 480 L 0 330 C 220 260, 470 180, 480 0Z" fill="#0f7d6c" />
-        <path d="M600 0 L 1000 0 L 1000 240 C 860 330, 700 300, 600 0Z" fill="#17a385" />
-        <path d="M1000 190 C 880 280, 780 400, 560 475 C 660 535, 820 525, 1000 490Z" fill="#d99a55" />
-        <path d="M930 350 C 830 410, 760 450, 640 480 C 730 505, 830 490, 930 440Z" fill="#f3cf8d" />
-        <ellipse cx="470" cy="385" rx="120" ry="45" fill="#3cc7b4" />
-        <path d="M250 440 C 420 480, 400 860, 610 860 C 770 860, 760 660, 900 600" fill="none" stroke="#2fc0a8" strokeWidth="70" strokeOpacity="0.8" />
-        <ellipse cx="610" cy="720" rx="110" ry="80" fill="#0e4340" />
-        <path d="M1000 640 C 880 660, 820 780, 780 1000 L 1000 1000Z" fill="#0c4a40" />
-      </svg>
-    </div>
   );
 }
 

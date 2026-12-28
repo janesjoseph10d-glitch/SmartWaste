@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { unreadCount } from "@/lib/services/notification-service";
 import { Avatar } from "./avatar";
-import { Canvas } from "./leaf-art";
+import { Canvas } from "./canopy";
 import { NotificationBell } from "./notification-bell";
 import { AdminMenu, LiveRefresh, LogoutButton, NavLink, PageEnter, PwaRegister, TabBar, type NavItem } from "./shell-client";
 

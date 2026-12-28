@@ -1,6 +1,5 @@
 import { PasswordForm, ProfileForm } from "@/components/account-forms";
 import { AvatarForm } from "@/components/avatar-form";
-import { Sprig } from "@/components/leaf-art";
 import { requirePageUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 
@@ -12,7 +11,6 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-xl space-y-(--gap)">
       <header className="panel-brand relative overflow-hidden pad">
-        <Sprig className="pointer-events-none absolute -right-8 -top-12 w-48 rotate-[205deg] opacity-45 sway" />
         <div className="relative space-y-4">
         <AvatarForm name={user.name} url={user.avatarUrl} />
         <div className="min-w-0">
