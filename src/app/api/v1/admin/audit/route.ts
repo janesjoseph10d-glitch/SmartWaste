@@ -9,7 +9,7 @@ export const GET = handle(async (req: Request) => {
   const sp = new URL(req.url).searchParams;
   const page = parsePage(sp.get("page"));
   const where = {
-    ...(sp.get("action") ? { action: { contains: sp.get("action")! } } : {}),
+    ...(sp.get("action") ? { action: { contains: sp.get("action")!, mode: "insensitive" as const } } : {}),
     ...(sp.get("entityType") ? { entityType: sp.get("entityType")! } : {}),
   };
   const [total, items] = await prisma.$transaction([

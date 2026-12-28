@@ -14,7 +14,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const text = (v: string | string[] | undefined, max: number) => (Array.isArray(v) ? v[0] : v)?.slice(0, max) || undefined;
   const action = text(sp.action, 60);
   const entityType = text(sp.entityType, 40);
-  const where = { ...(action ? { action: { contains: action } } : {}), ...(entityType ? { entityType } : {}) };
+  const where = { ...(action ? { action: { contains: action, mode: "insensitive" as const } } : {}), ...(entityType ? { entityType } : {}) };
   const total = await prisma.auditLog.count({ where });
   // Past the end: show the last page rather than an empty one.
   const page = Math.min(parsePage(sp.page), Math.max(1, Math.ceil(total / 50)));

@@ -297,6 +297,15 @@ Then asked to add some motion (`src/theme/motion.css`; all off for reduced motio
 - Report photos zoom slightly on hover, the admin Reports and Audit log rows come in one by one, and the plants on the sign-in and success screens sway.
 - Checked: every page at three sizes, 48 button checks, 39 unit tests, type-check, lint and production build all pass, and nothing moves with reduced motion on. Not checked: how smooth it feels on a real phone.
 
+### Session 12 — 28 Dec 2026: GitHub and Supabase
+
+- Code pushed to GitHub (public repository).
+- Database moved from SQLite to PostgreSQL on Supabase, as a fresh start: 10 sample wards, 4 categories, 6 settings and one new admin. Demo and QA accounts and the 7 old reports were not copied; they remain in `prisma/dev.db`, which the app no longer uses.
+- The three SQLite migrations were replaced by one PostgreSQL migration with row level security on every table. Searches ignore upper and lower case explicitly. Multi-step saves may take up to 30 seconds.
+- Seeding and resetting refuse to run on a database that is not on this computer.
+- The app uses Supabase's session connection (port 5432): one query took about 230 ms against 1,140 ms on port 6543.
+- Sections above and below that mention SQLite, `npm run setup` or the demo accounts describe the earlier local setup.
+
 ## How to run
 
 ```bash

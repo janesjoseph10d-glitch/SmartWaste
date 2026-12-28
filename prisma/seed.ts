@@ -4,6 +4,7 @@
  *
  * Run: npm run db:seed   (wipes existing data first — development only)
  */
+import "./assert-local";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import sharp from "sharp";

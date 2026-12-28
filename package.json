@@ -13,7 +13,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx --conditions=react-server --env-file=.env prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force --skip-seed && npm run db:seed",
+    "db:reset": "tsx --env-file=.env prisma/assert-local.ts && prisma migrate reset --force --skip-seed && npm run db:seed",
     "setup": "prisma migrate deploy && prisma generate && npm run db:seed"
   },
   "dependencies": {

@@ -1,9 +1,9 @@
 // Smart Waste Watch — relational schema (SRS §7).
 //
-// Development uses SQLite so the project runs on Windows with no database server.
-// For MySQL: change `provider` to "mysql", set DATABASE_URL to a mysql:// URL and
-// run `npx prisma migrate dev`. Status/role values are stored as strings (validated
-// in src/lib/constants.ts) so the schema stays portable across both providers.
+// PostgreSQL on Supabase. DATABASE_URL is the connection the app uses; DIRECT_URL is the
+// session connection used for migrations. Status/role values are stored as strings (validated
+// in src/lib/constants.ts). Every table needs row level security switched on in its migration,
+// otherwise Supabase's public data API can read it.
 // JSON-shaped columns (*_json) are stored as text and parsed in the service layer.
 
 generator client {
@@ -11,8 +11,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {

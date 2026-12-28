@@ -2,20 +2,24 @@
 
 A web app for Kochi residents to report waste dumped on roads and public spaces. Staff review each
 report, assign it to a sanitation worker, and close it only with an after-cleanup photo.
-Built from `Smart_Waste_Watch_SRS_and_Build_Prompt.pdf` with Next.js 16, Prisma and SQLite.
+Built from `Smart_Waste_Watch_SRS_and_Build_Prompt.pdf` with Next.js 16, Prisma and PostgreSQL (Supabase).
 
 ## Run it locally
 
 ```bash
 npm install
-cp .env.example .env        # then set SESSION_SECRET to a long random string
-npm run setup               # create the database, generate the client, load demo data
+cp .env.example .env        # then set SESSION_SECRET and the two database URLs
+npx prisma migrate deploy   # create the tables
+npx prisma generate         # generate the client
 npm run dev                 # http://localhost:3000
 ```
 
 For a production build: `npm run build && npm start`.
 
-## Demo accounts (seeded)
+## Demo accounts (local test database only)
+
+`npm run setup`, `db:seed` and `db:reset` load demo data. They wipe the database, so the seed and reset refuse to run
+unless both database URLs point to this computer. These accounts do not exist in Supabase.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -54,7 +58,9 @@ Seeded reports are marked **Sample** in the admin screens. `npm run db:reset` re
 - `src/lib/ai/`: classifier adapters. The built-in one is a **demo heuristic, not a trained model** (see `AI_MODE` in `.env.example`).
 - `storage/uploads/`: private photo storage, served only through `/api/v1/files/[key]` after an access check
 
-## Switching to MySQL
+## Database
 
-Change `provider` in `prisma/schema.prisma` to `"mysql"`, set `DATABASE_URL` to a `mysql://` URL and run
-`npx prisma migrate dev`.
+PostgreSQL on Supabase. Change `prisma/schema.prisma`, then create a migration against a local PostgreSQL database with
+`npx prisma migrate dev` and apply it to Supabase with `npx prisma migrate deploy`. A migration that adds a table must also
+run `ALTER TABLE "name" ENABLE ROW LEVEL SECURITY;`, otherwise Supabase's public data API may expose it.
+Photos are not in Supabase: they stay in `storage/uploads/`.
