@@ -82,13 +82,13 @@
     background: var(--gradient-header);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  /* The bar's colour carried on above the screen, for browsers that move it when a page is pulled past its top. */
-  .brand-band::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 100%;
-    height: 50vh;
-    background: var(--band-cap);
+  /*
+   * The page header moves with the page when it is pulled past its top, and its glass reaches far above
+   * the screen. So the top edge never leaves the screen's edge and the bar looks as if it stretches.
+   * The fill runs left to right only: one that ran downwards would shift with the extra height.
+   */
+  .top-bar::before {
+    top: -70vh;
   }
 }
 
@@ -243,7 +243,7 @@ html:has(.canvas-dark) body {
 /* Fallback for devices without blur, or people who ask for less transparency: solid surfaces. */
 @supports not (backdrop-filter: blur(1px)) {
   :root {
-    --gradient-header: linear-gradient(110deg, #022c22, #064e3b 55%, #065f46);
+    --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
     --bar-bg: #f0fdf4;
   }
   .on-dark,
@@ -255,7 +255,7 @@ html:has(.canvas-dark) body {
 }
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --gradient-header: linear-gradient(110deg, #022c22, #064e3b 55%, #065f46);
+    --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
     --card-bg: #f7fcf9;
     --bar-bg: #f0fdf4;
   }

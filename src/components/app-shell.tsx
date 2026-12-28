@@ -45,16 +45,9 @@ export function Logo({ compact = false, onBrand = false, tight = false }: { comp
   );
 }
 
-/**
- * Header pinned to the top of the screen. Fixed rather than sticky: a sticky bar comes down with the page
- * when it is pulled past its top. The outer box keeps its place in the page; `height` is that of the content.
- */
-export function TopBar({ height, children }: { height: string; children: ReactNode }) {
-  return (
-    <div className={`${height} box-content shrink-0 pt-[env(safe-area-inset-top)]`}>
-      <header className="brand-band fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)]">{children}</header>
-    </div>
-  );
+/** Header on the top edge. When the page is pulled past its top the bar stretches down with it: see .top-bar. */
+export function TopBar({ children }: { children: ReactNode }) {
+  return <header className="brand-band top-bar sticky top-0 z-40 pt-[env(safe-area-inset-top)]">{children}</header>;
 }
 
 export async function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
@@ -83,7 +76,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
         <Canvas />
         <PwaRegister />
         <LiveRefresh />
-        <TopBar height="h-16">
+        <TopBar>
           <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <AdminMenu items={nav} />
@@ -120,7 +113,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
       <Canvas dark />
       <PwaRegister />
       <LiveRefresh />
-      <TopBar height="h-[68px] sm:h-[72px]">
+      <TopBar>
         <div className="mx-auto flex h-[68px] max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px]">
           {greeting}
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
