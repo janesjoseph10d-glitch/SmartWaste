@@ -129,7 +129,7 @@ export function RegisterForm() {
         </label>
         {fields.consent && <p className="field-error">{fields.consent}</p>}
       </div>
-      <NopeButton failures={failures} loading={busy}>{busy ? "Creating account…" : "Create account"}</NopeButton>
+      <NopeButton failures={failures} loading={busy}>{busy ? "Signing in…" : "Sign in"}</NopeButton>
     </form>
   );
 }
