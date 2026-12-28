@@ -240,7 +240,7 @@ html:has(.canvas-dark) body {
   box-shadow: 0 0 8px rgba(52, 201, 138, 0.5);
 }
 
-/* Fallback for devices without blur, or people who ask for less transparency: solid surfaces. */
+/* Without blur the leaves stay sharp behind the text, so the glass is darker. */
 @supports not (backdrop-filter: blur(1px)) {
   :root {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
@@ -248,28 +248,28 @@ html:has(.canvas-dark) body {
   }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: #12291a;
-    --bar-bg: #1c3823;
-    --card-bg: #19331f;
+    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.92), rgba(12, 30, 16, 0.92));
+    --bar-bg: rgba(24, 48, 30, 0.95);
+    --glass-shade: rgba(9, 28, 14, 0.72);
   }
 }
+/*
+ * Less transparency asked for. Some Android phones ask on their owner's behalf, so on the canopy this means
+ * a denser tint, not flat colour: the blur stays, and it is what makes the text easy to read.
+ */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
     --card-bg: #f7fcf9;
     --bar-bg: #f0fdf4;
   }
-  .panel-brand {
-    background: #065f46;
-  }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: #12291a;
-    --bar-bg: #1c3823;
-    --card-bg: #19331f;
-    --card-blur: none;
+    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.76), rgba(12, 30, 16, 0.76));
+    --bar-bg: linear-gradient(180deg, rgba(50, 80, 52, 0.72), rgba(16, 38, 21, 0.8));
+    --glass-shade: rgba(9, 28, 14, 0.5);
   }
-  .on-dark .panel-brand {
-    background: #19331f;
+  .on-dark .card.lift {
+    --glass-shade: rgba(9, 28, 14, 0.72);
   }
 }
