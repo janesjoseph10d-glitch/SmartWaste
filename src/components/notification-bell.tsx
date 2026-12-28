@@ -120,7 +120,7 @@ export function NotificationBell({ unread }: { unread: number }) {
           role="dialog"
           aria-label="Notifications"
           tabIndex={-1}
-          className="card card-solid drop-in absolute inset-x-3 top-[calc(100%+8px)] z-50 flex max-h-[min(70dvh,520px)] flex-col overflow-hidden shadow-[var(--shadow-float)] outline-none sm:left-auto sm:right-0 sm:w-[380px]"
+          className="card glass-float drop-in absolute inset-x-3 top-[calc(100%+8px)] z-50 flex max-h-[min(70dvh,520px)] flex-col overflow-hidden shadow-[var(--shadow-float)] outline-none sm:left-auto sm:right-0 sm:w-[380px]"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border py-2.5 pl-(--pad) pr-3">
             <h2 className="section-title">Notifications</h2>

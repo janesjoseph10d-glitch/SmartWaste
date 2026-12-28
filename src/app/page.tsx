@@ -18,7 +18,7 @@ export default async function LandingPage() {
     { t: "The corporation", d: "Review queue, assignment, ward-wise analytics and a map of report concentrations.", icon: Landmark },
   ];
   return (
-    <div className="on-dark flex min-h-screen flex-col">
+    <div className="on-dark framed flex min-h-screen flex-col">
       <Canvas opening />
       <TopBar>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -82,12 +82,12 @@ export default async function LandingPage() {
           </ol>
         </section>
 
-        <section className="border-y border-border bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-10 px-4 py-16 sm:px-6 md:grid-cols-3">
+        <section>
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 sm:px-6 md:grid-cols-3">
             {roles.map((r) => {
               const Icon = r.icon;
               return (
-                <div key={r.t} className="reveal">
+                <div key={r.t} className="card reveal pad">
                   <Icon aria-hidden size={18} strokeWidth={1.75} className="text-brand" />
                   <h3 className="mt-3 font-semibold">For {r.t.charAt(0).toLowerCase() + r.t.slice(1)}</h3>
                   <p className="mt-1.5 text-[15px] leading-6 text-secondary">{r.d}</p>

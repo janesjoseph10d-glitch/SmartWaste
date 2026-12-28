@@ -27,36 +27,40 @@ export default async function WardsPage() {
       <PageHeader title="Wards & categories" subtitle="Records are never deleted. Deactivate them to hide them from forms while keeping history." />
       <div className="grid gap-(--gap) xl:grid-cols-2">
         <section>
-          <h2 className="section-title mb-3">Wards ({wards.length})</h2>
-          <ul className="card mb-(--gap) max-h-[560px] divide-y divide-border overflow-y-auto">
-            {wards.map((w) => (
-              <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
-                <div>
-                  <p className="text-sm"><span className="font-mono text-xs text-muted">{w.wardCode}</span> <strong>{w.wardName}</strong>{!w.isActive && <Inactive />}</p>
-                  <p className="text-xs text-muted">{reports(wc.get(w.id))}{w.centerLat != null && w.centerLng != null ? ` · centre ${w.centerLat.toFixed(4)}, ${w.centerLng.toFixed(4)}` : " · no centre point"}</p>
-                </div>
-                <EntityRowActions kind="wards" id={w.id} name={w.wardName} isActive={w.isActive} />
-              </li>
-            ))}
-          </ul>
+          <div className="card mb-(--gap) overflow-hidden">
+            <h2 className="section-title border-b border-border pad-x py-3">Wards ({wards.length})</h2>
+            <ul className="max-h-[560px] divide-y divide-border overflow-y-auto">
+              {wards.map((w) => (
+                <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
+                  <div>
+                    <p className="text-sm"><span className="font-mono text-xs text-muted">{w.wardCode}</span> <strong>{w.wardName}</strong>{!w.isActive && <Inactive />}</p>
+                    <p className="text-xs text-muted">{reports(wc.get(w.id))}{w.centerLat != null && w.centerLng != null ? ` · centre ${w.centerLat.toFixed(4)}, ${w.centerLng.toFixed(4)}` : " · no centre point"}</p>
+                  </div>
+                  <EntityRowActions kind="wards" id={w.id} name={w.wardName} isActive={w.isActive} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="card pad">
             <h3 className="section-title mb-4">Add ward</h3>
             <CreateWardForm />
           </div>
         </section>
         <section>
-          <h2 className="section-title mb-3">Waste categories ({categories.length})</h2>
-          <ul className="card mb-(--gap) divide-y divide-border">
-            {categories.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
-                <div>
-                  <p className="text-sm font-semibold">{c.name}{!c.isActive && <Inactive />}</p>
-                  <p className="text-xs text-muted">{c.description ?? "No description"} · {reports(cc.get(c.id))}</p>
-                </div>
-                <EntityRowActions kind="categories" id={c.id} name={c.name} isActive={c.isActive} />
-              </li>
-            ))}
-          </ul>
+          <div className="card mb-(--gap) overflow-hidden">
+            <h2 className="section-title border-b border-border pad-x py-3">Waste categories ({categories.length})</h2>
+            <ul className="divide-y divide-border">
+              {categories.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
+                  <div>
+                    <p className="text-sm font-semibold">{c.name}{!c.isActive && <Inactive />}</p>
+                    <p className="text-xs text-muted">{c.description ?? "No description"} · {reports(cc.get(c.id))}</p>
+                  </div>
+                  <EntityRowActions kind="categories" id={c.id} name={c.name} isActive={c.isActive} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="card pad">
             <h3 className="section-title mb-4">Add category</h3>
             <CreateCategoryForm />

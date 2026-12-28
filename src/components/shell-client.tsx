@@ -212,7 +212,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
         aria-modal="true"
         aria-label="Admin sections"
         inert={!open}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden rounded-r-[24px] border-r border-border bg-(image:--card-solid) transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col glass-float overflow-hidden rounded-r-[16px] border-r border-border bg-(image:--card-bg) [backdrop-filter:var(--card-blur)] transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
       >
         <div className="brand-band relative z-0 flex h-16 items-center justify-between px-4">
           <span className="font-display text-[17px] font-semibold">Menu</span>
@@ -234,7 +234,7 @@ export function LogoutButton({ onBrand = false }: { onBrand?: boolean }) {
   return (
     <Button
       type="button"
-      className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold transition-colors disabled:opacity-55 lg:px-3.5 ${onBrand ? "bg-surface text-white hover:bg-white/20" : "text-secondary hover:bg-raised hover:text-foreground"}`}
+      className={`flex h-10 items-center gap-2 rounded-[10px] px-2.5 text-sm font-semibold transition-colors disabled:opacity-55 lg:px-3.5 ${onBrand ? "border border-border bg-surface text-white hover:bg-white/20" : "text-secondary hover:bg-raised hover:text-foreground"}`}
       loading={busy}
       aria-label="Sign out"
       onClick={async () => {

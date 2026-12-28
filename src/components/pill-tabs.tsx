@@ -24,10 +24,10 @@ export function PillTabs({ label, items, current, className = "" }: { label: str
   const { track, drop } = useDroplet(label, shown);
   return (
     <nav aria-label={label} className={className}>
-      <div ref={track} className="glass-nav grid auto-cols-fr grid-flow-col">
+      <div ref={track} className="glass-nav glass-tabs grid auto-cols-fr grid-flow-col">
         <span ref={drop} aria-hidden className="glass-drop" />
         {items.map((t, i) => (
-          <Link key={t.href} href={t.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className="justify-center">
+          <Link key={t.href} href={t.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} data-on={i === shown || undefined} className="justify-center">
             {t.label}
           </Link>
         ))}

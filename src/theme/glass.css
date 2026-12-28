@@ -1,9 +1,9 @@
 /*
  * GlassComponents.kt — surfaces, buttons and fields.
  *
- * Opacity follows the content. Cards that hold reading text are nearly opaque; tiles with one big
- * number are clear. Blur is spent only on the few surfaces with something behind them (header, tab
- * bar, hero panel): a blurred layer per list card would make scrolling stutter on cheap phones.
+ * From tablet size up a page lies in one large pane of frosted glass with the leaves around it. The pane does
+ * the blurring once; cards, tiles and fields on it are thinner glass, each a step lighter than the last.
+ * Phones have no room for the frame, so there each card blurs the leaves behind it.
  */
 @utility card {
   @apply rounded-[var(--radius-card)];
@@ -13,12 +13,9 @@
   box-shadow: var(--card-shadow);
   transition: --glow 500ms var(--ease);
 }
-/* For a card that floats over other content (notifications): solid, or the page shows through the text. */
-@utility card-solid {
-  background: var(--card-solid);
-}
 @utility panel-brand {
-  @apply rounded-[var(--radius-card)] border border-white/20;
+  @apply rounded-[var(--radius-card)];
+  border: 1px solid var(--card-rim);
   background: var(--gradient-panel);
   backdrop-filter: var(--panel-blur);
   box-shadow: var(--panel-shadow, var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.22));
@@ -27,7 +24,7 @@
 /* Clear tile on a panel. No blur of its own: what is behind it is already smooth. */
 @utility glass {
   @apply rounded-[var(--radius-tile)] border border-border bg-surface;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(240, 252, 234, 0.12);
 }
 /* Emerald-white capsule for the floating tab bar. */
 @utility glass-bar {
@@ -45,7 +42,7 @@
 }
 /* The one thing a page is for: btn-primary, larger and lit from within. At most one per page. Breathes in motion.css. */
 @utility btn-cta {
-  @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-[17px] font-bold;
+  @apply btn-primary relative min-h-14 rounded-[14px] px-7 text-[17px] font-bold;
   background-image: linear-gradient(180deg, #fbffe9 0%, #dcf7a6 52%, #c0ee74 100%);
   color: #10290f;
   box-shadow: 0 0 0 4px rgba(217, 249, 157, 0.2), 0 10px 34px rgba(190, 242, 100, 0.42), inset 0 1px 0 #ffffff;
@@ -60,11 +57,7 @@
   }
 }
 @utility btn-secondary {
-  @apply btn border border-border-strong bg-surface text-brand-ink hover:bg-brand-soft;
-}
-/* Mint action beside a primary one: gallery, exports, directions. */
-@utility btn-mint {
-  @apply btn bg-mint text-forest hover:brightness-96;
+  @apply btn border border-border-strong bg-surface text-foreground hover:bg-brand-soft;
 }
 @utility btn-ghost {
   @apply btn text-secondary hover:bg-raised hover:text-foreground;
@@ -73,7 +66,7 @@
   @apply btn bg-error text-white hover:brightness-95;
 }
 @utility btn-sm {
-  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 text-xs shadow-none;
+  @apply min-h-9 rounded-[10px] px-3.5 py-1.5 text-xs shadow-none;
 }
 @utility input {
   @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-[15px] text-foreground transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger sm:text-sm;
@@ -124,7 +117,7 @@
    * containing block for the admin menu's fixed-position sheet and trap it inside the bar.
    */
   .brand-band {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(232, 246, 226, 0.16);
   }
   .brand-band::before {
     content: "";
@@ -132,25 +125,24 @@
     inset: 0 0 -1px;
     z-index: -1;
     background: var(--gradient-header);
-    backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(18px) contrast(0.6) saturate(1.9) brightness(0.72);
   }
   /*
    * The page header moves with the page when it is pulled past its top, and its glass reaches far above
    * the screen. So the top edge never leaves the screen's edge and the bar looks as if it stretches.
    * The fill runs left to right only: one that ran downwards would shift with the extra height.
    */
-  .top-bar::before {
-    top: -70vh;
+  @media (max-width: 767.98px) {
+    .top-bar::before {
+      top: -70vh;
+    }
   }
-  /* Links in a channel in the glass with one droplet in it: header, filter tabs. The droplet moves by useDroplet. */
+  /* Links in a row with one droplet of glass behind the chosen one: header, filter tabs. It moves by useDroplet. */
   .glass-nav {
     position: relative;
     display: flex;
     gap: 2px;
     padding: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.07);
   }
   .glass-nav a {
     position: relative;
@@ -158,7 +150,7 @@
     height: 40px;
     align-items: center;
     padding-inline: 16px;
-    border-radius: 999px;
+    border-radius: 10px;
     color: #ffffff;
     font-size: 14px;
     font-weight: 600;
@@ -178,7 +170,7 @@
     align-items: center;
     gap: 12px;
     padding-inline: 14px;
-    border-radius: 14px;
+    border-radius: 10px;
     color: #ffffff;
     font-size: 14px;
     font-weight: 600;
@@ -186,24 +178,39 @@
   }
   .glass-side .glass-drop {
     inset: auto 0;
-    border-radius: 14px;
   }
   .glass-drop {
     position: absolute;
     inset-block: 4px;
     visibility: hidden;
-    border-radius: 999px;
-    background:
-      radial-gradient(70% 90% at 50% 118%, rgba(214, 255, 190, 0.3), transparent 72%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.09) 46%, rgba(255, 255, 255, 0.13));
-    backdrop-filter: blur(6px) saturate(1.9) brightness(1.2);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(236, 250, 232, 0.24), rgba(236, 250, 232, 0.13) 50%, rgba(236, 250, 232, 0.18));
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
-      inset 1.5px 0 1px -0.5px rgba(255, 255, 255, 0.35),
-      inset -1.5px 0 1px -0.5px rgba(255, 255, 255, 0.35),
-      inset 0 -1px 1px rgba(226, 255, 206, 0.42),
-      inset 0 -7px 12px -8px rgba(255, 255, 255, 0.5),
-      0 5px 14px rgba(0, 0, 0, 0.32);
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
+      inset 1px 0 0.5px rgba(255, 255, 255, 0.16),
+      inset -1px 0 0.5px rgba(255, 255, 255, 0.16),
+      inset 0 -1px 1px rgba(226, 255, 206, 0.24),
+      0 4px 12px rgba(0, 14, 5, 0.2);
+  }
+  /* Filter tabs: a channel in the glass, and the chosen one is filled like a main button. */
+  .glass-tabs {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .glass-tabs :is(a, .glass-drop) {
+    border-radius: 999px;
+  }
+  .glass-tabs a {
+    height: 36px;
+    transition: color 260ms, background-color 200ms;
+  }
+  .glass-tabs .glass-drop {
+    background: var(--gradient-button);
+    box-shadow: var(--shadow-button);
+  }
+  .glass-tabs[data-ready] a[data-on] {
+    color: var(--button-ink);
   }
   [data-ready] > .glass-drop {
     visibility: visible;
@@ -232,14 +239,72 @@ button.btn-nope:focus-visible {
   }
 }
 /* The browser draws the calendar icon and the date letters. */
-.on-dark .input[type="date"] {
+.on-dark .input:is([type="date"], select) {
   color-scheme: dark;
 }
 /* Chrome paints saved logins pale blue; keep them on the glass. */
 .on-dark .input:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
-  box-shadow: inset 0 0 0 100px #29452c;
+  box-shadow: inset 0 0 0 100px #3a5a40;
   caret-color: var(--foreground);
+}
+
+/*
+ * The pane: frosted glass, fixed, holding the whole page. .framed keeps the page inside it. .pane-outside shows
+ * the leaves again on top of the page, with a hole where the pane is, so what scrolls out goes under the frame.
+ */
+.pane,
+.pane-outside,
+.pane-edge {
+  display: none;
+  position: fixed;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .framed {
+    padding: var(--inset);
+  }
+  .framed > .top-bar {
+    top: var(--inset);
+  }
+  .framed > .top-bar::before {
+    border-radius: 16px 16px 0 0;
+  }
+  html:has(.framed) {
+    scroll-padding-top: calc(var(--inset) + 88px);
+  }
+  .pane,
+  .pane-outside,
+  .pane-edge {
+    display: block;
+  }
+  .pane {
+    inset: var(--frame);
+    z-index: -9;
+    border-radius: 23px;
+    background: linear-gradient(165deg, rgba(210, 236, 208, 0.09) 0%, rgba(210, 236, 208, 0.04) 45%, rgba(210, 236, 208, 0.07) 100%), var(--pane-shade, rgba(16, 44, 22, 0.42));
+    backdrop-filter: blur(17px) contrast(0.78) saturate(1.55) brightness(0.86);
+    box-shadow: 0 24px 70px rgba(0, 10, 3, 0.55);
+  }
+  .pane-outside,
+  .pane-edge {
+    z-index: 20;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .pane-outside {
+    inset: 0;
+    padding: var(--inset);
+    border-radius: calc(16px + var(--inset));
+  }
+  .pane-edge {
+    inset: var(--frame);
+    padding: calc(var(--edge) - 1.5px);
+    border: 1.5px solid rgba(232, 248, 226, 0.5);
+    border-radius: 23px;
+    background: linear-gradient(150deg, rgba(214, 234, 210, 0.36) 0%, rgba(168, 198, 166, 0.2) 40%, rgba(190, 218, 186, 0.28) 100%);
+    background-clip: padding-box;
+    backdrop-filter: blur(9px);
+  }
 }
 
 /* Page background, fixed behind everything. */
@@ -380,11 +445,17 @@ html:has(.canvas) body {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
     --bar-bg: #f0fdf4;
   }
+  .on-dark {
+    --pane-shade: rgba(16, 44, 22, 0.86);
+  }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.92), rgba(12, 30, 16, 0.92));
-    --bar-bg: rgba(24, 48, 30, 0.95);
-    --glass-shade: rgba(9, 28, 14, 0.72);
+    --gradient-header: linear-gradient(rgba(30, 58, 36, 0.95), rgba(30, 58, 36, 0.95));
+    --bar-bg: rgba(30, 58, 36, 0.95);
+    --glass-shade: rgba(16, 44, 22, 0.8);
+  }
+  .on-dark .glass-float {
+    --card-bg: #2b4a32;
   }
 }
 /*
@@ -397,13 +468,17 @@ html:has(.canvas) body {
     --card-bg: #f7fcf9;
     --bar-bg: #f0fdf4;
   }
+  .on-dark {
+    --pane-shade: rgba(16, 44, 22, 0.58);
+  }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.76), rgba(12, 30, 16, 0.76));
-    --bar-bg: linear-gradient(180deg, rgba(50, 80, 52, 0.72), rgba(16, 38, 21, 0.8));
-    --glass-shade: rgba(9, 28, 14, 0.5);
+    --gradient-header: linear-gradient(rgba(34, 64, 40, 0.66), rgba(34, 64, 40, 0.66));
+    --bar-bg: linear-gradient(180deg, rgba(64, 92, 66, 0.72), rgba(28, 56, 34, 0.8));
   }
-  .on-dark .card.lift {
-    --glass-shade: rgba(9, 28, 14, 0.72);
+  @media (max-width: 767.98px) {
+    .on-dark :is(.card, .panel-brand) {
+      --glass-shade: rgba(20, 48, 26, 0.6);
+    }
   }
 }

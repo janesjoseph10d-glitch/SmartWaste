@@ -65,7 +65,7 @@ export function LocationPickerMap({
 }) {
   const [tileErr, setTileErr] = useState(false);
   return (
-    <div className="relative h-72 overflow-hidden rounded-lg border border-border sm:h-80">
+    <div className="relative isolate h-72 overflow-hidden rounded-lg border border-border sm:h-80">
       <TileWarning show={tileErr} />
       <MapContainer center={value ? [value.lat, value.lng] : KOCHI_CENTER} zoom={value ? 16 : 13} className="h-full w-full" scrollWheelZoom>
         <Tiles onTrouble={setTileErr} />
@@ -99,7 +99,7 @@ export function LocationPickerMap({
 export function SingleLocationMap({ lat, lng, height = "h-64" }: { lat: number; lng: number; height?: string }) {
   const [tileErr, setTileErr] = useState(false);
   return (
-    <div className={`relative overflow-hidden rounded-lg border border-border ${height}`}>
+    <div className={`relative isolate overflow-hidden rounded-lg border border-border ${height}`}>
       <TileWarning show={tileErr} />
       <MapContainer center={[lat, lng]} zoom={16} className="h-full w-full" scrollWheelZoom={false}>
         <Tiles onTrouble={setTileErr} />
@@ -118,7 +118,7 @@ export function ReportsMap({ points, clusters = [], height = "h-[520px]" }: { po
   const [tileErr, setTileErr] = useState(false);
   const bounds = useMemo(() => points.map((p) => [p.lat, p.lng] as [number, number]), [points]);
   return (
-    <div className={`relative overflow-hidden rounded-lg border border-border ${height}`}>
+    <div className={`relative isolate overflow-hidden rounded-lg border border-border ${height}`}>
       <TileWarning show={tileErr} />
       <MapContainer center={KOCHI_CENTER} zoom={13} className="h-full w-full" scrollWheelZoom>
         <Tiles onTrouble={setTileErr} />
