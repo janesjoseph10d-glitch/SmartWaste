@@ -9,17 +9,17 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
-| Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. On 28 Dec it holds 10 sample wards, 4 categories, 6 settings and one admin account; no reports or workers yet. The old SQLite file is kept as a backup only |
-| Unit tests | 42 passing (`npm test`, re-run 28 Dec) |
+| Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
+| Unit tests | 63 passing (`npm test`, re-run 28 Dec, session 15) |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
-| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Public pages open, but **sign-in does not work yet**: the site cannot use the database until its settings are added in Vercel, and photo uploads need online storage (session 14) |
+| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). **Photo uploads do not work there yet**, so a report cannot be completed on the live site until photos go to online storage |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
-| Motion | Page fades, scroll reveals, map pin drop, progress steps, form nudges and more in `src/theme/motion.css`; off for reduced motion (sessions 7 and 11) |
-| Visual design | Soft Emerald Glassmorphism: deep emerald canvas (citizen, worker, sign-in), mint admin pages, frosted cards, floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
+| Visual design | Clear glass over a dark leaf canopy on the public, sign-in, citizen and worker pages; light mint admin pages (session 15). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 28 Dec (session 13) |
+| Production build | Passing on 28 Dec (session 15) |
 | Git | All work pushed to GitHub on 28 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -350,6 +350,20 @@ Asked: update everything in Vercel, Supabase and GitHub, and update this file.
 - **Found on the live site:** pages open, but signing in gives a server error, before and after this update. The site cannot use the database, most likely because the database settings were never added in Vercel.
 - **Also open:** Vercel does not keep files and accepts at most about 4.5 MB per upload, so report, cleanup and profile photos cannot be saved there until they go to online storage and are made smaller before sending.
 
+### Session 15 — 28 Dec 2026: sign-in on the live site, leaf and glass redesign
+
+Asked: restyle the map card on the start page from two reference images, fix signing in on the live site, rebuild the background and glass from a six-screen reference with motion, fix the header when the page is pulled down, and fix the plain-looking glass on a phone.
+
+- **Map card on the start page:** first frosted glass, then dark glass with an inset map (`50e2b5d`, `d57941e`).
+- **Sign-in on the live site:** the site now says which kind of database problem it has instead of a general server error: settings missing, example settings still in place, address not readable, or wrong password. Special characters typed plainly in the database password are accepted. The live site reported an unreadable address, then a wrong password; once those settings were corrected, signing in worked (`258cbc6`, `e85d02a`, `bec770c`).
+- **Redesign:** the public, sign-in, citizen and worker pages are clear glass over a dark leaf canopy, with moving leaves, pollen, an opening animation and light that follows the pointer. The leaf pictures were made for this project. Admin pages stay light mint, because the reference does not show them (`b432396`).
+- **Header:** pulling a page down past its top left a gap above the bar. The bar was first fixed in place, which felt stiff; now its top edge stays put and the glass stretches with the pull (`3932bcc`, `e5f5cf1`).
+- **Glass on phones:** screenshots from an Android phone showed flat green boxes. Their colours matched the backup style for devices that ask for less transparency. Such devices now keep the blurred glass with a slightly darker tint, and the glass is clearer everywhere (`d9c6b51`).
+
+**Checked:** 63 of 63 unit tests, type-check and production build. The changed screens at phone and desktop size, with "reduce transparency" off and on: no overflow or page errors, and text readable. The header pull in Edge on five pages. Scrolling with the processor slowed down 4×: smooth, apart from a few slower frames on the profile page. One report filed from start to finish on the local test database.
+
+**Not checked:** the last two header and glass fixes on a real phone, and the full API and browser suites from session 13, which have not been repeated since the redesign.
+
 ## How to run
 
 ```bash
@@ -377,7 +391,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
-- On Vercel, sign-in needs the database settings and photo uploads need online storage (session 14). Both work on this PC.
+- On Vercel, photo uploads need online storage (session 14). They work on this PC.
 - Pages and saves are slow while the database is in Ireland (see the status table).
 - Uploaded photos are only on this PC, so a copy of the app running elsewhere would not have them.
 - The wards are samples, not the corporation's official list.
@@ -396,12 +410,12 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Next steps
 
-1. Set the final database and admin passwords, add the settings in Vercel (Project → Settings → Environment Variables) and redeploy. Use port 6543 with `?pgbouncer=true&connection_limit=3&connect_timeout=30` for `DATABASE_URL` there.
+1. Set the final database and admin passwords, update the database settings in Vercel to match (Project → Settings → Environment Variables) and redeploy. Use port 6543 with `?pgbouncer=true&connection_limit=3&connect_timeout=30` for `DATABASE_URL` there.
 2. Move the database to a Supabase project in the Mumbai region while it is nearly empty, then measure the speed again.
 3. Create the real worker accounts on the admin Users page, and replace the sample wards with the official list.
 4. After the move to Mumbai, repeat the workflow test there.
-5. Try the app on a real iPhone and Android phone over a tunnel link, especially signing in, the in-app camera, profile picture upload, glass tab bar and the new motion; these have only been checked in a desktop browser.
-6. Move the QA browser scripts and the API checks into the repository as automated tests.
+5. Try the app on a real iPhone and Android phone, especially the in-app camera, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position on the live site. Profile picture upload needs step 8 first, or a tunnel link to this PC.
+6. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
 7. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
 8. Move photos to online storage (Supabase Storage), and shrink them in the browser before sending, so that the live site can accept reports.
 9. Decide on the Prisma 8 upgrade; try it on a separate copy first.
