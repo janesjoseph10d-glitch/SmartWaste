@@ -47,6 +47,23 @@ export function Button({ loading = false, always = false, disabled, onClick, chi
   );
 }
 
+/**
+ * Submit button of the sign-in and register forms: a black pill that turns red, says "Nope" and shakes
+ * each time `failures` goes up. The face moves inside the button, so the area to press stays still.
+ * "Nope" is for the eye only; the form's own messages say what went wrong.
+ */
+export function NopeButton({ failures, loading, children }: { failures: number; loading: boolean; children: ReactNode }) {
+  return (
+    <button className={`btn-nope ${failures && !loading ? "is-nope" : ""}`} disabled={loading} aria-busy={loading || undefined}>
+      {/* The key restarts the animation when one failure follows another. */}
+      <span key={failures} className="btn-nope-face">
+        <span className="btn-nope-label">{loading && <Spinner />}{children}</span>
+        <span aria-hidden className="btn-nope-no">Nope</span>
+      </span>
+    </button>
+  );
+}
+
 /** Put inside a <Link>: spins from the tap until the next page is ready. */
 export function LinkSpinner({ size }: { size?: number }) {
   return useLinkStatus().pending ? <Spinner size={size} /> : null;

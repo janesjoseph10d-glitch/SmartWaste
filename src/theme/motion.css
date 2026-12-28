@@ -149,6 +149,28 @@
     transform: rotate(360deg);
   }
 }
+/*
+ * A refused sign-in or registration: the button turns red and says "Nope", then goes back to normal.
+ * The colour stays for people who ask for reduced motion; the shake (further down) does not.
+ */
+.is-nope .btn-nope-face {
+  animation: nope-face 1.8s linear;
+}
+.is-nope .btn-nope-label {
+  animation: nope-label 1.8s linear;
+}
+.is-nope .btn-nope-no {
+  animation: nope-word 1.8s linear;
+}
+@keyframes nope-face {
+  4.5%, 95% { background: #fd4d19; }
+}
+@keyframes nope-label {
+  4.5%, 95% { opacity: 0; }
+}
+@keyframes nope-word {
+  4.5%, 95% { opacity: 1; }
+}
 /* Success tick: the ring closes, then the tick is drawn. */
 .tick-ring {
   stroke-dasharray: 1;
@@ -247,6 +269,10 @@
   .field-error,
   .input[aria-invalid="true"] {
     animation: nudge 360ms ease-out;
+  }
+  /* `translate`, so that pressing the button (transform) still works while it shakes. */
+  .is-nope .btn-nope-face {
+    animation: nope-face 1.8s linear, nope-shake 1s ease-in-out 60ms;
   }
   /* Added photos and messages. */
   .pop-in {
@@ -367,6 +393,17 @@
   20% { transform: translateX(-5px); }
   45% { transform: translateX(4px); }
   70% { transform: translateX(-2px); }
+}
+@keyframes nope-shake {
+  7% { translate: 7px; }
+  16% { translate: -6.3px; }
+  26% { translate: 5px; }
+  37% { translate: -4px; }
+  47% { translate: 3.2px; }
+  58% { translate: -2.2px; }
+  67% { translate: 1.7px; }
+  78% { translate: -1px; }
+  88% { translate: 0.6px; }
 }
 @keyframes step-in {
   from { opacity: 0; transform: translateX(-10px); }

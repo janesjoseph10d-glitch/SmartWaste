@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Alert } from "@/components/ui";
 import { api, ApiError } from "@/lib/client/api";
-import { Button, LinkSpinner } from "@/components/button";
+import { Button, LinkSpinner, NopeButton } from "@/components/button";
 
 type Fields = Record<string, string>;
 
@@ -25,28 +25,38 @@ function useSubmit() {
   const [busy, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Fields>({});
+  // Failed tries since the last one that was sent; NopeButton shakes each time it goes up.
+  const [failures, setFailures] = useState(0);
   function run(fn: () => Promise<void>) {
     startTransition(() => attempt(fn));
   }
   async function attempt(fn: () => Promise<void>) {
     setError(null);
     setFields({});
+    setFailures(0);
     try {
       await fn();
     } catch (e) {
+      setFailures(1);
       if (e instanceof ApiError) {
         setError(e.message);
         setFields(e.fields);
       } else setError("Something went wrong. Please try again.");
     }
   }
-  return { busy, error, fields, run, setFields };
+  /** Turned down before sending: the page's own checks found something to correct. */
+  function reject(found: Fields) {
+    setError(null);
+    setFields(found);
+    setFailures((n) => n + 1);
+  }
+  return { busy, error, fields, failures, run, reject };
 }
 
 export function LoginForm() {
   const router = useRouter();
   const next = useSearchParams().get("next");
-  const { busy, error, fields, run } = useSubmit();
+  const { busy, error, fields, failures, run } = useSubmit();
   return (
     <form
       noValidate method="post"
@@ -73,14 +83,14 @@ export function LoginForm() {
       <div className="flex justify-end">
         <Link href="/forgot-password" className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
       </div>
-      <Button className="btn-primary w-full py-3" loading={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+      <NopeButton failures={failures} loading={busy}>{busy ? "Signing in…" : "Sign in"}</NopeButton>
     </form>
   );
 }
 
 export function RegisterForm() {
   const router = useRouter();
-  const { busy, error, fields, run, setFields } = useSubmit();
+  const { busy, error, fields, failures, run, reject } = useSubmit();
   return (
     <form
       noValidate method="post"
@@ -97,7 +107,7 @@ export function RegisterForm() {
           clientErrors.password = "Use at least 8 characters with a letter and a number.";
         if (v.password !== v.confirm) clientErrors.confirm = "Passwords do not match.";
         if (!fd.get("consent")) clientErrors.consent = "Please accept the privacy notice to continue.";
-        if (Object.keys(clientErrors).length) return setFields(clientErrors);
+        if (Object.keys(clientErrors).length) return reject(clientErrors);
         run(async () => {
           await api("/api/v1/auth/register", { method: "POST", json: { name: v.name, email: v.email, phone: v.phone, password: v.password } });
           await api("/api/v1/auth/login", { method: "POST", json: { email: v.email, password: v.password } });
@@ -119,7 +129,7 @@ export function RegisterForm() {
         </label>
         {fields.consent && <p className="field-error">{fields.consent}</p>}
       </div>
-      <Button className="btn-primary w-full py-3" loading={busy}>{busy ? "Creating account…" : "Create account"}</Button>
+      <NopeButton failures={failures} loading={busy}>{busy ? "Creating account…" : "Create account"}</NopeButton>
     </form>
   );
 }
@@ -150,7 +160,7 @@ export function ForgotForm() {
 
 export function ResetForm() {
   const token = useSearchParams().get("token") ?? "";
-  const { busy, error, fields, run, setFields } = useSubmit();
+  const { busy, error, fields, run, reject } = useSubmit();
   const [done, setDone] = useState(false);
   if (!token)
     return (
@@ -174,7 +184,7 @@ export function ResetForm() {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         const password = String(fd.get("password"));
-        if (password !== fd.get("confirm")) return setFields({ confirm: "Passwords do not match." });
+        if (password !== fd.get("confirm")) return reject({ confirm: "Passwords do not match." });
         run(async () => {
           await api("/api/v1/auth/reset-password", { method: "POST", json: { token, password } });
           setDone(true);

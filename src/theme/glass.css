@@ -67,6 +67,45 @@
 }
 
 @layer components {
+  /* Sign in and Create account: a black pill. NopeButton in button.tsx; its movement is in motion.css. */
+  .btn-nope {
+    display: block;
+    width: 100%;
+    border-radius: 999px;
+    user-select: none;
+  }
+  .btn-nope:disabled {
+    cursor: progress;
+  }
+  .btn-nope-face {
+    display: grid;
+    min-height: 52px;
+    place-items: center;
+    border-radius: inherit;
+    background: #15100b;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 160ms var(--ease), background-color 150ms;
+  }
+  .btn-nope-face > * {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-nope-no {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .btn-nope:enabled:hover .btn-nope-face {
+      background: #2a231b;
+    }
+  }
+  .btn-nope:enabled:active .btn-nope-face {
+    transform: scale(0.95);
+  }
   /*
    * Frosted header. The blur lives on a pseudo-element: on the header itself it would become the
    * containing block for the admin menu's fixed-position sheet and trap it inside the bar.
@@ -90,6 +129,12 @@
   .top-bar::before {
     top: -70vh;
   }
+}
+
+/* Keeps the keyboard outline round; the general rule in globals.css squares it. */
+button.btn-nope:focus-visible {
+  border-radius: 999px;
+  outline-offset: 4px;
 }
 
 /* The highlight under the pointer. */
