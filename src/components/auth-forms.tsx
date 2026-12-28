@@ -83,7 +83,7 @@ export function LoginForm() {
       <div className="flex justify-end">
         <Link href="/forgot-password" className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
       </div>
-      <NopeButton failures={failures} loading={busy}>{busy ? "Signing in…" : "Sign in"}</NopeButton>
+      <NopeButton failures={failures} loading={busy}>{busy ? "Logging in…" : "Log in"}</NopeButton>
     </form>
   );
 }
@@ -172,8 +172,8 @@ export function ResetForm() {
   if (done)
     return (
       <div className="space-y-4">
-        <Alert kind="success">Password updated. You can now sign in.</Alert>
-        <Link href="/login" className="btn-primary w-full"><LinkSpinner />Go to sign in</Link>
+        <Alert kind="success">Password updated. You can now log in.</Alert>
+        <Link href="/login" className="btn-primary w-full"><LinkSpinner />Go to log in</Link>
       </div>
     );
   return (

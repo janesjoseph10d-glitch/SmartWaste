@@ -5,15 +5,15 @@ import { LoginForm } from "@/components/auth-forms";
 import { Alert } from "@/components/ui";
 import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ scripts?: string }> }) {
   const user = await getCurrentUser();
   if (user) redirect(homeFor(user.role));
   return (
     <div className="card p-5 sm:p-6">
-      <h1 className="page-title">Sign in</h1>
-      <p className="mt-1 mb-6 text-sm text-muted">Citizens, sanitation workers and corporation staff sign in here.</p>
+      <h1 className="page-title">Log in</h1>
+      <p className="mt-1 mb-6 text-sm text-muted">Citizens, sanitation workers and corporation staff log in here.</p>
       {(await searchParams).scripts === "off" && (
         <div className="mb-4">
           <Alert kind="error">The page had not finished loading, so nothing was sent. Reload it and try again. If this keeps happening, open the site from its usual address.</Alert>

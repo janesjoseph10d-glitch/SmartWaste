@@ -28,7 +28,7 @@ export default async function LandingPage() {
               <Link href={homeFor(user.role)} className="btn-secondary"><LinkSpinner />Open dashboard</Link>
             ) : (
               <>
-                <Link href="/login" className="btn px-3 text-white hover:bg-white/15 sm:px-5"><LinkSpinner />Sign in</Link>
+                <Link href="/login" className="btn px-3 text-white hover:bg-white/15 sm:px-5"><LinkSpinner />Log in</Link>
                 <Link href="/register" className="btn-secondary px-3.5 sm:px-5"><LinkSpinner />Register</Link>
               </>
             )}

@@ -18,7 +18,7 @@ const getDummyHash = () => (dummyHash ??= bcrypt.hashSync("not-a-real-password-0
 
 export async function registerCitizen(input: { name: string; email: string; phone?: string; password: string }) {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
-  if (existing) throw conflict("An account with this email already exists. Try signing in.");
+  if (existing) throw conflict("An account with this email already exists. Try logging in.");
   const user = await prisma.user.create({
     data: {
       name: input.name,
