@@ -19,7 +19,7 @@ export default async function LandingPage() {
   ];
   return (
     <div className="on-dark flex min-h-screen flex-col">
-      <Canvas dark opening />
+      <Canvas opening />
       <TopBar>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo onBrand tight />

@@ -134,7 +134,7 @@ export function AssignPanel({ reportId, workers, priorities, currentPriority, cu
         </div>
       </div>
       <Note id="assignNote" label="Instructions (optional)" />
-      <Button className="btn-primary" loading={busy}>{currentWorkerId ? "Reassign" : "Assign"}</Button>
+      <Button className={currentWorkerId ? "btn-primary" : "btn-cta"} loading={busy}>{currentWorkerId ? "Reassign" : "Assign"}</Button>
     </form>
   );
 }

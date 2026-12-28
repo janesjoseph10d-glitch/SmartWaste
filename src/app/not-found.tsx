@@ -7,7 +7,7 @@ export const metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <main id="main" className="on-dark flex flex-1 items-center justify-center px-4 py-16">
-      <Canvas dark />
+      <Canvas />
       <div className="card enter pad flex w-full max-w-md flex-col items-center text-center">
         <Leaf aria-hidden size={48} strokeWidth={1.25} className="sway text-brand" />
         <h1 className="page-title mt-4">Page not found</h1>

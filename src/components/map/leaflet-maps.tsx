@@ -150,7 +150,7 @@ export function ReportsMap({ points, clusters = [], height = "h-[520px]" }: { po
             }}
           >
             <Popup>
-              <div className="text-sm">
+              <div className="on-light text-sm">
                 <a href={p.href} className="font-semibold text-brand underline">{p.ref}</a>
                 <div>{p.category ?? "Not sure"} · {p.status.replace("_", " ").toLowerCase()}</div>
                 {p.clustered === false && <div className="text-xs text-muted">Unclustered (noise)</div>}

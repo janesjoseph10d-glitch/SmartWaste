@@ -105,7 +105,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
         <section className="card pad">
           <h2 className="section-title">Start work</h2>
           <p className="hint">Mark the task as started when you reach the location.</p>
-          <Button className="btn-primary mt-4 w-full sm:w-auto" loading={busy} onClick={() => run(async () => {
+          <Button className="btn-cta mt-4 w-full sm:w-auto" loading={busy} onClick={() => run(async () => {
             await api(`/api/v1/tasks/${taskId}/status`, { method: "PATCH", json: { status: "IN_PROGRESS" } });
             router.refresh();
           })}>
@@ -148,7 +148,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
               </div>
             </div>
           )}
-          <Button type="submit" className="btn-primary w-full sm:w-auto" loading={uploading || busy}><Check aria-hidden size={16} strokeWidth={1.75} />Mark completed</Button>
+          <Button type="submit" className="btn-cta w-full sm:w-auto" loading={uploading || busy}><Check aria-hidden size={16} strokeWidth={1.75} />Mark completed</Button>
         </form>
       )}
 

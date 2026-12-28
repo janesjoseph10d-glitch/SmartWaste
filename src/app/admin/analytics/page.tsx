@@ -31,7 +31,7 @@ export default async function WardAnalytics({ searchParams }: { searchParams: Pr
         </>}
       />
       <div className="grid grid-cols-1 gap-(--gap) lg:grid-cols-2">
-        <section className="panel-dark pad">
+        <section className="panel-brand pad">
           <h2 className="section-title mb-4">Reports per day</h2>
           <TrendChart data={summary.trend} label="Reports per day" />
         </section>
@@ -44,7 +44,7 @@ export default async function WardAnalytics({ searchParams }: { searchParams: Pr
       <section className="card mt-(--gap) overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
           <caption className="pad-x pt-(--pad) pb-4 text-left section-title">Ward summary</caption>
-          <thead className="border-b border-border bg-raised/60 text-right text-xs text-muted">
+          <thead className="border-b border-border bg-raised/60 text-right text-xs text-secondary">
             <tr>
               <th scope="col" className="px-4 py-3 text-left">Ward</th>
               <th scope="col" className="px-3 py-3">Total</th>

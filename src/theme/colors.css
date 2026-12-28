@@ -2,9 +2,8 @@
  * Color.kt — every colour in the app is defined here.
  *
  * Two token scopes share the same names, so components never need to know where they sit:
- *   light  :root, .card, .on-light                          forest text on mint and white glass
- *   dark   .on-dark, .panel-dark, .panel-brand, .brand-band white text on deep emerald
- *   canopy .on-dark and the panels in it                    white text on clear glass over dark leaves
+ *   canopy .on-dark and the panels in it         white text on clear glass over dark leaves: every screen
+ *   light  :root, .on-light                      forest text, for what sits on a map
  */
 :root {
   color-scheme: light;
@@ -68,7 +67,6 @@
     color: var(--foreground);
   }
   .on-dark,
-  .panel-dark,
   .panel-brand,
   .brand-band {
     --background: var(--forest);
@@ -93,7 +91,7 @@
     --button-ink: #022c22;
     color: var(--foreground);
   }
-  /* Citizen, worker, sign-in and start screens. Written after the scopes above, and one class stronger for panels. */
+  /* Every screen. Written after the scopes above, and one class stronger for panels. */
   .on-dark,
   .on-dark .card,
   .on-dark .panel-brand,
@@ -116,6 +114,9 @@
     --warning: #ffe0a0;
     --priority-high: #ffd0a6;
     --button-ink: #10290f;
+    --series-1: #b7e35f;
+    --series-neutral: rgba(196, 222, 184, 0.55);
+    --grid: rgba(236, 250, 224, 0.13);
     --success-soft: rgba(110, 220, 130, 0.2);
     --success-ink: #cdf7cf;
     --warning-soft: rgba(245, 180, 60, 0.22);

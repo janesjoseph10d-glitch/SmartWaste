@@ -10,16 +10,16 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 101 unit tests and 9 database tests passing (28 Dec, session 16). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 102 unit tests and 9 database tests passing (28 Dec, session 18). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
-| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). **Photo uploads and reset emails need settings in Vercel first** (session 16), so a report cannot be completed on the live site until the Supabase Storage settings are added |
+| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). Photo uploads work since the storage key was added in Vercel on 28 Dec. **Reset emails still need the `SMTP_*` settings there** |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
-| Visual design | Clear glass over a dark leaf canopy on the public, sign-in, citizen and worker pages; light mint admin pages (session 15). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 28 Dec (session 15) |
+| Production build | Passing on 28 Dec (session 18) |
 | Git | All work pushed to GitHub on 28 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -402,6 +402,17 @@ Asked: publish the new glass logo, icons and splash; make the highlight in the d
 
 **Checked:** unit tests, type-check, lint and build; in Chrome, every link, a click during a slide, 768 and 1280 pixels, reduced motion and reduced transparency. Not checked: Safari and Firefox.
 
+### Session 18 — 28 Dec 2026: the new design on the admin pages
+
+Asked: "why does this page looks the same as before. apply the changes to all pages admin , worker".
+
+- **Why it looked the same:** the redesign of session 15 left the admin pages light on purpose.
+- **Admin pages:** all nine screens and the admin profile now use the leaf canopy and clear glass. Their glass is a little denser, because they hold tables, forms and figures. The light canvas is gone.
+- **Sliding glass:** the droplet of the header menu now also slides in the admin side menu, the admin phone menu and the filter tabs (worker tasks, users). The movement lives in `src/lib/client/droplet.ts`.
+- **Highlighted buttons:** Start task and Mark completed for workers, Assign for admins, in the style of Report waste.
+- **Photos on the live site:** uploads work since `SUPABASE_SERVICE_ROLE_KEY` was added in Vercel. One key is enough; the address is worked out from the database settings.
+- **Checked** in headless Chrome on a local database: every admin page and three worker pages at desktop and phone size, phones also with reduced transparency. Text contrast is 4.5:1 or better, nothing overflows, and with reduced motion nothing slides. Not checked: Safari, Firefox and a real phone.
+
 ## How to run
 
 ```bash
@@ -429,7 +440,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
-- On Vercel, photo uploads need `SUPABASE_SERVICE_ROLE_KEY`, and reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
+- On Vercel, reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
 - Pages and saves are slow while the database is in Ireland (see the status table).
 - Photos uploaded before the bucket is set up are only on this PC. `npm run storage:copy` copies them.
 - The wards are samples, not the corporation's official list.
@@ -452,9 +463,9 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 2. Move the database to a Supabase project in the Mumbai region while it is nearly empty, then measure the speed again.
 3. Create the real worker accounts on the admin Users page, and replace the sample wards with the official list.
 4. After the move to Mumbai, repeat the workflow test there.
-5. Try the app on a real iPhone and Android phone, especially the in-app camera, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position on the live site. Profile picture upload needs step 8 first, or a tunnel link to this PC.
+5. Try the app on a real iPhone and Android phone, especially the in-app camera, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position on the live site.
 6. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
 7. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
-8. Add the Supabase Storage and SMTP settings in Vercel and redeploy, then file one report with a photo and ask for one reset email on the live site.
+8. Add the SMTP settings in Vercel and redeploy, then ask for one reset email on the live site.
 9. Decide on the Prisma 8 upgrade; try it on a separate copy first.
 10. Check whether the project guide requires MySQL for the final submission; the app now uses PostgreSQL.

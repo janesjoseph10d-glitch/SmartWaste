@@ -5,7 +5,7 @@ import { Canvas } from "@/components/canopy";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="on-dark relative flex min-h-screen flex-col">
-      <Canvas dark opening />
+      <Canvas opening />
       <header className="pt-2">
         <div className="mx-auto flex h-16 max-w-5xl items-center px-4"><Logo onBrand /></div>
       </header>

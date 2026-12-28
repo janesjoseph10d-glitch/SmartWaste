@@ -33,7 +33,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       <PageHeader title="Overview" subtitle={`${k.total} report${k.total === 1 ? "" : "s"} match these filters, ${k.rejectedOrDuplicate} rejected or marked duplicate`} />
       <FilterBar action="/admin" filters={filters} show={["from", "to", "ward", "category"]} />
 
-      <ul className="panel-dark stagger grid grid-cols-2 gap-2 p-(--row) sm:gap-3 sm:p-(--pad) lg:grid-cols-4">
+      <ul className="panel-brand stagger grid grid-cols-2 gap-2 p-(--row) sm:gap-3 sm:p-(--pad) lg:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label}>
             <StatCard {...t} />
@@ -42,7 +42,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       </ul>
 
       <div className="mt-(--gap) grid grid-cols-1 gap-(--gap) xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="panel-dark reveal pad">
+        <section className="panel-brand reveal pad">
           <h2 className="section-title mb-4">Reports per day</h2>
           <TrendChart data={s.trend} label="Reports per day" />
         </section>

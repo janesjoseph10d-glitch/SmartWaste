@@ -55,7 +55,7 @@ export default async function AdminReports({ searchParams }: { searchParams: Pro
         </ul>
         <div className="card hidden overflow-x-auto md:block">
           <table className="w-full min-w-[960px] text-sm">
-            <thead className="border-b border-border bg-raised/60 text-left text-xs text-muted">
+            <thead className="border-b border-border bg-raised/60 text-left text-xs text-secondary">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Reference</th>
                 <th scope="col" className="px-4 py-3 font-medium">Status</th>

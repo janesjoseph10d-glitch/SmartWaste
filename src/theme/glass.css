@@ -24,9 +24,6 @@
   box-shadow: var(--panel-shadow, var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.22));
   transition: --glow 500ms var(--ease);
 }
-@utility panel-dark {
-  @apply panel-brand;
-}
 /* Clear tile on a panel. No blur of its own: what is behind it is already smooth. */
 @utility glass {
   @apply rounded-[var(--radius-tile)] border border-border bg-surface;
@@ -145,7 +142,7 @@
   .top-bar::before {
     top: -70vh;
   }
-  /* Main links in the header: a channel in the glass with one droplet in it. GlassNav in shell-client.tsx. */
+  /* Links in a channel in the glass with one droplet in it: header, filter tabs. The droplet moves by useDroplet. */
   .glass-nav {
     position: relative;
     display: flex;
@@ -168,6 +165,29 @@
     white-space: nowrap;
     transition: background-color 200ms;
   }
+  /* The same droplet in a column: admin sections. */
+  .glass-side {
+    position: relative;
+    display: grid;
+    gap: 4px;
+  }
+  .glass-side a {
+    position: relative;
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 14px;
+    border-radius: 14px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 200ms;
+  }
+  .glass-side .glass-drop {
+    inset: auto 0;
+    border-radius: 14px;
+  }
   .glass-drop {
     position: absolute;
     inset-block: 4px;
@@ -185,15 +205,15 @@
       inset 0 -7px 12px -8px rgba(255, 255, 255, 0.5),
       0 5px 14px rgba(0, 0, 0, 0.32);
   }
-  .glass-nav[data-ready] .glass-drop {
+  [data-ready] > .glass-drop {
     visibility: visible;
   }
   /* Until the droplet has been placed. */
-  .glass-nav:not([data-ready]) a[aria-current] {
+  :is(.glass-nav, .glass-side):not([data-ready]) a[aria-current] {
     background: rgba(255, 255, 255, 0.2);
   }
   @media (hover: hover) {
-    .glass-nav a:not([aria-current]):hover {
+    :is(.glass-nav, .glass-side) a:not([aria-current]):hover {
       background: rgba(255, 255, 255, 0.08);
     }
   }
@@ -211,6 +231,10 @@ button.btn-nope:focus-visible {
     --glow: 1;
   }
 }
+/* The browser draws the calendar icon and the date letters. */
+.on-dark .input[type="date"] {
+  color-scheme: dark;
+}
 /* Chrome paints saved logins pale blue; keep them on the glass. */
 .on-dark .input:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
@@ -224,14 +248,11 @@ button.btn-nope:focus-visible {
   inset: 0;
   z-index: -10;
   overflow: hidden;
-  background: var(--gradient-canvas-light);
-}
-.canvas-dark {
   height: 100lvh; /* phones: does not jump when the address bar hides */
   background: var(--gradient-canvas);
 }
 /* Shows when a phone's page bounces past its ends. */
-html:has(.canvas-dark) body {
+html:has(.canvas) body {
   background: #06140a;
 }
 .canopy,

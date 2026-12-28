@@ -145,7 +145,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
             ) : (
               <div className="space-y-3">
                 {ai.predictedCategory && ai.confidence != null && (
-                  <div className="panel-dark p-4">
+                  <div className="panel-brand p-4">
                     <div className="flex items-end justify-between gap-3">
                       <p className="min-w-0"><span className="block text-xs text-muted">Suggested category</span><span className="font-display text-[17px] font-semibold">{ai.predictedCategory}</span></p>
                       <p className="shrink-0 text-right"><span className="block text-xs text-muted">Confidence</span><span className="font-display text-[22px] font-bold leading-none tabular-nums">{Math.round(ai.confidence * 100)}%</span></p>

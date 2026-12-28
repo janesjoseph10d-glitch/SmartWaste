@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/client/api";
 import { hasDrafts, trackDrafts } from "@/lib/client/drafts";
+import { useDroplet } from "@/lib/client/droplet";
 import { useFocusTrap } from "@/lib/client/focus-trap";
 import { Button } from "@/components/button";
 import { useTappedIndex } from "@/components/pill-tabs";
@@ -47,116 +48,21 @@ const ICONS: Record<string, LucideIcon> = {
 function isActive(item: NavItem, path: string) {
   return item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
 }
-function useActive(item: NavItem) {
-  return isActive(item, usePathname());
-}
-
 /** Soft tint over a menu link from the click until its page is ready. */
 function PressTint() {
   return <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-current transition-opacity duration-300 ${useLinkStatus().pending ? "opacity-10" : "opacity-0"}`} />;
 }
 
-export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; variant?: "top" | "side"; onNavigate?: () => void }) {
-  const active = useActive(item);
-  const Icon = ICONS[item.icon] ?? List;
-  const base =
-    variant === "side"
-      ? "flex h-11 items-center gap-3 rounded-[14px] px-3 text-sm"
-      : "flex h-9 items-center rounded-full px-3.5 text-sm whitespace-nowrap";
-  const tone =
-    active ? "bg-brand-fill bg-(image:--gradient-button) font-semibold text-button-ink shadow-[var(--shadow-button)]" : "font-semibold text-secondary hover:bg-brand-soft hover:text-brand-ink";
-  return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={`relative ${base} transition-[background-color,color,scale] duration-200 active:scale-[0.97] ${tone}`}
-    >
-      <PressTint />
-      {variant === "side" && <Icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
-      {item.label}
-    </Link>
-  );
-}
-
-type Span = { from: number; to: number };
-// Where the droplet was when the header last unmounted, for the same reason as `left` below.
-let dropletAt: (Span & { time: number }) | null = null;
-
-/**
- * Slides the droplet from `old` to where it now is. The edge in front hurries and overshoots a little, the
- * one behind follows, so the glass stretches and gathers again. Worked out beforehand and played as a
- * transform: that keeps running smoothly while the next page is being drawn.
- */
-function pour(drop: HTMLElement, old: Span, now: Span) {
-  const right = now.from > old.from;
-  const width = now.to - now.from;
-  const lag = Math.min(1, 80 / Math.abs(now.from - old.from)); // or it would cover every link on a long way
-  const steps = 32;
-  const frames = Array.from({ length: steps + 1 }, (_, i) => {
-    const t = i / steps;
-    const x = Math.min(1, t / 0.72) - 1;
-    const front = 1 + 1.9 * x ** 3 + 0.9 * x ** 2;
-    const back = front + ((t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) - front) * lag;
-    const from = old.from + (now.from - old.from) * (right ? back : front);
-    const to = old.to + (now.to - old.to) * (right ? front : back);
-    const squash = 1 - 0.15 * Math.sin(Math.PI * t) + 0.05 * Math.sin(Math.PI * t) * t ** 2;
-    return { transform: `translateX(${(from + to - now.from - now.to) / 2}px) scale(${(to - from) / width}, ${squash})` };
-  });
-  drop.animate(frames, { duration: 560 });
-}
-
-/**
- * Main links in the desktop header. One droplet of glass slides to a link as soon as it is clicked:
- * see pour() for how it moves and .glass-nav for how it looks.
- */
+/** Main links in the desktop header, with one droplet of glass that slides to the chosen one. */
 export function GlassNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const current = items.findIndex((i) => isActive(i, path));
   const [shown, tap] = useTappedIndex(current, path);
-  const track = useRef<HTMLDivElement>(null);
-  const droplet = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const box = track.current!;
-    const drop = droplet.current!;
-    const where = (): Span => {
-      const { left: x, right } = drop.getBoundingClientRect(); // as seen, so also half-way through a slide
-      const start = box.getBoundingClientRect().left;
-      return { from: x - start, to: right - start };
-    };
-    const settle = (slide: boolean) => {
-      const link = box.querySelectorAll("a")[shown];
-      if (!link?.offsetWidth) {
-        delete box.dataset.ready; // no page of this menu is open, or the menu is hidden on this screen
-        return;
-      }
-      const old = box.dataset.ready ? where() : dropletAt && Date.now() - dropletAt.time < 1000 ? dropletAt : null;
-      const now = { from: link.offsetLeft, to: link.offsetLeft + link.offsetWidth };
-      drop.getAnimations().forEach((a) => a.cancel());
-      drop.style.left = `${now.from}px`;
-      drop.style.width = `${now.to - now.from}px`;
-      box.dataset.ready = "true";
-      if (slide && old && Math.abs(old.from - now.from) > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) pour(drop, old, now);
-    };
-    settle(true);
-    // Fonts arriving or the window changing size move the links; follow them without sliding.
-    let first = true;
-    const watch = new ResizeObserver(() => {
-      if (!first) settle(false);
-      first = false;
-    });
-    watch.observe(box);
-    return () => {
-      watch.disconnect();
-      dropletAt = box.dataset.ready ? { ...where(), time: Date.now() } : null;
-    };
-  }, [shown]);
-
+  const { track, drop } = useDroplet("header", shown);
   return (
     <nav aria-label="Main" className="hidden md:block">
       <div ref={track} className="glass-nav">
-        <span ref={droplet} aria-hidden className="glass-drop" />
+        <span ref={drop} aria-hidden className="glass-drop" />
         {items.map((item, i) => (
           <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined}>
             {item.label}
@@ -164,6 +70,29 @@ export function GlassNav({ items }: { items: NavItem[] }) {
         ))}
       </div>
     </nav>
+  );
+}
+
+/** The admin sections, one below the other, with the same droplet. `name` tells the side bar and the phone menu apart. */
+export function SideNav({ items, name, onNavigate }: { items: NavItem[]; name: string; onNavigate?: () => void }) {
+  const path = usePathname();
+  const current = items.findIndex((i) => isActive(i, path));
+  const [shown, tap] = useTappedIndex(current, path);
+  const { track, drop } = useDroplet(name, shown, "y");
+  return (
+    <div ref={track} className="glass-side">
+      <span ref={drop} aria-hidden className="glass-drop" />
+      {items.map((item, i) => {
+        const Icon = ICONS[item.icon] ?? List;
+        return (
+          <Link key={item.href} href={item.href} onClick={onNavigate} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined}>
+            <PressTint />
+            <Icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </div>
   );
 }
 
@@ -236,6 +165,8 @@ export function TabBar({ items }: { items: NavItem[] }) {
   );
 }
 
+const PROFILE: NavItem = { href: "/profile", label: "Profile", icon: "user" };
+
 /** Admin navigation below the lg breakpoint: a sheet from the left. */
 export function AdminMenu({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
@@ -281,7 +212,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
         aria-modal="true"
         aria-label="Admin sections"
         inert={!open}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden on-light rounded-r-[24px] bg-surface transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden rounded-r-[24px] border-r border-border bg-(image:--card-solid) transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
       >
         <div className="brand-band relative z-0 flex h-16 items-center justify-between px-4">
           <span className="font-display text-[17px] font-semibold">Menu</span>
@@ -289,11 +220,8 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
             <X aria-hidden size={20} strokeWidth={1.75} />
           </button>
         </div>
-        <nav className="flex flex-col gap-0.5 overflow-y-auto p-3">
-          {items.map((n) => (
-            <NavLink key={n.href} item={n} variant="side" onNavigate={() => setOpen(false)} />
-          ))}
-          <NavLink item={{ href: "/profile", label: "Profile", icon: "user" }} variant="side" onNavigate={() => setOpen(false)} />
+        <nav className="overflow-y-auto p-3">
+          <SideNav name="menu" items={[...items, PROFILE]} onNavigate={() => setOpen(false)} />
         </nav>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useDroplet } from "@/lib/client/droplet";
 
 /**
  * Index to show as selected: the tapped one at once, then whatever the page says when it arrives.
@@ -17,25 +18,16 @@ export function useTappedIndex(current: number, page: string | number) {
   return [seen === page && tapped !== null ? tapped : current, setTapped] as const;
 }
 
-/** Filter links in a capsule; the emerald pill glides to the chosen one. */
+/** Filter links in a glass channel; the droplet slides to the chosen one. */
 export function PillTabs({ label, items, current, className = "" }: { label: string; items: { href: string; label: string }[]; current: number; className?: string }) {
   const [shown, tap] = useTappedIndex(current, current);
+  const { track, drop } = useDroplet(label, shown);
   return (
-    <nav aria-label={label} className={`rounded-full border border-border bg-surface p-1 shadow-[var(--shadow-sm)] ${className}`}>
-      <div className="relative grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        <span
-          aria-hidden
-          className="absolute inset-y-0 left-0 rounded-full bg-brand-fill bg-(image:--gradient-button) shadow-[var(--shadow-button)] transition-[translate] duration-[420ms] ease-out"
-          style={{ width: `${100 / items.length}%`, translate: `${Math.max(0, shown) * 100}% 0` }}
-        />
+    <nav aria-label={label} className={className}>
+      <div ref={track} className="glass-nav grid auto-cols-fr grid-flow-col">
+        <span ref={drop} aria-hidden className="glass-drop" />
         {items.map((t, i) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            onNavigate={() => tap(i)}
-            aria-current={i === current ? "page" : undefined}
-            className={`relative rounded-full px-3 py-2.5 text-center text-sm font-semibold transition-colors duration-300 ${i === shown ? "text-button-ink" : "text-secondary hover:text-foreground"}`}
-          >
+          <Link key={t.href} href={t.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className="justify-center">
             {t.label}
           </Link>
         ))}

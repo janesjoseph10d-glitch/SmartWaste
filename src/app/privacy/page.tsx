@@ -8,7 +8,7 @@ export const metadata = { title: "Privacy notice" };
 export default function PrivacyPage() {
   return (
     <div className="on-dark min-h-screen">
-      <Canvas dark />
+      <Canvas />
       <TopBar>
         <div className="mx-auto flex h-16 max-w-3xl items-center px-4"><Logo onBrand /></div>
       </TopBar>
