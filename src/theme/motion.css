@@ -81,6 +81,9 @@
 .disc-stretch {
   animation: disc-stretch 420ms var(--ease) backwards;
 }
+@keyframes breathe {
+  to { opacity: 1; }
+}
 @keyframes disc-stretch {
   30% {
     transform: scale(1.35, 0.8);
@@ -258,6 +261,10 @@
     border-radius: 999px;
     background: var(--brand-fill);
     animation: ripple-dot 2s ease-out infinite;
+  }
+  /* The main button's glow swells and fades. Only opacity changes, which costs nothing to draw. */
+  .btn-cta::after {
+    animation: breathe 2.8s ease-in-out infinite alternate;
   }
   /* A field that needs correcting. */
   .field-error,

@@ -35,9 +35,9 @@ export default async function CitizenDashboard() {
         <div className="relative">
         <h1 className="page-title">Welcome back</h1>
         <p className="mt-1.5 max-w-[17rem] text-sm leading-5 text-muted sm:max-w-md">Spotted waste in a public place? Add a photo and a pin, and follow it until it is cleaned up.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/citizen/reports/new" className="btn-primary"><LinkSpinner /><Camera aria-hidden size={18} strokeWidth={1.75} />Report waste</Link>
-          <Link href="/citizen/reports" className="btn-secondary"><LinkSpinner /><List aria-hidden size={18} strokeWidth={1.75} />My reports</Link>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Link href="/citizen/reports/new" className="btn-cta w-full sm:w-auto"><LinkSpinner /><Camera aria-hidden size={22} strokeWidth={2.25} />Report waste</Link>
+          <Link href="/citizen/reports" className="btn-secondary w-full sm:w-auto"><LinkSpinner /><List aria-hidden size={18} strokeWidth={1.75} />My reports</Link>
         </div>
       {total > 0 && (
         <ul className="stagger mt-4 grid grid-cols-3 gap-2 sm:gap-3">

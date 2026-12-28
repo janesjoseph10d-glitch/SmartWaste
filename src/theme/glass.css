@@ -46,6 +46,22 @@
 @utility btn-primary {
   @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108;
 }
+/* The one thing a page is for: btn-primary, larger and lit from within. At most one per page. Breathes in motion.css. */
+@utility btn-cta {
+  @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-[17px] font-bold;
+  background-image: linear-gradient(180deg, #fbffe9 0%, #dcf7a6 52%, #c0ee74 100%);
+  color: #10290f;
+  box-shadow: 0 0 0 4px rgba(217, 249, 157, 0.2), 0 10px 34px rgba(190, 242, 100, 0.42), inset 0 1px 0 #ffffff;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 7px rgba(217, 249, 157, 0.16), 0 0 46px 6px rgba(190, 242, 100, 0.5);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 @utility btn-secondary {
   @apply btn border border-border-strong bg-surface text-brand-ink hover:bg-brand-soft;
 }
