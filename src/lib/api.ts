@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
+import { missingSettings } from "@/lib/config";
 import { AppError, badRequest } from "@/lib/errors";
 import { storable, toRowId } from "@/lib/validation";
 
@@ -29,6 +30,14 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
         return fail(409, "This already exists. Refresh and try again.", "CONFLICT");
       console.error("[api] unexpected error:", err instanceof Error ? err.message : err);
+      // Say so when the server itself is not set up: trying again cannot help then. Names only, never values.
+      const missing = missingSettings();
+      if (missing.length) {
+        console.error("[api] settings missing or invalid:", missing.join(", "));
+        return fail(503, "This site is not fully set up yet, so accounts and reports are unavailable. Please try again later.", "NOT_CONFIGURED", { missing });
+      }
+      if (err instanceof Prisma.PrismaClientInitializationError)
+        return fail(503, "We cannot reach our database right now. Please try again in a few minutes.", "DATABASE_UNAVAILABLE", { reason: err.errorCode });
       return fail(500, "Something went wrong on our side. Your data has not been lost; please try again.", "SERVER_ERROR");
     }
   };
