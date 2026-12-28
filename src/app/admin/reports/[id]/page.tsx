@@ -13,6 +13,7 @@ import { AppError } from "@/lib/errors";
 import { findPossibleDuplicates, getReportForUser } from "@/lib/services/report-service";
 import { nextStatuses } from "@/lib/services/status-rules";
 import { getSettings } from "@/lib/settings";
+import { toRowId } from "@/lib/validation";
 
 export const metadata = { title: "Report" };
 
@@ -26,8 +27,8 @@ const AI_STATUS: Record<string, string> = {
 
 export default async function AdminReportPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("ADMIN");
-  const id = Number((await params).id);
-  if (!Number.isSafeInteger(id) || id <= 0) notFound();
+  const id = toRowId((await params).id);
+  if (id === null) notFound();
   let r;
   try {
     r = await getReportForUser(user, id);

@@ -7,7 +7,9 @@
 // JSON-shaped columns (*_json) are stored as text and parsed in the service layer.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Loads a record with everything related to it in one query instead of one per table.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

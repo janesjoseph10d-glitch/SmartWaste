@@ -1,8 +1,9 @@
 import { handle, ok, parseJson } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/current-user";
+import { isRole } from "@/lib/constants";
 import { prisma } from "@/lib/db";
-import { conflict } from "@/lib/errors";
+import { badRequest, conflict } from "@/lib/errors";
 import { hashPassword } from "@/lib/services/auth-service";
 import { assertRefs } from "@/lib/services/report-service";
 import { userCreateSchema } from "@/lib/validation";
@@ -12,8 +13,9 @@ const userSelect = { id: true, name: true, email: true, phone: true, role: true,
 // GET /api/v1/admin/users?role=WORKER|CITIZEN|ADMIN (FR-21)
 export const GET = handle(async (req: Request) => {
   await requireUser("ADMIN");
-  const role = new URL(req.url).searchParams.get("role") ?? undefined;
-  return ok(await prisma.user.findMany({ where: role ? { role } : {}, orderBy: [{ role: "asc" }, { name: "asc" }], select: userSelect }));
+  const role = new URL(req.url).searchParams.get("role");
+  if (role && !isRole(role)) throw badRequest("Invalid role.");
+  return ok(await prisma.user.findMany({ where: role ? { role } : {}, orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }], select: userSelect }));
 });
 
 // POST — create a worker or admin account

@@ -5,7 +5,7 @@ import { Camera, Check, ImagePlus, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CameraCapture, canUseLiveCamera } from "@/components/camera-capture";
-import { Alert } from "@/components/ui";
+import { FormMessage } from "@/components/form-message";
 import { api, ApiError } from "@/lib/client/api";
 import { Button } from "@/components/button";
 
@@ -61,8 +61,10 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
     setPhoto({ file: f, url: URL.createObjectURL(f) });
   }
 
+  const [tries, setTries] = useState(0); // a new message each time, even with the same words
   function complete(e: React.FormEvent) {
     e.preventDefault();
+    setTries((n) => n + 1);
     const errs: Record<string, string> = {};
     if (!photo) errs.photo = "An after-cleanup photo is required.";
     if (note.trim().length < 3) errs.completionNote = "A completion note is required.";
@@ -100,7 +102,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
 
   return (
     <div className="space-y-(--gap)">
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage key={tries} kind="error">{error}</FormMessage>}
 
       {taskStatus === "ASSIGNED" && (
         <section className="card pad">

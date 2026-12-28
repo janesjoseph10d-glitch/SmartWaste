@@ -8,13 +8,14 @@ import { requirePageUser } from "@/lib/auth/current-user";
 import { SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getReportForUser } from "@/lib/services/report-service";
+import { toRowId } from "@/lib/validation";
 
 export const metadata = { title: "Task" };
 
 export default async function WorkerTaskPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("WORKER");
-  const id = Number((await params).id);
-  if (!Number.isSafeInteger(id) || id <= 0) notFound();
+  const id = toRowId((await params).id);
+  if (id === null) notFound();
   // Only the worker's own task (AC-03).
   const task = await prisma.task.findFirst({ where: { id, workerId: user.id } });
   if (!task) notFound();

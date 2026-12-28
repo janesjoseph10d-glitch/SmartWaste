@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dayEnd, dayStart, indiaDay, isCalendarDay } from "@/lib/dates";
-import { reportWhere } from "@/lib/services/filters";
+import { literal, reportWhere } from "@/lib/services/filters";
 import { settingsSchema, DEFAULT_SETTINGS } from "@/lib/settings";
-import { aiCorrectionSchema, createReportSchema, hotspotRunSchema, parseFilters, parsePage, reportPatchSchema, userUpdateSchema } from "@/lib/validation";
+import { aiCorrectionSchema, createReportSchema, hotspotRunSchema, parseFilters, parsePage, reportPatchSchema, storable, toRowId, userUpdateSchema } from "@/lib/validation";
 
 describe("India calendar days", () => {
   it("uses the Indian date after midnight, when it is still yesterday in UTC", () => {
@@ -20,7 +20,7 @@ describe("India calendar days", () => {
   });
   it("knows which dates exist", () => {
     expect(isCalendarDay("2028-02-29")).toBe(true);
-    for (const v of ["2026-02-31", "2026-13-01", "2026-1-1", "x"]) expect(isCalendarDay(v)).toBe(false);
+    for (const v of ["0000-01-01", "2026-02-31", "2026-13-01", "2026-1-1", "x"]) expect(isCalendarDay(v)).toBe(false);
   });
 });
 
@@ -64,5 +64,23 @@ describe("clearing a phone number", () => {
   it("keeps a blank phone apart from one that was not sent", () => {
     expect("phone" in userUpdateSchema.parse({ phone: "" })).toBe(true);
     expect("phone" in userUpdateSchema.parse({ name: "Asha" })).toBe(false);
+  });
+});
+
+describe("values PostgreSQL refuses", () => {
+  it("treats an id above the database limit as no id", () => {
+    expect([1, "7", 2_147_483_647, 2_147_483_648, "3000000000", 0, -1, 1.5, "x", undefined].map(toRowId)).toEqual([1, 7, 2_147_483_647, null, null, null, null, null, null, null]);
+    expect(parseFilters({ wardId: "3000000000", categoryId: "3000000000", status: "COMPLETED" })).toEqual({ status: "COMPLETED" });
+    expect(reportPatchSchema.safeParse({ wardId: 3_000_000_000 }).success).toBe(false);
+  });
+  it("removes NUL characters and halves of an emoji, and keeps the rest", () => {
+    expect(storable("a\u0000b")).toBe("ab");
+    expect(storable("cut \ud83d")).toBe("cut \ufffd");
+    expect(storable("മാലിന്യം 🗑️")).toBe("മാലിന്യം 🗑️");
+    expect(parseFilters({ q: "\u0000", status: "COMPLETED" })).toEqual({ status: "COMPLETED" });
+  });
+  it("searches for % and _ as ordinary characters", () => {
+    expect(literal("50%_a\\b")).toBe("50\\%\\_a\\\\b");
+    expect(JSON.stringify(reportWhere({ q: "_" }).OR)).toContain("\\\\_");
   });
 });

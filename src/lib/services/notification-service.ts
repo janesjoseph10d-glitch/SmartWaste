@@ -10,7 +10,7 @@ export async function notify(userId: number, message: string, reportId: number |
 export async function listNotifications(userId: number, take = 50) {
   return prisma.notification.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     include: { report: { select: { id: true, referenceNo: true } } },
   });

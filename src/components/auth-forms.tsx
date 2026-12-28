@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { FormMessage } from "@/components/form-message";
 import { Alert } from "@/components/ui";
 import { api, ApiError } from "@/lib/client/api";
 import { Button, LinkSpinner } from "@/components/button";
@@ -66,7 +67,7 @@ export function LoginForm() {
         });
       }}
     >
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage kind="error">{error}</FormMessage>}
       <Field id="email" label="Email" type="email" autoComplete="email" required error={fields.email} />
       <Field id="password" label="Password" type="password" autoComplete="current-password" required error={fields.password} />
       <div className="flex justify-end">
@@ -105,7 +106,7 @@ export function RegisterForm() {
         });
       }}
     >
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage kind="error">{error}</FormMessage>}
       <Field id="name" label="Full name" autoComplete="name" required error={fields.name} />
       <Field id="email" label="Email" type="email" autoComplete="email" required error={fields.email} />
       <Field id="phone" label="Phone (optional)" type="tel" autoComplete="tel" error={fields.phone} hint="Only visible to corporation staff." />
@@ -140,7 +141,7 @@ export function ForgotForm() {
         });
       }}
     >
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage kind="error">{error}</FormMessage>}
       <Field id="email" label="Email" type="email" autoComplete="email" required error={fields.email} />
       <Button className="btn-primary w-full py-3" loading={busy}>{busy ? "Sending…" : "Send reset link"}</Button>
     </form>
@@ -180,7 +181,7 @@ export function ResetForm() {
         });
       }}
     >
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage kind="error">{error}</FormMessage>}
       <Field id="password" label="New password" type="password" autoComplete="new-password" required error={fields.password} hint="At least 8 characters, with a letter and a number." />
       <Field id="confirm" label="Confirm new password" type="password" autoComplete="new-password" required error={fields.confirm} />
       <Button className="btn-primary w-full py-3" loading={busy}>{busy ? "Saving…" : "Set new password"}</Button>

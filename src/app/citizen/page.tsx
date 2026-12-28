@@ -15,11 +15,14 @@ const OPEN = ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "ASSIGNED", "IN_PROGRESS"
 
 export default async function CitizenDashboard() {
   const user = await requirePageUser("CITIZEN");
-  const grouped = await prisma.report.groupBy({ by: ["status"], where: { citizenId: user.id, deletedAt: null, citizenClearedAt: null }, _count: true });
+  const [grouped, ever, recent] = await Promise.all([
+    prisma.report.groupBy({ by: ["status"], where: { citizenId: user.id, deletedAt: null, citizenClearedAt: null }, _count: true }),
+    prisma.report.count({ where: { citizenId: user.id, deletedAt: null } }),
+    listReports(user, {}, 1, 5),
+  ]);
   const count = (statuses: string[]) => grouped.filter((g) => statuses.includes(g.status)).reduce((a, g) => a + g._count, 0);
   const total = grouped.reduce((a, g) => a + g._count, 0);
-  const everReported = total > 0 || (await prisma.report.count({ where: { citizenId: user.id, deletedAt: null } })) > 0;
-  const recent = await listReports(user, {}, 1, 5);
+  const everReported = ever > 0;
 
   const tiles = [
     { label: "Being handled", icon: Truck, value: count(OPEN), href: `/citizen/reports?status=${OPEN.join(",")}` },

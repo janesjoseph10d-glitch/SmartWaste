@@ -3,22 +3,24 @@
 A record of how this project was built with Claude Code, what each session did, and where things stand.
 Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 
-## Status at a glance (27 Dec 2026)
+## Status at a glance (28 Dec 2026)
 
 | Item | State |
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
-| Database | Prisma + SQLite, three migrations. Demo reports and QA categories removed on 22 Dec (session 4). On 27 Dec it holds 7 reports, 26 accounts (14 are QA test users) and 17 wards (7 are QA) |
-| Unit tests | 39 passing (`npm test`, re-run 27 Dec) |
-| Full test (sessions 8 and 11) | 171 of 171 API, access and page checks passing, plus a click-through of every role, 28 sign-in checks and 48 button checks in a browser; every page viewed at phone, tablet and desktop size; run on sample data, 27 Dec. Pages, buttons and unit tests were run again after the motion was added; the API checks were not, as no API code changed |
-| Public link | Cloudflare quick tunnel to the production build on port 3001, opened 24 Dec (session 10), now closed; on 27 Dec no Cloudflare or ngrok tunnel was running on this PC. **Sample passwords, including the admin's, not changed yet** |
+| Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. On 28 Dec it holds 10 sample wards, 4 categories, 6 settings and one admin account; no reports or workers yet. The old SQLite file is kept as a backup only |
+| Unit tests | 42 passing (`npm test`, re-run 28 Dec) |
+| Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
+| Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
+| Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
+| Public link | None open. The last one was a Cloudflare quick tunnel on 24 Dec (session 10). The sample passwords no longer matter for it: those accounts are not in Supabase |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Page fades, scroll reveals, map pin drop, progress steps, form nudges and more in `src/theme/motion.css`; off for reduced motion (sessions 7 and 11) |
 | Visual design | Soft Emerald Glassmorphism: deep emerald canvas (citizen, worker, sign-in), mint admin pages, frosted cards, floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 27 Dec (session 11) |
-| Git | Nothing committed yet beyond the create-next-app commit |
+| Production build | Passing on 28 Dec (session 13) |
+| Git | Pushed to GitHub, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
 
@@ -299,26 +301,59 @@ Then asked to add some motion (`src/theme/motion.css`; all off for reduced motio
 
 ### Session 12 — 28 Dec 2026: GitHub and Supabase
 
-- Code pushed to GitHub (public repository).
-- Database moved from SQLite to PostgreSQL on Supabase, as a fresh start: 10 sample wards, 4 categories, 6 settings and one new admin. Demo and QA accounts and the 7 old reports were not copied; they remain in `prisma/dev.db`, which the app no longer uses.
-- The three SQLite migrations were replaced by one PostgreSQL migration with row level security on every table. Searches ignore upper and lower case explicitly. Multi-step saves may take up to 30 seconds.
-- Seeding and resetting refuse to run on a database that is not on this computer.
-- The app uses Supabase's session connection (port 5432): one query took about 230 ms against 1,140 ms on port 6543.
-- Sections above and below that mention SQLite, `npm run setup` or the demo accounts describe the earlier local setup.
+Asked: push the project to GitHub, then use Supabase for the database.
+
+**GitHub**
+
+- All the work so far was committed and pushed to a public repository. `.env`, the local database, uploaded photos and certificates are left out.
+- GitHub refused the first push because it would have shown a private email address, so commits now use the GitHub no-reply address.
+
+**Database**
+
+- Moved from SQLite to PostgreSQL on Supabase as a fresh start: 10 sample wards, 4 categories, 6 settings and one new admin. The demo and QA accounts and the 7 old reports were not copied; they remain in `prisma/dev.db`, which the app no longer uses.
+- One PostgreSQL migration replaces the three SQLite ones. It turns on row level security for every table, so Supabase's public data API cannot read them.
+- PostgreSQL searches are case-sensitive by default, so the report address and audit log searches now ignore upper and lower case explicitly.
+- Multi-step saves may take up to 30 seconds (the default of 5 was too short for a remote database).
+- `db:seed` and `db:reset` refuse to run on a database that is not on this computer (`prisma/assert-local.ts`): they wipe everything and create accounts with publicly known passwords.
+- The app uses Supabase's session connection (port 5432): one query took about 230 ms, against 1,140 ms on port 6543.
+- Photos are not in Supabase; they stay in `storage/uploads/` on this PC.
+
+**Checked:** 36 workflow, page and access checks against Supabase with temporary accounts, all removed afterwards; 39 unit tests, type-check, lint and production build. Not checked: clicking through in a browser, a phone, and the full set of API checks from session 8.
+
+Earlier sessions describe the SQLite setup used at the time.
+
+### Session 13 — 28 Dec 2026: full check-up after the move to PostgreSQL
+
+Asked: "go for full check up. find bugs and error and fix it."
+
+All the source was read again, and the full test set was run on a throwaway PostgreSQL database on this computer, before and after the fixes. The first run failed 4 of the 171 API checks and 51 of 62 new PostgreSQL checks, many with the same few causes.
+
+**Fixed**
+
+- **Lost connections:** after the database closed its connections (a restart or a network drop), every page failed and kept failing. The app now drops the dead connections and reads again. A real internet drop during testing confirmed it: the save in progress was undone completely and the app carried on without a restart.
+- **Two people saving at once:** a report could end up with two current workers, work notes could be lost, and a worker could be deactivated while being given a task. Saves on the same report now wait for each other.
+- **Error 500 on unusual input:** ids above 2,147,483,647, text with a NUL character or half an emoji, and dates in year 0. These are now cleaned, ignored or refused with a reason.
+- **Search:** `%` and `_` matched everything; they are ordinary characters now.
+- **Hidden messages:** on a phone, pressing the button at the bottom of a long form showed its error or "saved" message off the screen. The page now scrolls to it.
+- **Speed:** a report loads in one query instead of eleven, other pages ask their questions side by side, and a hotspot run saves all clusters at once.
+- **Order:** notifications, charts and lists with equal values now keep a fixed order.
+
+**Checked:** see the status table. Not checked: a real phone, and the browser suites against Supabase itself (they ran on the local database).
 
 ## How to run
 
 ```bash
 npm install
-cp .env.example .env        # set SESSION_SECRET to a long random string
-npm run setup               # database, client, demo data
+cp .env.example .env        # set SESSION_SECRET and the two database URLs
+npx prisma migrate deploy   # create any missing tables
+npx prisma generate         # generate the client
 npm run dev                 # http://localhost:3000
 npm run dev:mobile          # https, for phones on the same Wi-Fi (needs certificates/, see below)
 ```
 
 `dev:mobile` expects `certificates/dev-key.pem` and `certificates/dev-cert.pem`, created with openssl with the PC's Wi-Fi address in the certificate's subject alternative names. If the Wi-Fi address changes, regenerate the certificate and update `allowedDevOrigins` in `next.config.ts`.
 
-Demo accounts (local development only):
+Demo accounts, created by `npm run setup` or `npm run db:seed` on a PostgreSQL database on this computer only. They do not exist in Supabase:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -332,14 +367,17 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
-- The original demo reports were deleted in session 4; the database still has QA test users (`qa…@example.com`, `wqa…@example.com`) and QA wards ("QA Ward …"). Running the seed or `npm run db:reset` wipes everything and brings the 30 sample reports back.
+- Pages and saves are slow while the database is in Ireland (see the status table).
+- Uploaded photos are only on this PC, so a copy of the app running elsewhere would not have them.
+- The wards are samples, not the corporation's official list.
 - The AI classifier is a demo heuristic, not a trained model; no accuracy is claimed.
 - Phone GPS and the in-app camera need https: use `npm run dev:mobile` (self-signed, so phones warn once) or a public tunnel link. Over plain http the camera falls back to the phone's camera app.
-- Public tunnel links are temporary and need this PC to stay on. Anyone with the link who knows the demo passwords can sign in, as admin too.
+- Public tunnel links are temporary and need this PC to stay on.
 - Password reset links are printed to the server log (`RESET_LINK_DELIVERY="console"`), not emailed.
 - Admins cannot change another user's profile picture.
 - Notifications are in-app only. Live updates use 15-second polling, not push.
 - `npm audit` lists 4 high-severity warnings in Prisma's command-line tool; the offered fix is a breaking upgrade to Prisma 8.
+- If the connection drops in the middle of a save, that save fails with "please try again" and nothing is stored. It is not repeated automatically, because it might already have gone through.
 - During the 27 Dec button test, one browser message (React #412) appeared once with no visible effect; it did not come back in 16 more tries.
 - Not tested directly: the late-GPS pin fix, the clearing map warning, and the order of possible duplicates (session 8).
 - One lint warning remains by design: a full-page redirect to login when a session expires.
@@ -347,11 +385,13 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Next steps
 
-1. Change the five sample account passwords before sharing a public link again: they were still the originals when checked on 27 Dec.
-2. Remove the remaining QA users and wards (or decide to keep them), then commit the work to git.
-3. Try the app on a real iPhone and Android phone over the tunnel link, especially signing in, the in-app camera, profile picture upload, glass tab bar and the new motion; these have only been checked in a desktop browser.
-4. Move the QA browser scripts and the session 8 API checks into the repository as automated tests.
-5. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
-6. Decide on the Prisma 8 upgrade; try it on a separate copy first.
-7. For a permanent address, move the app to proper hosting.
-8. Switch to MySQL for the final submission if the project guide requires it.
+1. Set the final database and admin passwords.
+2. Move the database to a Supabase project in the Mumbai region while it is nearly empty, then measure the speed again.
+3. Create the real worker accounts on the admin Users page, and replace the sample wards with the official list.
+4. After the move to Mumbai, repeat the workflow test there.
+5. Try the app on a real iPhone and Android phone over a tunnel link, especially signing in, the in-app camera, profile picture upload, glass tab bar and the new motion; these have only been checked in a desktop browser.
+6. Move the QA browser scripts and the API checks into the repository as automated tests.
+7. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
+8. For a permanent address, move the app to proper hosting. Photos would then need online storage too.
+9. Decide on the Prisma 8 upgrade; try it on a separate copy first.
+10. Check whether the project guide requires MySQL for the final submission; the app now uses PostgreSQL.

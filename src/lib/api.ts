@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import { AppError, badRequest } from "@/lib/errors";
+import { storable, toRowId } from "@/lib/validation";
 
 /** Consistent JSON envelope: { ok: true, data } or { ok: false, error: { message, code, details } } */
 export function ok<T>(data: T, init?: number | ResponseInit) {
@@ -46,7 +47,7 @@ export function fieldErrors(err: ZodError): Record<string, string> {
 export async function parseJson<T>(req: Request, schema: ZodType<T>): Promise<T> {
   let body: unknown;
   try {
-    body = await req.json();
+    body = JSON.parse(await req.text(), (_key, v) => (typeof v === "string" ? storable(v) : v));
   } catch {
     throw badRequest("Request body must be valid JSON.");
   }
@@ -54,8 +55,8 @@ export async function parseJson<T>(req: Request, schema: ZodType<T>): Promise<T>
 }
 
 export function parseId(raw: string): number {
-  const id = Number(raw);
-  if (!Number.isSafeInteger(id) || id <= 0) throw badRequest("Invalid id.");
+  const id = toRowId(raw);
+  if (id === null) throw badRequest("Invalid id.");
   return id;
 }
 

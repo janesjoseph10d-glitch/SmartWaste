@@ -4,6 +4,21 @@ import { isCalendarDay } from "@/lib/dates";
 
 // Server-side validation schemas (client forms mirror these rules).
 
+/** Largest id the database can hold (a 32-bit integer). Anything above it is an error in PostgreSQL, not just "not found". */
+export const MAX_ID = 2_147_483_647;
+export const rowId = z.number().int().positive().max(MAX_ID, "Invalid choice.");
+
+/** Row id from an address, or null when it cannot be one. */
+export function toRowId(v: unknown): number | null {
+  const r = rowId.safeParse(Number(v));
+  return r.success ? r.data : null;
+}
+
+/** PostgreSQL refuses text with a NUL character or half of a surrogate pair (a cut-off emoji). */
+export function storable(s: string): string {
+  return s.replaceAll("\0", "").toWellFormed();
+}
+
 const email = z.string().trim().toLowerCase().email("Enter a valid email address.").max(120);
 const phone = z
   .string()
@@ -36,7 +51,7 @@ export const resetSchema = z.object({ token: z.string().min(20).max(200), passwo
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "Use at least 2 characters.").max(80),
   phone,
-  wardId: z.number().int().positive().nullable().optional(),
+  wardId: rowId.nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: password });
@@ -52,7 +67,7 @@ export const createReportSchema = z.object({
   longitude,
   locationSource: z.enum(["GPS", "MAP_PIN"]),
   locationAccuracy: z.number().min(0).max(50_000_000).optional(),
-  categoryId: z.number().int().positive().nullable(), // null = "Not sure"
+  categoryId: rowId.nullable(), // null = "Not sure"
   description: z.string().trim().max(1000, "Description is too long (max 1000 characters).").optional(),
   addressText: z.string().trim().max(200).optional(),
   severity: z.enum(SEVERITY_BANDS).optional(),
@@ -75,7 +90,7 @@ export const reviewSchema = z
   });
 
 export const assignSchema = z.object({
-  workerId: z.number().int().positive("Choose a worker."),
+  workerId: z.number().int().positive("Choose a worker.").max(MAX_ID, "Choose a worker."),
   priority: z.string().trim().min(2).max(20),
   dueAt: z
     .string()
@@ -89,9 +104,9 @@ export const assignSchema = z.object({
 export const reopenSchema = z.object({ note: z.string().trim().min(3, "A reason is required.").max(500) });
 
 export const reportPatchSchema = z.object({
-  wardId: z.number().int().positive().nullable().optional(),
+  wardId: rowId.nullable().optional(),
   priority: z.string().trim().min(1).max(20).optional(),
-  categoryId: z.number().int().positive().nullable().optional(),
+  categoryId: rowId.nullable().optional(),
   addressText: z.string().trim().max(200).optional(),
   description: z.string().trim().max(1000).optional(),
 });
@@ -117,8 +132,8 @@ const statusGroup = z
 export const filtersSchema = z.object({
   from: day.optional(),
   to: day.optional(),
-  wardId: z.coerce.number().int().positive().optional(),
-  categoryId: z.coerce.number().int().optional(), // 0 = Not sure / uncategorised
+  wardId: z.coerce.number().pipe(rowId).optional(),
+  categoryId: z.coerce.number().int().min(0).max(MAX_ID).optional(), // 0 = Not sure / uncategorised
   status: statusGroup.optional(),
   priority: z.string().max(20).optional(),
   q: z.string().trim().max(60).optional(),
@@ -129,7 +144,10 @@ export function parseFilters(params: URLSearchParams | Record<string, string | s
   const obj: Record<string, string> = {};
   const entries: [string, string | undefined][] =
     params instanceof URLSearchParams ? [...params.entries()] : Object.entries(params).map(([k, v]): [string, string | undefined] => [k, Array.isArray(v) ? v[0] : v]);
-  for (const [k, v] of entries) if (typeof v === "string" && v !== "") obj[k] = v;
+  for (const [k, v] of entries) {
+    const text = typeof v === "string" ? storable(v) : "";
+    if (text) obj[k] = text;
+  }
   let r = filtersSchema.safeParse(obj);
   if (!r.success) {
     // Leave out only the values that are wrong; the other filters still apply.
@@ -150,14 +168,14 @@ export const userCreateSchema = z.object({
   email,
   phone,
   role: z.enum(["WORKER", "ADMIN"]),
-  wardId: z.number().int().positive().nullable().optional(),
+  wardId: rowId.nullable().optional(),
   password,
 });
 
 export const userUpdateSchema = z.object({
   name: z.string().trim().min(2, "Use at least 2 characters.").max(80).optional(),
   phone,
-  wardId: z.number().int().positive().nullable().optional(),
+  wardId: rowId.nullable().optional(),
   isActive: z.boolean().optional(),
   password: password.optional(),
 });
@@ -183,7 +201,7 @@ export const hotspotRunSchema = z.object({
   k: z.number().int("Use a whole number.").min(1, "Use 1 to 30.").max(30, "Use 1 to 30.").optional(),
   from: day.optional(),
   to: day.optional(),
-  wardId: z.number().int().positive().optional(),
-  categoryId: z.number().int().optional(),
+  wardId: rowId.optional(),
+  categoryId: z.number().int().min(0).max(MAX_ID).optional(),
   status: statusGroup.optional(),
 });

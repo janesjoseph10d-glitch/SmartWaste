@@ -12,8 +12,8 @@ export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** True for a real date: "2026-02-31" has the right shape but does not exist. */
+/** True for a real date from 1900: "2026-02-31" has the right shape but does not exist, and the database has no year 0. */
 export function isCalendarDay(v: string): boolean {
   const t = /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(`${v}T00:00:00Z`) : NaN;
-  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
+  return v >= "1900" && !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
 }

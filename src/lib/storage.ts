@@ -73,8 +73,10 @@ export async function storeImage(file: File, label = "Photo", { square }: { squa
   return { fileKey, mimeType: "image/jpeg", width: out.info.width, height: out.info.height, sizeBytes: out.data.length };
 }
 
+export const isFileKey = (key: string) => /^[a-z0-9]+-[a-f0-9]{32}\.jpg$/.test(key);
+
 function safePath(fileKey: string) {
-  if (!/^[a-z0-9]+-[a-f0-9]{32}\.jpg$/.test(fileKey)) throw badRequest("Invalid file key.");
+  if (!isFileKey(fileKey)) throw badRequest("Invalid file key.");
   return path.join(storageRoot(), fileKey);
 }
 

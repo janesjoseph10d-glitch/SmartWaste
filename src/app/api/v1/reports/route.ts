@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth/current-user";
 import { badRequest } from "@/lib/errors";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createReport, listReports } from "@/lib/services/report-service";
-import { createReportSchema, parseFilters, parsePage } from "@/lib/validation";
+import { createReportSchema, parseFilters, parsePage, storable } from "@/lib/validation";
 
 // GET /api/v1/reports — reports the caller may see (own / assigned / all for admin), filtered & paginated.
 export const GET = handle(async (req: Request) => {
@@ -17,7 +17,7 @@ export const GET = handle(async (req: Request) => {
 });
 
 const num = (v: FormDataEntryValue | null) => (v == null || v === "" ? undefined : Number(v));
-const str = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+const str = (v: FormDataEntryValue | null) => ((typeof v === "string" && storable(v).trim()) || undefined);
 
 // POST /api/v1/reports — multipart/form-data: photos (1–3), latitude, longitude, locationSource,
 // locationAccuracy?, categoryId ("" = Not sure), description?, addressText?, severity?

@@ -61,7 +61,7 @@ export async function runHotspots(admin: CurrentUser, p: HotspotParams) {
         createdBy: admin.id,
       },
     });
-    for (const c of clusters) {
+    const rows = clusters.map((c) => {
       const members = c.pointIds.map((id) => byId.get(id)!);
       const catCounts: Record<string, number> = {};
       const sevCounts: Record<string, number> = {};
@@ -71,27 +71,27 @@ export async function runHotspots(admin: CurrentUser, p: HotspotParams) {
         const sev = m.severityReported ?? "Unknown";
         sevCounts[sev] = (sevCounts[sev] ?? 0) + 1;
       }
-      const dominant = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Not sure";
+      const dominant = Object.entries(catCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "Not sure";
       const times = members.map((m) => m.createdAt.getTime());
-      await tx.hotspotCluster.create({
-        data: {
-          runId: run.id,
-          clusterLabel: c.label,
-          centroidLat: c.centroid.lat,
-          centroidLng: c.centroid.lng,
-          radiusM: Math.round(c.radiusM),
-          reportCount: members.length,
-          summaryJson: JSON.stringify({
-            dominantCategory: dominant,
-            categories: catCounts,
-            severity: sevCounts,
-            firstReport: new Date(Math.min(...times)).toISOString(),
-            lastReport: new Date(Math.max(...times)).toISOString(),
-            reportIds: c.pointIds,
-          }),
-        },
-      });
-    }
+      return {
+        runId: run.id,
+        clusterLabel: c.label,
+        centroidLat: c.centroid.lat,
+        centroidLng: c.centroid.lng,
+        radiusM: Math.round(c.radiusM),
+        reportCount: members.length,
+        summaryJson: JSON.stringify({
+          dominantCategory: dominant,
+          categories: catCounts,
+          severity: sevCounts,
+          firstReport: new Date(Math.min(...times)).toISOString(),
+          lastReport: new Date(Math.max(...times)).toISOString(),
+          reportIds: c.pointIds,
+        }),
+      };
+    });
+    // One insert however many clusters there are; one each would take minutes on a remote database.
+    if (rows.length) await tx.hotspotCluster.createMany({ data: rows });
     await audit(admin.id, "hotspot.run", "hotspot_run", run.id, { algorithm: p.algorithm, points: points.length, clusters: clusters.length }, tx);
     return run;
   });
@@ -119,7 +119,7 @@ export async function getRun(runId?: number) {
     createdBy: run.creator.name,
     newReportsSinceRun: newerReports,
     clusters: run.clusters
-      .sort((a, b) => b.reportCount - a.reportCount)
+      .sort((a, b) => b.reportCount - a.reportCount || a.id - b.id)
       .map((c) => ({
         id: c.id,
         label: c.clusterLabel,

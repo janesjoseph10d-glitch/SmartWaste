@@ -6,13 +6,14 @@ import { requirePageUser } from "@/lib/auth/current-user";
 import { SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { AppError } from "@/lib/errors";
 import { getReportForUser } from "@/lib/services/report-service";
+import { toRowId } from "@/lib/validation";
 
 export const metadata = { title: "Report" };
 
 export default async function CitizenReportPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("CITIZEN");
-  const id = Number((await params).id);
-  if (!Number.isSafeInteger(id) || id <= 0) notFound();
+  const id = toRowId((await params).id);
+  if (id === null) notFound();
   let r;
   try {
     r = await getReportForUser(user, id);

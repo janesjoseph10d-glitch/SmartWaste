@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { EmptyState, fmtDate, PageHeader, Pagination } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
-import { parsePage } from "@/lib/validation";
+import { parsePage, storable } from "@/lib/validation";
 import { prisma } from "@/lib/db";
+import { literal } from "@/lib/services/filters";
 import { FilterButton, LinkSpinner } from "@/components/button";
 
 export const metadata = { title: "Audit log" };
@@ -11,16 +12,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   await requirePageUser("ADMIN");
   const sp = await searchParams;
   // An address can repeat a value (?action=a&action=b); the first one counts.
-  const text = (v: string | string[] | undefined, max: number) => (Array.isArray(v) ? v[0] : v)?.slice(0, max) || undefined;
+  const text = (v: string | string[] | undefined, max: number) => storable((Array.isArray(v) ? v[0] : v)?.slice(0, max) ?? "") || undefined;
   const action = text(sp.action, 60);
   const entityType = text(sp.entityType, 40);
-  const where = { ...(action ? { action: { contains: action, mode: "insensitive" as const } } : {}), ...(entityType ? { entityType } : {}) };
+  const where = { ...(action ? { action: { contains: literal(action), mode: "insensitive" as const } } : {}), ...(entityType ? { entityType } : {}) };
   const total = await prisma.auditLog.count({ where });
   // Past the end: show the last page rather than an empty one.
   const page = Math.min(parsePage(sp.page), Math.max(1, Math.ceil(total / 50)));
   const [items, types] = await Promise.all([
     prisma.auditLog.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * 50, take: 50, include: { actor: { select: { name: true, role: true } } } }),
-    prisma.auditLog.findMany({ distinct: ["entityType"], select: { entityType: true } }),
+    prisma.auditLog.groupBy({ by: ["entityType"], orderBy: { entityType: "asc" } }),
   ]);
   const qs = (p: number) => {
     const u = new URLSearchParams();

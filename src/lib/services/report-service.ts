@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { prisma, type Tx } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import type { CurrentUser } from "@/lib/auth/current-user";
@@ -10,7 +10,7 @@ import { AppError, badRequest, conflict, forbidden, notFound } from "@/lib/error
 import { boundingBox, haversineMeters } from "@/lib/geo/haversine";
 import { getSettings } from "@/lib/settings";
 import { deleteImage, storeImage, type StoredImage } from "@/lib/storage";
-import type { Filters } from "@/lib/validation";
+import { storable, type Filters } from "@/lib/validation";
 import { reportWhere } from "./filters";
 import { notify } from "./notification-service";
 import { citizenMessageFor, findTransition } from "./status-rules";
@@ -37,13 +37,23 @@ export async function nearestWardId(lat: number, lng: number, tx: Tx = prisma): 
   return best?.id ?? null;
 }
 
+/**
+ * Makes other saves on the same report wait until this one is finished. Call it first in a
+ * transaction and read afterwards: PostgreSQL runs transactions side by side, so without it two
+ * people could each change what the other has just read.
+ */
+async function lockReports(tx: Tx, ...ids: number[]) {
+  // Always in id order, so two saves that need the same two reports cannot block each other.
+  await tx.$queryRaw`SELECT id FROM reports WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
+}
+
 // ---------------------------------------------------------------------------
 // Central status transition (SRS §10.3). Every transition is validated, applied with an
 // optimistic check on the current status, and recorded in status_history + audit_logs.
 // ---------------------------------------------------------------------------
 export async function transitionStatus(
   tx: Tx,
-  args: { reportId: number; to: ReportStatus; actor: CurrentUser; note?: string | null; data?: Prisma.ReportUpdateInput },
+  args: { reportId: number; to: ReportStatus; actor: CurrentUser; note?: string | null; data?: Prisma.ReportUncheckedUpdateManyInput },
 ) {
   const report = await tx.report.findUnique({ where: { id: args.reportId } });
   if (!report || report.deletedAt) throw notFound("Report not found.");
@@ -55,10 +65,9 @@ export async function transitionStatus(
   const updated = await tx.report.updateMany({
     where: { id: report.id, status: from },
     // Any change brings a cleared report back to its citizen, e.g. when staff reopen it.
-    data: { status: args.to, citizenClearedAt: null },
+    data: { ...args.data, status: args.to, citizenClearedAt: null },
   });
   if (updated.count !== 1) throw conflict("This report was changed by someone else. Refresh and try again.");
-  if (args.data) await tx.report.update({ where: { id: report.id }, data: args.data });
 
   await tx.statusHistory.create({
     data: { reportId: report.id, oldStatus: from, newStatus: args.to, changedBy: args.actor.id, note: args.note ?? null },
@@ -179,8 +188,11 @@ export type ReportDetail = Prisma.ReportGetPayload<{ include: typeof detailInclu
 
 /** Returns the report shaped for the viewer's role — citizens never see other people's data or internal staff names. */
 export async function getReportForUser(user: CurrentUser, reportId: number) {
-  await assertCanViewReport(user, reportId);
-  const r = await prisma.report.findUniqueOrThrow({ where: { id: reportId }, include: detailInclude });
+  // Same rules as assertCanViewReport, checked on the loaded report to save two trips to the database.
+  const r = await prisma.report.findFirst({ where: { id: reportId, deletedAt: null }, include: detailInclude });
+  if (!r) throw notFound("Report not found.");
+  const mayView = user.role === "ADMIN" || (user.role === "CITIZEN" ? r.citizenId === user.id : r.tasks.some((t) => t.workerId === user.id));
+  if (!mayView) throw forbidden("You do not have access to this report.");
   return shapeForRole(r, user.role, user.id);
 }
 
@@ -273,13 +285,10 @@ export async function listReports(user: CurrentUser, filters: Filters, page = 1,
   const scope: Prisma.ReportWhereInput =
     user.role === "ADMIN" ? {} : user.role === "CITIZEN" ? { citizenId: user.id, citizenClearedAt: null } : { tasks: { some: { workerId: user.id } } };
   const where = reportWhere(filters, scope);
-  const total = await prisma.report.count({ where });
-  // Past the end (reports were cleared, or an old link): show the last page rather than an empty one.
-  page = Math.min(Math.max(1, page), Math.max(1, Math.ceil(total / pageSize)));
-  const rows = await prisma.report.findMany({
+  const rowsOf = (p: number) => prisma.report.findMany({
     where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    skip: (page - 1) * pageSize,
+    skip: (p - 1) * pageSize,
     take: pageSize,
     include: {
       category: { select: { name: true } },
@@ -288,6 +297,11 @@ export async function listReports(user: CurrentUser, filters: Filters, page = 1,
       images: { where: { imageType: "REPORT" }, orderBy: { id: "asc" }, take: 1, select: { fileKey: true } },
     },
   });
+  const [total, found] = await Promise.all([prisma.report.count({ where }), rowsOf(page)]);
+  // Past the end (reports were cleared, or an old link): show the last page rather than an empty one.
+  const last = Math.max(1, Math.ceil(total / pageSize));
+  const rows = page > last ? await rowsOf(last) : found;
+  page = Math.min(page, last);
   return {
     total,
     page,
@@ -314,9 +328,8 @@ export async function listReports(user: CurrentUser, filters: Filters, page = 1,
 // Duplicate detection (FR-23): nearby, recent, not rejected.
 // ---------------------------------------------------------------------------
 export async function findPossibleDuplicates(reportId: number) {
-  const r = await prisma.report.findUnique({ where: { id: reportId } });
+  const [r, { duplicateRadiusMeters, duplicateWindowDays }] = await Promise.all([prisma.report.findUnique({ where: { id: reportId } }), getSettings()]);
   if (!r) throw notFound("Report not found.");
-  const { duplicateRadiusMeters, duplicateWindowDays } = await getSettings();
   const box = boundingBox({ lat: r.latitude, lng: r.longitude }, duplicateRadiusMeters);
   const windowMs = duplicateWindowDays * 86_400_000;
   const candidates = await prisma.report.findMany({
@@ -340,7 +353,7 @@ export async function findPossibleDuplicates(reportId: number) {
       distanceM: Math.round(haversineMeters({ lat: r.latitude, lng: r.longitude }, { lat: c.latitude, lng: c.longitude })),
     }))
     .filter((c) => c.distanceM <= duplicateRadiusMeters)
-    .sort((a, b) => a.distanceM - b.distanceM)
+    .sort((a, b) => a.distanceM - b.distanceM || a.id - b.id)
     .slice(0, 20); // the nearest ones, so cut only after sorting
 }
 
@@ -361,18 +374,21 @@ export async function reviewReport(
 ) {
   if (input.priority) await assertPriority(reportId, input.priority);
   return prisma.$transaction(async (tx) => {
-    const data: Prisma.ReportUpdateInput = {};
+    const data: Prisma.ReportUncheckedUpdateManyInput = {};
     if (input.note && input.decision !== "UNDER_REVIEW") data.reviewNote = input.note;
     if (input.priority) data.priority = input.priority;
     if (input.decision === "DUPLICATE") {
-      const original = await tx.report.findUnique({ where: { referenceNo: input.duplicateOfReference!.toUpperCase() } });
+      const referenceNo = input.duplicateOfReference!.toUpperCase();
+      const target = await tx.report.findUnique({ where: { referenceNo }, select: { id: true } });
+      if (target) await lockReports(tx, reportId, target.id);
+      const original = target && (await tx.report.findUnique({ where: { id: target.id } }));
       if (!original || original.deletedAt || original.id === reportId) throw badRequest("Original report reference not found.", { duplicateOfReference: "Not found." });
       // Otherwise two reports could each point at the other and nobody would clean the spot.
       if (original.status === "DUPLICATE") throw badRequest("That report is itself a duplicate. Enter the original it points to.", { duplicateOfReference: "This report is a duplicate too." });
-      data.duplicateOf = { connect: { id: original.id } };
+      data.duplicateOfId = original.id;
     }
     if (input.decision === "UNDER_REVIEW") {
-      data.duplicateOf = { disconnect: true };
+      data.duplicateOfId = null;
       data.reviewNote = null;
     }
     const r = await transitionStatus(tx, { reportId, to: input.decision, actor: admin, note: input.note, data });
@@ -395,6 +411,9 @@ export async function assignReport(
   if (dueAt && dueAt.getTime() < Date.now()) throw badRequest("The due date is in the past.", { dueAt: "Choose today or a later date." });
 
   return prisma.$transaction(async (tx) => {
+    await lockReports(tx, reportId);
+    // Held until the task is saved, so the account cannot be deactivated in between.
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${input.workerId} FOR SHARE`;
     const worker = await tx.user.findFirst({ where: { id: input.workerId, role: "WORKER", isActive: true } });
     if (!worker) throw badRequest("Choose an active sanitation worker.", { workerId: "Worker is not active." });
 
@@ -415,14 +434,13 @@ export async function assignReport(
     const task = await tx.task.create({
       data: { reportId, workerId: worker.id, assignedBy: admin.id, dueAt, taskStatus: "ASSIGNED" },
     });
-    await transitionStatus(tx, {
+    const report = await transitionStatus(tx, {
       reportId,
       to: "ASSIGNED",
       actor: admin,
       note: input.note || (reassign ? `Reassigned to ${worker.name}` : `Assigned to ${worker.name}`),
       data: { priority: input.priority },
     });
-    const report = await tx.report.findUniqueOrThrow({ where: { id: reportId } });
     await notify(worker.id, `New cleanup task ${report.referenceNo} (${input.priority} priority) assigned to you.`, reportId, tx);
     await audit(admin.id, reassign ? "task.reassign" : "task.assign", "task", task.id, {
       reportId,
@@ -435,6 +453,7 @@ export async function assignReport(
 
 export async function reopenReport(admin: CurrentUser, reportId: number, note: string) {
   return prisma.$transaction(async (tx) => {
+    await lockReports(tx, reportId);
     await tx.task.updateMany({ where: { reportId, isCurrent: true }, data: { isCurrent: false } });
     return transitionStatus(tx, { reportId, to: "REOPENED", actor: admin, note });
   });
@@ -468,25 +487,31 @@ export async function updateReportFields(
   input: { wardId?: number | null; priority?: string; categoryId?: number | null; addressText?: string; description?: string },
 ) {
   if (input.priority) await assertPriority(reportId, input.priority);
-  const before = await prisma.report.findFirst({ where: { id: reportId, deletedAt: null } });
-  if (!before) throw notFound("Report not found.");
-  await assertRefs(input);
-  const updated = await prisma.report.update({ where: { id: reportId }, data: blankAsNull(input) });
-  const changes = Object.fromEntries(
-    Object.keys(input).map((k) => [k, { from: (before as Record<string, unknown>)[k], to: (input as Record<string, unknown>)[k] }]),
-  );
-  await audit(admin.id, "report.update", "report", reportId, changes);
-  return updated;
+  return prisma.$transaction(async (tx) => {
+    await lockReports(tx, reportId);
+    const before = await tx.report.findFirst({ where: { id: reportId, deletedAt: null } });
+    if (!before) throw notFound("Report not found.");
+    await assertRefs(input, {}, tx);
+    const updated = await tx.report.update({ where: { id: reportId }, data: blankAsNull(input) });
+    const changes = Object.fromEntries(
+      Object.keys(input).map((k) => [k, { from: (before as Record<string, unknown>)[k], to: (input as Record<string, unknown>)[k] }]),
+    );
+    await audit(admin.id, "report.update", "report", reportId, changes, tx);
+    return updated;
+  });
 }
 
 /** Citizens may edit description/address only before review starts. */
 export async function updateOwnReport(user: CurrentUser, reportId: number, input: { description?: string; addressText?: string; categoryId?: number | null }) {
-  const r = await prisma.report.findFirst({ where: { id: reportId, citizenId: user.id, deletedAt: null } });
-  if (!r) throw forbidden("You do not have access to this report.");
-  if (r.status !== "SUBMITTED") throw conflict("This report is already being processed and can no longer be edited.");
-  await assertRefs({ categoryId: input.categoryId }, { activeOnly: true });
-  await prisma.report.update({ where: { id: reportId }, data: blankAsNull(input) });
-  await audit(user.id, "report.update.citizen", "report", reportId, { fields: Object.keys(input) });
+  await prisma.$transaction(async (tx) => {
+    await lockReports(tx, reportId);
+    const r = await tx.report.findFirst({ where: { id: reportId, citizenId: user.id, deletedAt: null } });
+    if (!r) throw forbidden("You do not have access to this report.");
+    if (r.status !== "SUBMITTED") throw conflict("This report is already being processed and can no longer be edited.");
+    await assertRefs({ categoryId: input.categoryId }, { activeOnly: true }, tx);
+    await tx.report.update({ where: { id: reportId }, data: blankAsNull(input) });
+    await audit(user.id, "report.update.citizen", "report", reportId, { fields: Object.keys(input) }, tx);
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -498,13 +523,14 @@ export async function correctAi(
   input: { correctedCategory?: string; correctedQuantity?: string },
 ) {
   await assertCanViewReport(user, reportId);
-  const report = await prisma.report.findUniqueOrThrow({ where: { id: reportId } });
   if (user.role === "WORKER") throw forbidden();
-  if (user.role === "CITIZEN" && report.status !== "SUBMITTED")
-    throw conflict("The category can only be corrected before the report is reviewed.");
-  const pred = await prisma.aiPrediction.findFirst({ where: { reportId }, orderBy: { id: "desc" } });
 
   return prisma.$transaction(async (tx) => {
+    await lockReports(tx, reportId);
+    const report = await tx.report.findUniqueOrThrow({ where: { id: reportId } });
+    if (user.role === "CITIZEN" && report.status !== "SUBMITTED")
+      throw conflict("The category can only be corrected before the report is reviewed.");
+    const pred = await tx.aiPrediction.findFirst({ where: { reportId }, orderBy: { id: "desc" } });
     if (pred) {
       await tx.aiPrediction.update({
         where: { id: pred.id },
@@ -540,9 +566,15 @@ async function loadOwnTask(worker: CurrentUser, taskId: number, tx: Tx = prisma)
   return task;
 }
 
+/** The worker's task, read after locking its report so that nobody can reassign it while it is being saved. */
+async function lockOwnTask(worker: CurrentUser, taskId: number, tx: Tx) {
+  await lockReports(tx, (await loadOwnTask(worker, taskId, tx)).reportId);
+  return loadOwnTask(worker, taskId, tx);
+}
+
 export async function startTask(worker: CurrentUser, taskId: number, workNotes?: string) {
   return prisma.$transaction(async (tx) => {
-    const task = await loadOwnTask(worker, taskId, tx);
+    const task = await lockOwnTask(worker, taskId, tx);
     if (task.taskStatus !== "ASSIGNED") throw conflict("Only a newly assigned task can be started.");
     await tx.task.update({
       where: { id: task.id },
@@ -553,11 +585,13 @@ export async function startTask(worker: CurrentUser, taskId: number, workNotes?:
 }
 
 export async function addWorkNotes(worker: CurrentUser, taskId: number, workNotes: string) {
-  const task = await loadOwnTask(worker, taskId);
-  if (task.taskStatus === "COMPLETED") throw conflict("This task is already completed.");
-  const merged = task.workNotes ? `${task.workNotes}\n${workNotes}` : workNotes;
-  await prisma.task.update({ where: { id: taskId }, data: { workNotes: merged.slice(-4000) } });
-  await audit(worker.id, "task.notes", "task", taskId);
+  await prisma.$transaction(async (tx) => {
+    const task = await lockOwnTask(worker, taskId, tx);
+    if (task.taskStatus === "COMPLETED") throw conflict("This task is already completed.");
+    const merged = task.workNotes ? `${task.workNotes}\n${workNotes}` : workNotes;
+    await tx.task.update({ where: { id: taskId }, data: { workNotes: storable(merged.slice(-4000)) } });
+    await audit(worker.id, "task.notes", "task", taskId, undefined, tx);
+  });
 }
 
 export async function completeTask(worker: CurrentUser, taskId: number, completionNote: string, photo: File | null) {
@@ -576,7 +610,7 @@ export async function completeTask(worker: CurrentUser, taskId: number, completi
   }
   try {
     return await prisma.$transaction(async (tx) => {
-      const task = await loadOwnTask(worker, taskId, tx);
+      const task = await lockOwnTask(worker, taskId, tx);
       const done = await tx.task.updateMany({
         where: { id: task.id, taskStatus: "IN_PROGRESS" },
         data: { taskStatus: "COMPLETED", completedAt: new Date(), completionNote: completionNote.trim() },
@@ -601,7 +635,7 @@ export async function listWorkerTasks(worker: CurrentUser, status?: string) {
       OR: [{ isCurrent: true }, { taskStatus: "COMPLETED" }],
       ...(status && status !== "ALL" ? { taskStatus: status } : {}),
     },
-    orderBy: [{ taskStatus: "asc" }, { dueAt: { sort: "asc", nulls: "last" } }, { assignedAt: "desc" }],
+    orderBy: [{ taskStatus: "asc" }, { dueAt: { sort: "asc", nulls: "last" } }, { assignedAt: "desc" }, { id: "desc" }],
     include: {
       report: {
         include: {

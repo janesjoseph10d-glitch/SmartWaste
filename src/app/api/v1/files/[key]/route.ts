@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { forbidden, notFound } from "@/lib/errors";
 import { assertCanViewReport } from "@/lib/services/report-service";
-import { readImage } from "@/lib/storage";
+import { isFileKey, readImage } from "@/lib/storage";
 
 function imageResponse(data: Buffer, mimeType: string) {
   return new Response(new Uint8Array(data), {
@@ -30,6 +30,7 @@ async function readOr404(key: string) {
 export const GET = handle(async (_req: Request, ctx: { params: Promise<{ key: string }> }) => {
   const user = await requireUser();
   const { key } = await ctx.params;
+  if (!isFileKey(key)) throw notFound("Image not found.");
   const img = await prisma.reportImage.findUnique({ where: { fileKey: key }, include: { report: { select: { status: true } } } });
   if (!img) {
     const owner = await prisma.user.findUnique({ where: { avatarKey: key }, select: { id: true } });

@@ -9,6 +9,7 @@ import { reportWhere } from "./filters";
 // responds to the active filters — nothing is hard-coded.
 
 const MAX_TREND_DAYS = 400;
+const byCountThenName = (a: { name: string; count: number }, b: { name: string; count: number }) => b.count - a.count || a.name.localeCompare(b.name);
 
 export async function getSummary(filters: Filters) {
   const where = reportWhere(filters);
@@ -59,10 +60,10 @@ export async function getSummary(filters: Filters) {
     byStatus: statusCounts,
     byCategory: byCategory
       .map((r) => ({ name: r.categoryId ? catName.get(r.categoryId) ?? "Unknown" : "Not sure", count: r._count._all }))
-      .sort((a, b) => b.count - a.count),
+      .sort(byCountThenName),
     byWard: byWard
       .map((r) => ({ name: r.wardId ? wardName.get(r.wardId) ?? "Unknown" : "Unmapped", count: r._count._all }))
-      .sort((a, b) => b.count - a.count),
+      .sort(byCountThenName),
     trend,
   };
 }

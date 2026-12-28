@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Alert } from "@/components/ui";
+import { FormMessage } from "@/components/form-message";
 import { api, ApiError } from "@/lib/client/api";
 import { Button } from "@/components/button";
 
@@ -33,8 +33,8 @@ export function useAction() {
   }
   const messages = (
     <>
-      {error && <Alert kind="error">{error}</Alert>}
-      {success && <Alert kind="success">{success}</Alert>}
+      {error && <FormMessage kind="error">{error}</FormMessage>}
+      {success && <FormMessage kind="success">{success}</FormMessage>}
     </>
   );
   // For small inline forms with no room for a message under each field: the reason itself.

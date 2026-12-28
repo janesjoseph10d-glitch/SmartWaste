@@ -16,13 +16,13 @@ export default async function MyReports({ searchParams }: { searchParams: Promis
   const user = await requirePageUser("CITIZEN");
   const sp = await searchParams;
   const filters = parseFilters(sp);
-  const data = await listReports(user, { status: filters.status, q: filters.q }, parsePage(sp.page), 10);
-  const page = data.page;
   const mine = { citizenId: user.id, deletedAt: null };
-  const [completed, everReported] = await Promise.all([
+  const [data, completed, everReported] = await Promise.all([
+    listReports(user, { status: filters.status, q: filters.q }, parsePage(sp.page), 10),
     prisma.report.count({ where: { ...mine, status: "COMPLETED", citizenClearedAt: null } }),
     prisma.report.count({ where: mine }),
   ]);
+  const page = data.page;
   const qs = (p: number) => {
     const u = new URLSearchParams();
     if (filters.status) u.set("status", filters.status);

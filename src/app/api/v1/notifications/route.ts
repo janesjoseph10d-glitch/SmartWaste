@@ -2,6 +2,7 @@ import { z } from "zod";
 import { handle, ok, parseJson } from "@/lib/api";
 import { requireUser } from "@/lib/auth/current-user";
 import { clearNotifications, listNotificationsWithLinks, markRead, unreadCount } from "@/lib/services/notification-service";
+import { rowId } from "@/lib/validation";
 
 export const GET = handle(async () => {
   const user = await requireUser();
@@ -9,7 +10,7 @@ export const GET = handle(async () => {
   return ok({ unread, items });
 });
 
-const idsSchema = z.object({ ids: z.array(z.number().int().positive()).max(200).or(z.literal("all")) });
+const idsSchema = z.object({ ids: z.array(rowId).max(200).or(z.literal("all")) });
 
 // PATCH { ids: number[] | "all" } — mark the caller's notifications as read
 export const PATCH = handle(async (req: Request) => {

@@ -18,7 +18,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const requested = (await searchParams).role;
   const role = TABS.some((t) => t.v === requested) ? requested! : "WORKER";
   const [users, wards, open, done] = await Promise.all([
-    prisma.user.findMany({ where: { role }, orderBy: [{ isActive: "desc" }, { name: "asc" }], select: { id: true, name: true, email: true, phone: true, role: true, wardId: true, isActive: true, createdAt: true, avatarKey: true, ward: { select: { wardCode: true, wardName: true } } } }),
+    prisma.user.findMany({ where: { role }, orderBy: [{ isActive: "desc" }, { name: "asc" }, { id: "asc" }], select: { id: true, name: true, email: true, phone: true, role: true, wardId: true, isActive: true, createdAt: true, avatarKey: true, ward: { select: { wardCode: true, wardName: true } } } }),
     prisma.ward.findMany({ where: { OR: [{ isActive: true }, { users: { some: { role } } }] }, orderBy: { wardCode: "asc" }, select: { id: true, wardName: true, wardCode: true, isActive: true } }),
     prisma.task.groupBy({ by: ["workerId"], where: { isCurrent: true, taskStatus: { in: ["ASSIGNED", "IN_PROGRESS"] } }, _count: { _all: true } }),
     prisma.task.groupBy({ by: ["workerId"], where: { taskStatus: "COMPLETED" }, _count: { _all: true } }),

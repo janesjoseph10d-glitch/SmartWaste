@@ -7,7 +7,7 @@ import { BrickWall, Camera, Check, CheckCircle2, CircleHelp, ImagePlus, Leaf, Lo
 import { CameraCapture, canUseLiveCamera } from "@/components/camera-capture";
 import { LocationPickerMap } from "@/components/map";
 import { Toast } from "@/components/toast";
-import { Alert } from "@/components/ui";
+import { FormMessage } from "@/components/form-message";
 import { Meadow, Sprig } from "@/components/leaf-art";
 import { SEVERITY_BANDS, SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { Button, LinkSpinner } from "@/components/button";
@@ -162,8 +162,10 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
     setFields((x) => ({ ...x, latitude: "" }));
   }
 
+  const [sends, setSends] = useState(0); // a new message each time, even with the same words
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    setSends((n) => n + 1);
     const errs: Record<string, string> = {};
     if (photos.length === 0) errs.photos = "Add at least one photo of the waste.";
     if (!loc) errs.latitude = "Share your location or tap the map to place a pin.";
@@ -253,7 +255,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
   const busy = progress !== null;
   return (
     <form noValidate onSubmit={submit} className="space-y-(--gap)">
-      {error && <Alert kind="error">{error}</Alert>}
+      {error && <FormMessage key={sends} kind="error">{error}</FormMessage>}
 
       {/* 1. Photos */}
       <fieldset className="card pad">

@@ -9,7 +9,7 @@ import { prisma } from "@/lib/db";
 import { reportWhere } from "@/lib/services/filters";
 import { getRun } from "@/lib/services/hotspot-service";
 import { getSettings } from "@/lib/settings";
-import { parseFilters } from "@/lib/validation";
+import { parseFilters, toRowId } from "@/lib/validation";
 
 export const metadata = { title: "Map & hotspots" };
 
@@ -17,8 +17,7 @@ export default async function AdminMap({ searchParams }: { searchParams: Promise
   await requirePageUser("ADMIN");
   const sp = await searchParams;
   const filters = parseFilters(sp);
-  const n = Number(sp.runId);
-  const runId = Number.isSafeInteger(n) && n > 0 ? n : undefined;
+  const runId = toRowId(sp.runId) ?? undefined;
   const where = reportWhere(filters);
   if (!filters.status) where.status = { notIn: NON_ELIGIBLE_HOTSPOT_STATUSES };
   const [reports, run, settings] = await Promise.all([
