@@ -1,0 +1,45 @@
+/*
+ * Type.kt — Manrope for headings, Inter for everything else.
+ * Screen title 26 · section 21 · card heading 17 · body 14 · supporting and navigation 12.
+ */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Reference numbers and coordinates: Inter with fixed-width digits, not a third typeface. */
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono--font-feature-settings: "tnum", "zero";
+}
+:root {
+  --section-size: 21px;
+}
+@layer components {
+  .card,
+  .panel-dark,
+  .panel-brand {
+    --section-size: 17px;
+  }
+}
+body {
+  font-size: 14px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+@utility page-title {
+  @apply font-display text-[26px] leading-tight font-bold tracking-[-0.015em] text-foreground;
+}
+/* 21px on the canvas, 17px as a card heading. */
+@utility section-title {
+  @apply font-display text-[length:var(--section-size)] leading-snug font-semibold tracking-[-0.01em] text-foreground;
+}
+@utility label {
+  @apply mb-2 block text-sm font-medium text-foreground;
+}
+@utility field-error {
+  @apply mt-1 text-xs font-medium text-danger;
+}
+@utility hint {
+  @apply mt-1 text-xs leading-[18px] text-muted;
+}

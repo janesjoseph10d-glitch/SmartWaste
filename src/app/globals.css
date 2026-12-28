@@ -1,26 +1,85 @@
 @import "tailwindcss";
+/*
+ * Smart Waste Watch — Soft Emerald Glassmorphism.
+ * The design system lives in src/theme, one file per concern.
+ */
+@import "../theme/colors.css";
+@import "../theme/gradients.css";
+@import "../theme/shape.css";
+@import "../theme/type.css";
+@import "../theme/glass.css";
+@import "../theme/motion.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgba(6, 78, 59, 0.35) transparent;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+::selection {
+  background: #a7f3d0;
+  color: #022c22;
+}
+input,
+textarea {
+  caret-color: var(--brand);
+}
+/* The native option list is always white, whatever the field sits on. */
+option {
+  background: #ffffff;
+  color: #064e3b;
+}
+a {
+  text-underline-offset: 3px;
+}
+
+/* Visible keyboard focus everywhere (NFR-07) */
+:focus-visible:not([role="dialog"]) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Leaflet: keep map below sticky headers/dialogs */
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}
+.sww-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  background: #d9480f;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transform: rotate(-45deg);
+}
+
+/* Room for the fixed bottom tab bar on phones (citizen/worker). */
+.has-tabbar {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .has-tabbar {
+    padding-bottom: 0;
+  }
+}
+
+/* Own arrow: the browser's sits against the field's edge. */
+select.input {
+  appearance: none;
+  padding-right: 38px;
+  background-image: var(--chevron);
+  background-position: right 13px center;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+/* First and last table columns line up with the card's inset. */
+.card :is(th, td):first-child {
+  padding-left: var(--pad);
+}
+.card :is(th, td):last-child {
+  padding-right: var(--pad);
 }

@@ -1,0 +1,39 @@
+/* Shape.kt — corner radii, shadows and easing. */
+:root {
+  /*
+   * Spacing: compact inside, open between. 8 between related items (gap-2), 16 between controls (gap-4),
+   * and these three: the inset of a card, the inset of a list row or tile, the gap between groups.
+   */
+  --pad: 16px;
+  --row: 12px;
+  --gap: 24px;
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --radius-button: 16px;
+  --radius-input: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-sm: 0 8px 24px rgba(2, 44, 34, 0.1), 0 1px 3px rgba(2, 44, 34, 0.06);
+  --shadow-float: 0 18px 40px rgba(2, 44, 34, 0.28), 0 4px 10px rgba(2, 44, 34, 0.12);
+  --shadow-button: 0 6px 16px rgba(2, 44, 34, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+@theme inline {
+  --ease-out: var(--ease);
+}
+@media (max-width: 359px) {
+  :root {
+    --pad: 12px;
+    --row: 10px;
+    --gap: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --pad: 20px;
+  }
+}
+@utility pad {
+  padding: var(--pad);
+}
+@utility pad-x {
+  padding-inline: var(--pad);
+}

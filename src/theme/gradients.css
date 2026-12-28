@@ -1,0 +1,38 @@
+/* Gradient.kt — canvases, panels and button fills. */
+:root {
+  --gradient-canvas:
+    radial-gradient(70% 45% at 88% 4%, rgba(16, 185, 129, 0.26) 0%, transparent 100%),
+    radial-gradient(60% 40% at 0% 62%, rgba(16, 185, 129, 0.12) 0%, transparent 100%),
+    linear-gradient(165deg, #022c22 0%, #064e3b 55%, #087a50 125%);
+  --gradient-canvas-light: linear-gradient(180deg, #ecfdf5 0%, #f7fcf9 100%);
+  --gradient-header: linear-gradient(110deg, rgba(2, 44, 34, 0.88) 0%, rgba(6, 78, 59, 0.88) 55%, rgba(6, 95, 70, 0.9) 100%);
+}
+@layer components {
+  :root,
+  .card,
+  .on-light {
+    --gradient-button: linear-gradient(120deg, #065f46 0%, #087a50 100%);
+  }
+  /* On deep emerald an emerald button would vanish, so it turns fresh green with dark text (6:1). */
+  .on-dark,
+  .panel-dark,
+  .panel-brand,
+  .brand-band {
+    --gradient-button: linear-gradient(120deg, #10b981 0%, #34c997 100%);
+  }
+  /*
+   * Panels are opaque on the light canvas and real glass on the dark one. Set by the canvas,
+   * not by the panel, so it sits in its own rule.
+   */
+  :root,
+  .on-light {
+    --gradient-panel:
+      radial-gradient(50% 80% at 100% 0%, rgba(16, 185, 129, 0.24) 0%, transparent 100%),
+      linear-gradient(125deg, #022c22 0%, #064e3b 55%, #065f46 100%);
+    --panel-blur: none;
+  }
+  .on-dark {
+    --gradient-panel: linear-gradient(140deg, rgba(16, 185, 129, 0.26) 0%, rgba(16, 185, 129, 0.12) 60%, rgba(255, 255, 255, 0.08) 100%);
+    --panel-blur: blur(16px);
+  }
+}

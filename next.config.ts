@@ -1,9 +1,30 @@
 import type { NextConfig } from "next";
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Geolocation and camera are used by the report form on this origin only.
+  { key: "Permissions-Policy", value: "geolocation=(self), camera=(self), microphone=()" },
+];
+
+// The proxy buffers each upload and cuts it off at 10 MB by default, less than one report may hold.
+const MAX_PHOTOS = 3;
+const uploadMb = Math.max(1, Number(process.env.MAX_UPLOAD_MB ?? 8)) * MAX_PHOTOS + 1;
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  experimental: { proxyClientMaxBodySize: `${uploadMb}mb` },
+  // Every portal page depends on the signed-in user, so pages render dynamically
+  // (Cache Components is not enabled).
+  serverExternalPackages: ["@prisma/client", "sharp"],
+  // Lets phones/laptops on the same Wi-Fi open the dev server via this PC's address.
+  // *.lhr.life / *.localhost.run: public https tunnel (ssh -R 80:localhost:3000 nokey@localhost.run).
+  allowedDevOrigins: ["172.31.72.110", "192.168.*.*", "*.trycloudflare.com", "*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app", "*.local", "*.lhr.life", "*.app.lhr.life", "*.localhost.run", "*.run.pinggy-free.link", "*.free.pinggy.net", "*.pinggy.link"],
+  // Hide the dev-only "N" badge: on phones it sits on top of the bottom tab bar.
+  devIndicators: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   turbopack: {
     rules: {
       "*.css": {

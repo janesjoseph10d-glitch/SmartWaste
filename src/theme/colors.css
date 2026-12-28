@@ -1,0 +1,140 @@
+/*
+ * Color.kt — every colour in the app is defined here.
+ *
+ * Two token scopes share the same names, so components never need to know where they sit:
+ *   light  :root, .card, .on-light                          forest text on mint and white glass
+ *   dark   .on-dark, .panel-dark, .panel-brand, .brand-band white text on deep emerald
+ */
+:root {
+  color-scheme: light;
+  /* brand */
+  --forest: #064e3b;
+  --deep: #065f46;
+  --emerald: #087a50;
+  --eco: #10b981;
+  --lime: #84cc16;
+  /* secondary */
+  --night: #022c22;
+  --mint: #d1fae5;
+  --soft-mint: #ecfdf5;
+  --pale: #f0fdf4;
+  --nature: #f7fcf9;
+  /* status: exact hues, for dots, icons and solid fills */
+  --success: #16a34a;
+  --amber: #f59e0b;
+  --error: #dc2626;
+  --info: #0ea5a4;
+  /* soft fills behind status messages, and the darker text each one carries (all 4.5:1 or better) */
+  --success-soft: #dcfce7;
+  --success-ink: #14532d;
+  --warning-soft: #fef3c7;
+  --warning-ink: #78350f;
+  --danger-soft: #fee2e2;
+  --danger-ink: #991b1b;
+  --info-soft: #d5f5f3;
+  --info-ink: #115e59;
+  --leaf-soft: #ecfccb;
+  --leaf-ink: #3f6212;
+  --neutral-soft: #e1efe8;
+  --neutral-ink: #3d5e51;
+  --brand-fill: var(--emerald);
+}
+
+@layer components {
+  :root,
+  .card,
+  .on-light {
+    --background: var(--soft-mint);
+    --surface: #ffffff;
+    --raised: #e3f6ec;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23065f46' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    --field: rgba(236, 253, 245, 0.7);
+    --foreground: #064e3b;
+    --secondary: #476b5d;
+    --muted: #476b5d;
+    --border: rgba(6, 78, 59, 0.12);
+    --border-strong: rgba(6, 78, 59, 0.28);
+    --brand: #087a50;
+    --brand-soft: var(--mint);
+    --brand-ink: #064e3b;
+    --danger: #b91c1c; /* error text; #DC2626 itself is 4.1:1 on translucent mint */
+    --warning: #92400e;
+    --priority-high: #9a3412;
+    --series-1: #087a50;
+    --series-neutral: #a7c9b7;
+    --grid: rgba(6, 78, 59, 0.08);
+    --button-ink: #ffffff;
+    color: var(--foreground);
+  }
+  .on-dark,
+  .panel-dark,
+  .panel-brand,
+  .brand-band {
+    --background: var(--forest);
+    --surface: rgba(255, 255, 255, 0.12);
+    --raised: rgba(255, 255, 255, 0.1);
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23d1fae5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    --field: rgba(236, 253, 245, 0.14);
+    --foreground: #ffffff;
+    --secondary: var(--mint);
+    --muted: var(--mint); /* the brief's #A7C9B7 falls to 3:1 where the gradient is lightest */
+    --border: rgba(255, 255, 255, 0.2);
+    --border-strong: rgba(255, 255, 255, 0.36);
+    --brand: var(--mint);
+    --brand-soft: rgba(255, 255, 255, 0.2);
+    --brand-ink: #ffffff;
+    --danger: #fecaca;
+    --warning: #fde68a;
+    --priority-high: #fed7aa;
+    --series-1: #84cc16;
+    --series-neutral: rgba(167, 201, 183, 0.75);
+    --grid: rgba(255, 255, 255, 0.14);
+    --button-ink: #022c22;
+    color: var(--foreground);
+  }
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-forest: var(--forest);
+  --color-deep: var(--deep);
+  --color-emerald: var(--emerald);
+  --color-eco: var(--eco);
+  --color-lime: var(--lime);
+  --color-mint: var(--mint);
+  --color-soft-mint: var(--soft-mint);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-fill: var(--brand-fill);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-button-ink: var(--button-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-leaf-ink: var(--leaf-ink);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-success: var(--success);
+  --color-amber: var(--amber);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-priority-high: var(--priority-high);
+  --color-series-1: var(--series-1);
+  --color-series-neutral: var(--series-neutral);
+}

@@ -1,0 +1,135 @@
+/*
+ * GlassComponents.kt — surfaces, buttons and fields.
+ *
+ * Opacity follows the content. Cards that hold reading text are nearly opaque; tiles with one big
+ * number are clear. Blur is spent only on the few surfaces with something behind them (header, tab
+ * bar, hero panel): a blurred layer per list card would make scrolling stutter on cheap phones.
+ */
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-white/70 shadow-[var(--shadow-sm)];
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 253, 244, 0.93) 100%);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 #ffffff;
+}
+/* For a card that floats over other content (notifications): solid, or the page shows through the text. */
+@utility card-solid {
+  background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
+}
+@utility panel-brand {
+  @apply rounded-[var(--radius-card)] border border-white/20;
+  background: var(--gradient-panel);
+  backdrop-filter: var(--panel-blur);
+  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+@utility panel-dark {
+  @apply panel-brand;
+}
+/* Clear tile on a panel. No blur of its own: what is behind it is already smooth. */
+@utility glass {
+  @apply rounded-[var(--radius-tile)] border border-border bg-surface;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+/* Emerald-white capsule for the floating tab bar. */
+@utility glass-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(236, 253, 245, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 12px 32px rgba(2, 44, 34, 0.3), 0 2px 6px rgba(2, 44, 34, 0.14), inset 0 1px 0 #ffffff;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-sans text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+}
+@utility btn-primary {
+  @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108;
+}
+@utility btn-secondary {
+  @apply btn border border-border-strong bg-surface text-brand-ink hover:bg-brand-soft;
+}
+/* Mint action beside a primary one: gallery, exports, directions. */
+@utility btn-mint {
+  @apply btn bg-mint text-forest hover:brightness-96;
+}
+/* White action on a hero panel. */
+@utility btn-white {
+  @apply btn bg-white text-forest shadow-[var(--shadow-button)] hover:bg-soft-mint;
+}
+@utility btn-ghost {
+  @apply btn text-secondary hover:bg-raised hover:text-foreground;
+}
+@utility btn-danger {
+  @apply btn bg-error text-white hover:brightness-95;
+}
+@utility btn-sm {
+  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 text-xs shadow-none;
+}
+@utility input {
+  @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-[15px] text-foreground transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger sm:text-sm;
+}
+
+@layer components {
+  /*
+   * Frosted header. The blur lives on a pseudo-element: on the header itself it would become the
+   * containing block for the admin menu's fixed-position sheet and trap it inside the bar.
+   */
+  .brand-band {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .brand-band::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: -1;
+    background: var(--gradient-header);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+}
+
+/* Deep emerald canvas behind sign-in, landing hero and splash; fixed behind the citizen and worker screens. */
+.backdrop-brand {
+  background: var(--gradient-canvas);
+}
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background: var(--gradient-canvas-light);
+}
+.canvas-dark {
+  background: var(--gradient-canvas);
+}
+/* Shows when a phone's page bounces past its ends. */
+html:has(.canvas-dark) body {
+  background: var(--night);
+}
+/* Out-of-focus foliage. Static, so the browser blurs it once and reuses the result. */
+.leaf-blur {
+  position: absolute;
+  pointer-events: none;
+  filter: blur(7px);
+}
+
+/* Fallback for devices without blur, or people who ask for less transparency: solid surfaces. */
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --gradient-header: linear-gradient(110deg, #022c22, #064e3b 55%, #065f46);
+  }
+  .glass-bar {
+    background: #f0fdf4;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --gradient-header: linear-gradient(110deg, #022c22, #064e3b 55%, #065f46);
+  }
+  .glass-bar,
+  .card {
+    background: #f7fcf9;
+    backdrop-filter: none;
+  }
+  .panel-brand,
+  .panel-dark {
+    background: #065f46;
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,289 @@
+// Smart Waste Watch — relational schema (SRS §7).
+//
+// Development uses SQLite so the project runs on Windows with no database server.
+// For MySQL: change `provider` to "mysql", set DATABASE_URL to a mysql:// URL and
+// run `npx prisma migrate dev`. Status/role values are stored as strings (validated
+// in src/lib/constants.ts) so the schema stays portable across both providers.
+// JSON-shaped columns (*_json) are stored as text and parsed in the service layer.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String   @map("password_hash")
+  role         String // CITIZEN | WORKER | ADMIN
+  avatarKey    String?  @unique @map("avatar_key") // profile picture in private storage
+  wardId       Int?     @map("ward_id")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  ward              Ward?           @relation(fields: [wardId], references: [id])
+  reports           Report[]        @relation("CitizenReports")
+  tasks             Task[]          @relation("WorkerTasks")
+  assignedTasks     Task[]          @relation("AssignedBy")
+  statusChanges     StatusHistory[]
+  notifications     Notification[]
+  images            ReportImage[]
+  auditLogs         AuditLog[]
+  hotspotRuns       HotspotRun[]
+  passwordResets    PasswordReset[]
+  predictionChanges AiPrediction[]  @relation("CorrectedBy")
+
+  @@index([role])
+  @@map("users")
+}
+
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("password_resets")
+}
+
+model Ward {
+  id              Int      @id @default(autoincrement())
+  wardName        String   @map("ward_name")
+  wardCode        String   @unique @map("ward_code")
+  centerLat       Float?   @map("center_lat")
+  centerLng       Float?   @map("center_lng")
+  boundaryGeojson String?  @map("boundary_geojson")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  users   User[]
+  reports Report[]
+
+  @@map("wards")
+}
+
+model WasteCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  reports Report[]
+
+  @@map("waste_categories")
+}
+
+model Report {
+  id               Int      @id @default(autoincrement())
+  referenceNo      String   @unique @map("reference_no")
+  citizenId        Int      @map("citizen_id")
+  categoryId       Int?     @map("category_id") // null = "Not sure"
+  description      String?
+  latitude         Float
+  longitude        Float
+  locationSource   String   @default("GPS") @map("location_source") // GPS | MAP_PIN
+  locationAccuracy Float?   @map("location_accuracy_m")
+  addressText      String?  @map("address_text")
+  wardId           Int?     @map("ward_id")
+  status           String   @default("SUBMITTED")
+  priority         String   @default("NORMAL")
+  severityReported String?  @map("severity_reported") // citizen-selected SMALL | MEDIUM | LARGE
+  duplicateOfId    Int?     @map("duplicate_of_id")
+  reviewNote       String?  @map("review_note")
+  isSample         Boolean  @default(false) @map("is_sample")
+  deletedAt        DateTime? @map("deleted_at")
+  citizenClearedAt DateTime? @map("citizen_cleared_at") // citizen took it off their own lists; staff still see it
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  citizen       User            @relation("CitizenReports", fields: [citizenId], references: [id])
+  category      WasteCategory?  @relation(fields: [categoryId], references: [id])
+  ward          Ward?           @relation(fields: [wardId], references: [id])
+  duplicateOf   Report?         @relation("Duplicates", fields: [duplicateOfId], references: [id])
+  duplicates    Report[]        @relation("Duplicates")
+  images        ReportImage[]
+  predictions   AiPrediction[]
+  tasks         Task[]
+  statusHistory StatusHistory[]
+  notifications Notification[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([wardId])
+  @@index([categoryId])
+  @@index([latitude, longitude])
+  @@map("reports")
+}
+
+model ReportImage {
+  id         Int      @id @default(autoincrement())
+  reportId   Int      @map("report_id")
+  taskId     Int?     @map("task_id")
+  fileKey    String   @unique @map("file_key") // server-generated name inside private storage
+  imageType  String   @map("image_type") // REPORT | COMPLETION
+  mimeType   String   @map("mime_type")
+  width      Int
+  height     Int
+  sizeBytes  Int      @map("size_bytes")
+  uploadedBy Int      @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  report   Report @relation(fields: [reportId], references: [id])
+  task     Task?  @relation(fields: [taskId], references: [id])
+  uploader User   @relation(fields: [uploadedBy], references: [id])
+
+  @@index([reportId])
+  @@map("report_images")
+}
+
+model AiPrediction {
+  id                 Int       @id @default(autoincrement())
+  reportId           Int       @map("report_id")
+  modelName          String    @map("model_name")
+  modelVersion       String    @map("model_version")
+  resultStatus       String    @map("result_status") // PENDING | COMPLETED | NEEDS_REVIEW | FAILED | DISABLED
+  predictedCategory  String?   @map("predicted_category")
+  confidence         Float?
+  quantityBand       String?   @map("quantity_band")
+  quantityConfidence Float?    @map("quantity_confidence")
+  quantityMethod     String?   @map("quantity_method")
+  errorMessage       String?   @map("error_message")
+  correctedCategory  String?   @map("corrected_category")
+  correctedQuantity  String?   @map("corrected_quantity")
+  correctedById      Int?      @map("corrected_by")
+  correctedAt        DateTime? @map("corrected_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  completedAt        DateTime? @map("completed_at")
+
+  report      Report @relation(fields: [reportId], references: [id])
+  correctedBy User?  @relation("CorrectedBy", fields: [correctedById], references: [id])
+
+  @@index([reportId])
+  @@map("ai_predictions")
+}
+
+model Task {
+  id          Int       @id @default(autoincrement())
+  reportId    Int       @map("report_id")
+  workerId    Int       @map("worker_id")
+  assignedBy  Int       @map("assigned_by")
+  assignedAt  DateTime  @default(now()) @map("assigned_at")
+  dueAt       DateTime? @map("due_at")
+  taskStatus  String    @default("ASSIGNED") @map("task_status") // ASSIGNED | IN_PROGRESS | COMPLETED | REASSIGNED | CANCELLED
+  workNotes   String?   @map("work_notes")
+  completionNote String? @map("completion_note")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  isCurrent   Boolean   @default(true) @map("is_current")
+
+  report   Report        @relation(fields: [reportId], references: [id])
+  worker   User          @relation("WorkerTasks", fields: [workerId], references: [id])
+  assigner User          @relation("AssignedBy", fields: [assignedBy], references: [id])
+  images   ReportImage[]
+
+  @@index([workerId, taskStatus])
+  @@index([reportId])
+  @@map("tasks")
+}
+
+model StatusHistory {
+  id        Int      @id @default(autoincrement())
+  reportId  Int      @map("report_id")
+  oldStatus String?  @map("old_status")
+  newStatus String   @map("new_status")
+  changedBy Int      @map("changed_by")
+  note      String?
+  changedAt DateTime @default(now()) @map("changed_at")
+
+  report Report @relation(fields: [reportId], references: [id])
+  actor  User   @relation(fields: [changedBy], references: [id])
+
+  @@index([reportId])
+  @@map("status_history")
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  reportId  Int?      @map("report_id")
+  channel   String    @default("IN_APP")
+  message   String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user   User    @relation(fields: [userId], references: [id])
+  report Report? @relation(fields: [reportId], references: [id])
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model HotspotRun {
+  id             Int      @id @default(autoincrement())
+  algorithm      String // DBSCAN | KMEANS
+  parametersJson String   @map("parameters_json")
+  dateFrom       DateTime? @map("date_from")
+  dateTo         DateTime? @map("date_to")
+  filtersJson    String   @map("filters_json")
+  pointCount     Int      @map("point_count")
+  noiseCount     Int      @map("noise_count")
+  createdBy      Int      @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  creator  User             @relation(fields: [createdBy], references: [id])
+  clusters HotspotCluster[]
+
+  @@map("hotspot_runs")
+}
+
+model HotspotCluster {
+  id           Int    @id @default(autoincrement())
+  runId        Int    @map("run_id")
+  clusterLabel Int    @map("cluster_label")
+  centroidLat  Float  @map("centroid_lat")
+  centroidLng  Float  @map("centroid_lng")
+  radiusM      Float  @map("radius_m")
+  reportCount  Int    @map("report_count")
+  summaryJson  String @map("summary_json")
+
+  run HotspotRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@map("hotspot_clusters")
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  actorId      Int?     @map("actor_id")
+  action       String
+  entityType   String   @map("entity_type")
+  entityId     String?  @map("entity_id")
+  metadataJson String?  @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+// Admin-editable runtime configuration (AI threshold, DBSCAN defaults, duplicate rules, priorities).
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("app_settings")
+}

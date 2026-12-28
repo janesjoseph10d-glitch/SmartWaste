@@ -1,0 +1,91 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
+import path from "node:path";
+import sharp from "sharp";
+import { badRequest } from "@/lib/errors";
+
+// Private image storage (SRS §9.2). Files live outside /public and are only served
+// through /api/v1/files/[key] after an authorisation check. Swap this module for an
+// object-storage implementation (S3/GCS with private buckets) in deployment.
+
+const MIN_DIM = 200;
+const MAX_DIM = 10_000;
+
+export function storageRoot() {
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.STORAGE_DIR ?? "storage/uploads");
+}
+
+export function maxUploadBytes() {
+  return Math.max(1, Number(process.env.MAX_UPLOAD_MB ?? 8)) * 1024 * 1024;
+}
+
+/** Detects the real image type from the file signature ("magic bytes"), ignoring the client-supplied type. */
+export function sniffImageType(buf: Buffer): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return "image/png";
+  if (buf.length >= 12 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP")
+    return "image/webp";
+  return null;
+}
+
+export type StoredImage = { fileKey: string; mimeType: string; width: number; height: number; sizeBytes: number };
+
+/**
+ * Validates an uploaded image (signature, size, dimensions), re-encodes it as JPEG
+ * (auto-rotated, EXIF/GPS metadata stripped) and stores it under a server-generated name.
+ * With `square`, the image is cropped around its centre to that many pixels (profile pictures).
+ */
+export async function storeImage(file: File, label = "Photo", { square }: { square?: number } = {}): Promise<StoredImage> {
+  if (!(file instanceof File) || file.size === 0) throw badRequest(`${label} is required.`);
+  if (file.size > maxUploadBytes())
+    throw badRequest(`${label} is too large. Maximum size is ${process.env.MAX_UPLOAD_MB ?? 8} MB.`);
+
+  const buf = Buffer.from(await file.arrayBuffer());
+  const sniffed = sniffImageType(buf);
+  if (!sniffed) throw badRequest(`${label} must be a JPEG, PNG or WebP image.`);
+
+  let meta: Awaited<ReturnType<ReturnType<typeof sharp>["metadata"]>>;
+  try {
+    meta = await sharp(buf).metadata();
+  } catch {
+    throw badRequest(`${label} could not be read as an image.`);
+  }
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  if (w < MIN_DIM || h < MIN_DIM) throw badRequest(`${label} is too small (minimum ${MIN_DIM}×${MIN_DIM} pixels).`);
+  if (w > MAX_DIM || h > MAX_DIM) throw badRequest(`${label} dimensions are too large.`);
+
+  // Re-encoding drops EXIF (including GPS tags) because withMetadata() is not called.
+  // A photo cut off during transfer has a valid header, so it only fails here.
+  const out = await sharp(buf).rotate()
+    .resize(square ? { width: square, height: square, fit: "cover" } : { width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true })
+    .catch(() => {
+      throw badRequest(`${label} is damaged or incomplete. Choose it again or take a new one.`);
+    });
+
+  const fileKey = `${Date.now().toString(36)}-${randomBytes(16).toString("hex")}.jpg`;
+  await mkdir(storageRoot(), { recursive: true });
+  await writeFile(path.join(storageRoot(), fileKey), out.data, { flag: "wx" });
+  return { fileKey, mimeType: "image/jpeg", width: out.info.width, height: out.info.height, sizeBytes: out.data.length };
+}
+
+function safePath(fileKey: string) {
+  if (!/^[a-z0-9]+-[a-f0-9]{32}\.jpg$/.test(fileKey)) throw badRequest("Invalid file key.");
+  return path.join(storageRoot(), fileKey);
+}
+
+export async function readImage(fileKey: string): Promise<Buffer> {
+  return readFile(safePath(fileKey));
+}
+
+export async function deleteImage(fileKey: string) {
+  try {
+    await unlink(safePath(fileKey));
+  } catch {
+    /* already gone */
+  }
+}

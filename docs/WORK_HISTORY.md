@@ -1,0 +1,348 @@
+# Smart Waste Watch — work history
+
+A record of how this project was built with Claude Code, what each session did, and where things stand.
+Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
+
+## Status at a glance (27 Dec 2026)
+
+| Item | State |
+| --- | --- |
+| Citizen, worker and admin portals | Built and tested in a browser |
+| REST API (`/api/v1`) | Built; every route re-checks role and ownership |
+| Database | Prisma + SQLite, three migrations. Demo reports and QA categories removed on 22 Dec (session 4). On 27 Dec it holds 7 reports, 26 accounts (14 are QA test users) and 17 wards (7 are QA) |
+| Unit tests | 39 passing (`npm test`, re-run 27 Dec) |
+| Full test (sessions 8 and 11) | 171 of 171 API, access and page checks passing, plus a click-through of every role, 28 sign-in checks and 48 button checks in a browser; every page viewed at phone, tablet and desktop size; run on sample data, 27 Dec. Pages, buttons and unit tests were run again after the motion was added; the API checks were not, as no API code changed |
+| Public link | Cloudflare quick tunnel to the production build on port 3001, opened 24 Dec (session 10), now closed; on 27 Dec no Cloudflare or ngrok tunnel was running on this PC. **Sample passwords, including the admin's, not changed yet** |
+| Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
+| Motion | Page fades, scroll reveals, map pin drop, progress steps, form nudges and more in `src/theme/motion.css`; off for reduced motion (sessions 7 and 11) |
+| Visual design | Soft Emerald Glassmorphism: deep emerald canvas (citizen, worker, sign-in), mint admin pages, frosted cards, floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Lint / type-check | 0 errors (1 intentional lint warning) / clean |
+| Production build | Passing on 27 Dec (session 11) |
+| Git | Nothing committed yet beyond the create-next-app commit |
+
+## Timeline
+
+### Session 1 — 15 Dec 2026: foundation and API
+
+Asked: "read the SRS and create a webapp using next.js".
+
+- Set up Next.js 16.5.1 (App Router, Turbopack), Tailwind CSS 4, Prisma 6.19 with SQLite so it runs on Windows with no database server. MySQL is a provider switch away.
+- Database schema following SRS §7: users, wards, waste categories, reports, report images, AI predictions, tasks, status history, notifications, hotspot runs and clusters, audit log, app settings.
+- Authentication: bcrypt password hashing, signed HttpOnly session cookie (jose), role-based access control, password reset tokens, login rate limiting.
+- Services: report workflow and status-transition rules, duplicate detection, notifications, analytics, DBSCAN and K-Means hotspot clustering (haversine distance), CSV and PDF exports, audit logging.
+- AI adapter: a clearly labelled demo colour-heuristic classifier, a remote-model adapter and a disabled mode. AI failure never blocks report submission.
+- Private image storage: magic-byte type check, size and dimension limits, re-encoding that strips EXIF/GPS, files served only through an authorised route.
+- The full `/api/v1` endpoint list from SRS §6.2, a request proxy (login redirects, cross-site request blocking), migration and seed.
+- Started the UI: global styles, app shell, landing page, privacy notice, login/register/forgot/reset pages, map components.
+- The session ended on a connection error while starting the citizen report form.
+
+### Session 2 — 16 Dec 2026 (morning): finishing the app
+
+Asked: "restore the last chat", then "continue".
+
+- **Citizen portal:** dashboard, "My reports" with search and status filter, report form (1–3 photos from camera or gallery, GPS with map-pin fallback, category including "Not sure", size estimate, upload progress bar, reference-number confirmation), and a report page with photos, map and timeline.
+- **Worker portal:** task list (to do / completed / all, overdue flagged) and a task page: start task, add notes, complete with an after-cleanup photo.
+- **Admin portal:** overview, reports table with filters and CSV export, report page (review, assign/reassign, reopen, edit details, AI correction and re-run, possible duplicates), map with hotspot runs, ward analytics with CSV/PDF export, users, wards and categories, configuration, audit log.
+- **Shared:** notifications and profile with password change.
+- Fixed earlier code: Tailwind v4 `@apply` of custom classes broke the production build (moved to `@utility`), two type errors, references to a missing `docs/AI.md`.
+- Added Vitest config and 25 unit tests (status rules, geo and clustering, validation), and a real README.
+- End-to-end API check: submit → approve → assign → start → complete with photo, with a notification to the citizen at each step.
+
+### Session 2 — 16 Dec 2026 (afternoon): design pass and QA
+
+Asked: use /caveman, /unslop and /impeccable for professional, highly responsive UI, and act as QA to find and fix functional bugs.
+
+**Design direction** (a refinement, keeping the teal brand and every feature):
+
+- Product: Kochi residents report street waste with a photo and a pin; staff review, assign and close it with an after-cleanup photo.
+- Character: civic, exact, steady.
+- World: ward maps and field crews. Graphite neutrals with a faint green cast; deep teal as the only accent.
+- Moments: the example report on the landing page; the reports-per-day chart on the admin overview.
+- Signature: the reference number shown as a small mono "ticket" with a map pin.
+
+**Visual changes**
+
+- Replaced every emoji or symbol used as an icon with lucide line icons; priority shows as a three-bar meter.
+- Removed the uppercase kicker and uppercase tracked labels; headings moved from bold to semibold; removed a greeting headline, exclamation marks and trailing full stops; priorities read "Low" instead of `LOW`.
+- Charts: the trend chart is the single coloured chart with the busiest day highlighted; ranked lists use neutral bars with only the top row in teal; numbers use tabular figures.
+- Landing page: left-aligned headline, with the half-empty hero card replaced by an example report drawn in code (map fragment, pin, timeline).
+- New tokens in `globals.css`: neutral ramp, three text roles, one accent, consistent radii, one easing curve, a single page-entry fade that respects reduced motion.
+
+**Responsive changes**
+
+- Citizens and workers get a fixed bottom tab bar on phones; admins get a slide-in menu below laptop width.
+- Admin reports become a card list on phones; filters use a two-column grid on phones.
+- Worker actions (start / complete) come first on phones.
+- The trend chart scrolls inside its card on phones so labels stay readable; chart grids are constrained so they cannot widen the page.
+- Header items are trimmed at tablet width to stop overflow at 768 px.
+
+**Functional bugs found and fixed**
+
+| # | Bug | Fix |
+| --- | --- | --- |
+| 1 | Login ignored `?next=/notifications` and `?next=/profile` | Allowed shared account pages as return targets |
+| 2 | Review panel kept a decision that was no longer allowed after "Mark under review", so the next submit failed | Panel resets when the report status changes |
+| 3 | Workers saw "Submitted by You" for the citizen's step | Actor label depends on who is viewing ("Citizen" for staff) |
+| 4 | Assignment accepted a due date in the past | Server rejects it; the date picker starts at today |
+| 5 | Overview tiles counted status groups but linked to a single status | Filters accept a comma-separated status group; tiles link to exactly what they count |
+| 6 | Reassigned and cancelled tasks showed raw status codes | Added labels |
+| 7 | AI panel listed empty rows such as "Error: Not given" | Empty optional rows hidden |
+
+**How QA was done**
+
+- A headless-Chrome script drove the real forms as each role: registration (with validation), report submission with GPS and photo, search, access-isolation checks, invalid upload, profile and password change, admin review/approve/assign/edit/reopen, worker start/note/complete (including "photo required"), notifications, user/ward/category creation, settings, hotspot run, status filters, audit log, logout, wrong password and `?next=` handling.
+- A second script loaded every page for every role at four widths and reported console errors, failed requests and horizontal overflow.
+- Password reset (single-use tokens) and cross-site request blocking were checked against the API.
+- The QA scripts live in the session scratchpad, not in this repository.
+
+### Session 3 — 21 Dec 2026: workflow QA, green redesign, mobile access
+
+Asked: run the app and find the admin login; "act as a QA and find all functional and workflow-affecting bugs and fix them"; restyle the UI after `image.png` without changing content or functions; fix location, padding and add a pop-up on mobile; make a shareable link.
+
+**Workflow bugs found and fixed**
+
+A scripted API test drove the full lifecycle as citizen, admin and two workers (submit → approve → assign → start → reassign mid-task → complete → reopen → reassign; reject → back to review → duplicate; invalid input and permission checks). It failed 7 of 30 steps before the fixes and passes 30 of 30 after.
+
+| # | Bug | Fix |
+| --- | --- | --- |
+| 8 | Admin "Edit details" kept the old priority after approving or assigning with a new one, so saving any edit put the old priority back (the AI correction form had the same issue) | Forms reset whenever the report changes |
+| 9 | Editing a report whose ward or category had been deactivated silently cleared it | The current value stays selectable, marked "(inactive)" |
+| 10 | After a report was reopened, the worker's completed task vanished from their "Completed" tab and its page said "reassigned" | Completed tasks stay in the worker's history with a "reopened" notice |
+| 11 | A worker who had a task reassigned away could still see the new worker's task and notes | Workers see only their own tasks |
+| 12 | Sending a rejected/duplicate report back to review kept the old rejection reason | The reason is cleared |
+| 13 | On the report form, adding a second or third photo broke the earlier previews | Preview images are released only when removed or on leaving the page |
+| 14 | An unknown ward or category id in a report edit, profile update or user create/edit caused a 500 error | Checked first; returns a 400 with a field message |
+
+**Redesign (content and functions unchanged)**
+
+- Leaf-green palette (`#138a3e`), Nunito font, borderless white cards with soft shadows, soft grey inputs, bold rounded buttons.
+- Green header band with rounded bottom corners and a "Hello, *name*" greeting with an initials avatar; round notification and sign-out buttons.
+- Phone tab bar with rounded top corners and a raised round "Report waste" button in the centre.
+- Status shown as tinted pills; worker task tabs, admin role tabs and review choices as pill controls.
+- Sign-in screens: green band with the logo and the form card rising over it. Landing, privacy and admin pages use the green header; the admin sidebar highlights the active section in solid green.
+
+**Mobile fixes**
+
+- **Current location:** phone browsers only allow location on https, and the Wi-Fi link was plain http. Added `npm run dev:mobile` (https with a self-signed certificate in `certificates/`, gitignored), clearer location error messages, and a fallback to a quicker network fix when precise GPS times out.
+- **Spacing:** full-width Filter/Clear and "Report waste" buttons on phones, a narrower label column in report details, tighter page spacing, room for phone notches and home bars, and the dev-only "N" badge hidden.
+- **Pop-up:** after submitting a report, a "Report submitted successfully" notification with the reference number slides in from the top and closes after about 7 seconds.
+
+**Sharing**
+
+- `next.config.ts` `allowedDevOrigins` lists the Wi-Fi address and the tunnel domains, so the dev server can be opened through them.
+- Wi-Fi link: `https://<PC Wi-Fi address>:3000` with `npm run dev:mobile` (one-time certificate warning on the phone).
+- Public link: a Pinggy SSH tunnel (`ssh -p 443 -R0:localhost:3000 a.pinggy.io x:localServerTls:localhost`). It gives a valid https address that works on any network; the free plan expires after 60 minutes and shows an "Enter site" notice first. localhost.run was tried first but its free tier was too throttled to load the app.
+
+### Session 4 — 22 Dec 2026: brand system, in-app camera, live updates
+
+Asked: run the app and share it; remove the home-page header; an in-app camera like a phone camera; fix "Use my current location"; a new logo; apply a supplied colour and type system; fix padding and add motion; tidy "What kind of waste?"; remove all demo reports; fix new reports not reaching the admin.
+
+**Branding and design system**
+
+- New logo from `D:\Project\image copy 2.png`: trimmed and exported as `public/logo.png`, `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and a maskable icon; the web manifest and page metadata point to them. The old `public/icon.svg` is unused but kept.
+- Supplied palette applied as tokens in `globals.css`: primary deep emerald `#064E3B`, secondary teal `#0F766E`, accent lime `#84CC16`, eco green `#10B981`, slate neutrals (`#F8FAFC` background, `#1E293B` text, `#E2E8F0` borders).
+- Two deliberate deviations: success *text* uses `#047857` because `#10B981` fails contrast on white (kept for fills); teal is exposed as `teal` rather than renaming the existing `secondary` token, which the code uses for grey secondary text.
+- Fonts: Plus Jakarta Sans for headings (600–800) and Inter for body, replacing Nunito. Page titles 32 px/800 (26 px on phones), card headings 18 px/600, buttons 14 px/600, labels 13 px/500.
+- Cards 16 px radius with a soft emerald shadow and hairline border; buttons and inputs 10 px radius; teal focus ring. Header band runs teal → emerald. Lime is used only for highlights: unread badge, active-tab marker, text selection.
+- Hard-coded old greens replaced across components (status pills, alerts, map clusters, landing illustration, theme colour).
+
+**Layout and motion**
+
+- Removed the "Your reports" header block from the citizen home page (the tab bar and "My reports" still offer "Report waste").
+- Report and worker task lists became separate cards; reference number and status share one line so every card has the same shape; date shown before the address so the address is what truncates on phones.
+- Phone filters on "My reports": search with an icon, status and Filter on one row.
+- Stat tiles: even heights and consistent padding.
+- Motion (all off under reduced-motion): lists and tiles cascade in (`.stagger`), clickable cards lift on hover and press on tap (`.lift`), stat numbers count up (`components/count-up.tsx`), chart bars grow in, the lime tab marker slides in.
+- "What kind of waste?": icon per category (matched on name, so new categories get one), two columns on phones too, "Not sure" full width, clearer selected state with a tick.
+
+**Features**
+
+- **In-app camera** (`components/camera-capture.tsx`): full-screen live preview with focus corners, zoom pills (hardware zoom where supported, otherwise digital crop), shutter, last-shot thumbnail, front/back flip and torch where available. Used by the citizen report form (up to 3 shots in a row) and the worker completion photo. Falls back to the phone's own camera app on plain-http links or if camera permission is refused.
+- **Live updates** (`LiveRefresh` in `components/shell-client.tsx`): every signed-in page re-fetches its server data every 15 seconds while visible and when the tab regains focus; pauses while a form field has focus and keeps typed input.
+- **Admin notifications:** submitting a report now also notifies every active admin ("New report … is waiting for review").
+
+**Bugs found and fixed**
+
+| # | Bug | Fix |
+| --- | --- | --- |
+| 15 | "Use my current location" stayed disabled for up to ~32 s (or for ever if the permission prompt was ignored) while the on-load GPS request ran | Button always enabled; each click starts a new request and stale ones are ignored; timeouts cut to 8 s + 10 s; a blocked permission is detected at once |
+| 16 | Location errors were hidden once a pin existed, so a failed click looked like nothing happened | Errors always shown, in a help box with the unblock steps for the user's device (computer, Android or iPhone) |
+| 17 | New reports never appeared on an admin page that was already open, and admins got no notification | Admin notification on submit plus live page refresh |
+| 18 | Long addresses made the phone page wider than the screen | List grids constrained to the screen width |
+| 19 | Rapid in-app camera shots could drop photos (stale state) | Photos list read from a synchronously updated ref |
+
+Root cause of the location complaint: once a browser blocks location for a site it never asks again; the user has to allow it in site settings. `localhost` counts as secure, so the link was not the problem there; the Wi-Fi `http://` address cannot use location at all.
+
+**Data clean-up (irreversible, done on request)**
+
+- Deleted the seven unused "QA Cat …" waste categories.
+- Deleted all 53 reports with their 69 photos (database rows and files), 30 tasks, 204 status-history rows, 53 AI predictions, 109 report notifications and 11 hotspot runs. Accounts, wards, categories and the audit log were kept.
+
+**How it was checked**
+
+- Headless Edge driven over the Chrome DevTools Protocol (scripts in the session scratchpad): location button with a simulated GPS fix and with permission blocked; phone (390 px) and desktop (1366 px) screenshots of citizen, worker and admin pages before and after the layout work; an open admin page receiving a newly submitted report within 15 s without reload. Test reports created by these checks were deleted afterwards.
+- Type-check and lint clean after each change; 27 unit tests pass.
+
+**Sharing**
+
+- Public link through a Cloudflare quick tunnel: `cloudflared tunnel --url http://localhost:3000` (`*.trycloudflare.com` is already in `allowedDevOrigins`). Login, pages and the CSRF origin check work through it. The address changes each time the tunnel restarts.
+
+### Session 5 — 23 Dec 2026: Emerald Ocean Glassmorphism, notifications, profile pictures, loaders
+
+Asked: make a shareable link; one design system combining the green eco reference (`image.png`) with the navy glass reference (`theme.jpg`); notifications as a pop-up with a clear button; the font from `image copy.png`; clear completed reports on the citizen side; profile pictures; a loader on all buttons; the tab bar in the glass style of `image copy 4.png`. The design brief named Kotlin/Compose; this project is a Next.js web app, so it was applied here.
+
+**Design**
+
+- Tokens in `src/app/globals.css` have two scopes with the same names: light (`:root`, `.card`, `.on-light`) and dark (`.panel-dark`, `.panel-brand`, `.brand-band`, `.on-dark`). Components pick up the right text colour from where they sit.
+- New: hero panels on the citizen and worker home screens, profile header, AI confidence meter on the admin report page, bottom bar for admins on phones, splash screen in the installed app.
+- Deviations for contrast (4.5:1): button gradient ends at `#0A8558`, not `#10B981`; secondary text is `#536A63`, not `#647C75`.
+- Heading font: Reef Bold (`src/app/fonts/`, licence note beside it), replacing Plus Jakarta Sans. It has one weight, so body text stays in Inter.
+- Phone tab bar: rounded glass pill with a blurred background, light-catching hairline edges and an outlined pill around the current tab (`glass-bar`, `glass-rim` in `globals.css`). It keeps a dark green tint so white labels stay readable over light pages (5.5:1 on plain white).
+
+**Features**
+
+- **Notifications:** a pop-up under the bell with per-item clear, "Clear all" and read-on-tap. The `/notifications` page and the worker "Updates" tab were removed; old links go to the user's home page.
+- **Clear completed reports (citizen):** hides them from the citizen's own lists (`reports.citizen_cleared_at`, second migration). Nothing is deleted, staff still see them, and a reopened report returns.
+- **Profile pictures:** add, change or remove on the Profile page (`users.avatar_key`, third migration; `POST`/`DELETE /api/v1/auth/avatar`). Cropped to 512 px, metadata stripped, old file deleted, visible to the owner and admins only. Shown in the header and the admin user list; initials are the fallback. The privacy notice mentions it.
+- **Loaders:** `src/components/button.tsx` (`Button loading`, `LinkSpinner`, `FilterButton`, `DownloadButton`). Only the pressed button spins, related ones are disabled, and most stay busy until the updated page appears. Use these for any new button that waits on the server.
+- Not built: live detection boxes in the camera. Photos are analysed after upload, so there is nothing real to draw.
+
+**How it was checked**
+
+- Built and tried first in an isolated copy with its own sample database, then applied here. The database was backed up before each migration, in the temporary session folder.
+- Headless Chrome scripts: all screens at four widths for overflow, contrast and console errors (last run before the tab bar change); the tab bar separately at 390 px for each role and 320 px for a citizen; notification clearing; clear-completed; profile picture upload, replace, remove, bad files and access by other users; about 20 loaders on a slowed connection.
+- 27 unit tests pass, type-check clean, lint 0 errors, production build passes in the copy.
+- Not checked: a real phone, every admin form's loader, and the notification pop-up refreshing itself when something new arrives.
+
+**Sharing**
+
+- A Cloudflare quick tunnel, as in session 4. The demo passwords, including the admin's, appeared unchanged while the link was public.
+
+### Session 6 — 23 Dec 2026: Soft Emerald Glassmorphism
+
+Asked: a full visual redesign from a written brief (Kotlin/Compose). This project is a Next.js web app, so the design was applied here. The brief's reference screenshot was not in the project folder; the work follows the written spec. No API, database, sign-in or route changes.
+
+- **Theme files** in `src/theme/`, one per file named in the brief: `colors.css` (Color.kt), `type.css` (Type.kt), `shape.css` (Shape.kt), `gradients.css` (Gradient.kt), `glass.css` (GlassComponents.kt), `motion.css`. `globals.css` only imports them. Replaces the navy/ocean palette of session 5.
+- **Components:** `card` (GlassCard), `btn-*` (GlassButton), `brand-band` (GlassTopBar), `TabBar` (GlassBottomNavigation), `input` (GlassTextField), `card-solid` (GlassDialog), `StatusChip` (StatusBadge), `StatCard`. Leaf art is in `src/components/leaf-art.tsx`.
+- **Canvas:** deep emerald for citizens, workers and sign-in; soft mint for the admin pages.
+- **Fonts:** Manrope headings, Inter for the rest. `src/app/fonts/Reef-Bold.ttf` is no longer used.
+- **Screens:** sliding emerald disc in the tab bar, My reports grouped by day on a timeline, new success card with an animated tick, framed camera preview, dashed photo area, leaf empty states.
+- **Deviations for contrast (4.5:1):** supporting text on emerald is `#D1FAE5`, not `#A7C9B7`; small error text is `#B91C1C`, not `#DC2626`; reading cards are nearly opaque instead of 24-38%; primary buttons on emerald are fresh green with dark text. Blur is used only on the header, tab bar and hero panels, with solid fallbacks.
+- **Checked:** headless Chrome on a separate sample database: citizen, worker, admin and public pages, most at 390 and 1366 px and the citizen home also at 320 px, for overflow, contrast and console errors; submitting a report with the in-app camera. Not checked: a real phone, the installed-app splash.
+
+### Session 7 — 23 Dec 2026: spacing and motion
+
+- Spacing: card inset and the gap between cards now come from `--pad` and `--gap` in `src/theme/shape.css` (20/16 px on phones, 16/12 on very small phones, 24/20 from 640 px). Dropdowns have their own arrow, filter fields fill the row on phones, table columns line up with the card inset.
+- Tab bar: no spinner. The emerald disc glides to a tab as soon as it is tapped, also between Profile and the other pages. Menu links show a soft tint until the page is ready.
+- Motion: pages fade in on every navigation (`PageEnter`), cards rise in on scroll, filter tabs slide (`src/components/pill-tabs.tsx`), the bell swings when there are unread notifications, the notification panel drops in, the hero leaves sway. All off for reduced motion.
+- Worker cards say "Overdue · date" so the due date fits on one line.
+
+### Session 8 — 24 Dec 2026: full test and bug fixes
+
+Asked: "run full test and find bugs and errors: fix it all". Tested on a copy of the sample database: 171 API, access and page checks (24 failed before the fixes, none after), a click-through of every role in development mode, and all pages at phone and desktop size.
+
+- Uploads: a report with photos over 10 MB in total was refused (Next.js proxy limit); the limit now follows `MAX_UPLOAD_MB`. Damaged photos get a clear message. A very rough GPS fix no longer blocks a report.
+- Privacy and security: citizens no longer see worker names or staff instructions in the timeline. Changing or resetting a password signs out other devices (everyone signs in once after this update). A reset link works once and cancels older ones. Password changes are rate limited. Password forms can no longer put the password in the address bar.
+- Dates: days are counted in India time everywhere (`src/lib/dates.ts`); reference numbers showed yesterday's date between midnight and 5:30 am.
+- Crashes: impossible dates, huge ids or page numbers, and two people saving the same email or ward code at once no longer give a server error. One wrong filter no longer switches off the others.
+- Workflow: two reports cannot be marked as duplicates of each other; reopening a closed report asks for its reason; a stuck AI analysis can be re-run; long date ranges chart the latest 400 days.
+- Smaller fixes: a late GPS answer no longer moves a hand-placed pin; a cleared landmark shows as not given; the nearest possible duplicates are always listed; tasks without a due date sort last; the map warning clears when tiles load again.
+- Bell: duplicate React keys (from session 7) removed. New "Page not found" and "could not load" pages.
+- `tests/regressions.test.ts` added. `npm audit` still lists 4 packages of the Prisma command-line tool; the fix needs Prisma 8, a breaking upgrade.
+
+### Session 9 — 24 Dec 2026: spacing from a reference image
+
+Asked: "change the padding more like this" (`padding.png`). Only spacing changed; colours, layout and features did not.
+
+- One scale: 8 px between related items, 16 px between controls, 24 px between groups. Card inset 16 px (20 px on desktop), list rows and tiles 12 px. Phones under 360 px use slightly smaller values.
+- The values live in `src/theme/shape.css` (`--pad`, `--row`, `--gap`).
+- Buttons and fields stay 44 px high, taller than in the reference, so they are easy to tap.
+- Main pages of every role checked at 320, 390, 768 and 1366 px: no overflow. Unit tests, type-check, lint and build pass.
+
+### Session 10 — 24 Dec 2026: public link
+
+Asked: "make a public link".
+
+- A Cloudflare quick tunnel again, but now to the production build (`npx next start -p 3001`) instead of the development server: faster on phones and no developer tools exposed. Port 3000 stays the development server. Both use the same real database.
+- Checked over the internet: home, register and sign-in pages load, a wrong password is refused, and requests from other sites are blocked.
+- The address is random and changes each time, so it is not recorded here. It works only while this PC, the server and the tunnel are running. Code changes appear on it only after a rebuild and restart.
+- Found: all five sample accounts, including the admin, still use the passwords listed below. Anyone with the link who knows them gets in.
+
+### Session 11 — 27 Dec 2026: sign-in through ngrok, full re-test, motion
+
+Asked: "the sign in page is not working properly", then test everything and fix what is found.
+
+- **Sign-in cause:** the site was opened through an ngrok address, which was not in `allowedDevOrigins`. The development server refused to send its scripts there, so the button only reloaded the page. Register and forgot password were affected too. ngrok addresses are now allowed in `next.config.ts`; any other tunnel service has to be added there as well.
+- A sign-in, register or reset form sent before the page's scripts have loaded now shows a message instead of silently reloading (`src/proxy.ts`).
+- Settings: a blank box was saved as 0 (the AI confidence threshold); it is now refused.
+- Admin forms said "correct the highlighted fields" with nothing highlighted for priority levels, password reset, ward and category rename, and hotspot values. They now give the reason.
+- `PATCH /api/v1/admin/users/[id]`: a blank phone number now removes the number.
+- "Reports per day" chart hid its newest days on Ward analytics and on phones. It now fits on desktop and opens at the newest days on phones.
+- Checked on a separate copy with sample data: see the status table. Three unit tests added. Not checked: a real phone, and signing in by hand through the real ngrok link (an ngrok address was simulated in a desktop browser).
+
+Then asked to check every page and fix everything. All 29 page views were looked at in phone, tablet and desktop widths, and the buttons skipped earlier were pressed.
+
+- Filters: after "Clear filters" or "Reset" the list was right but the boxes kept the old choices. Fixed on all six filter forms.
+- Audit log: an address with a repeated filter crashed the page, and a page number past the end showed an empty list. It now uses the first value and shows the last page.
+- Reset password: an incomplete or expired link had no way forward; there is now a link to request a new one.
+- "Reports per day": when days tie, the latest one is highlighted. "1 reports" is now "1 report". Number labels on the green panels are easier to read, and two cut-off example texts are shorter.
+- Sample data (`prisma/seed.ts`) could give a report steps dated in the future. Fixed for the next seed; the database was not touched.
+- The "could not load" page and its "Try again" button were tested by breaking a test database, and both work.
+
+Then asked to add some motion (`src/theme/motion.css`; all off for reduced motion):
+
+- Start page: the heading, text and buttons come in one after another, the pin drops on the example map with a ripple, its steps appear in turn, and the lines between "How it works" steps draw on scroll.
+- Report progress: dots pop in and steps slide in; the current step pulses while the report is still open.
+- Map pins drop into place. Fields and messages that need correcting give a short nudge. Added photos and messages pop in, and a chosen category's icon hops.
+- Report photos zoom slightly on hover, the admin Reports and Audit log rows come in one by one, and the plants on the sign-in and success screens sway.
+- Checked: every page at three sizes, 48 button checks, 39 unit tests, type-check, lint and production build all pass, and nothing moves with reduced motion on. Not checked: how smooth it feels on a real phone.
+
+## How to run
+
+```bash
+npm install
+cp .env.example .env        # set SESSION_SECRET to a long random string
+npm run setup               # database, client, demo data
+npm run dev                 # http://localhost:3000
+npm run dev:mobile          # https, for phones on the same Wi-Fi (needs certificates/, see below)
+```
+
+`dev:mobile` expects `certificates/dev-key.pem` and `certificates/dev-cert.pem`, created with openssl with the PC's Wi-Fi address in the certificate's subject alternative names. If the Wi-Fi address changes, regenerate the certificate and update `allowedDevOrigins` in `next.config.ts`.
+
+Demo accounts (local development only):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@sww.local | Admin@1234 |
+| Worker | worker1@sww.local / worker2@sww.local | Worker@1234 |
+| Citizen | citizen1@sww.local / citizen2@sww.local | Citizen@1234 |
+
+Public link: `npm run build`, then `npx next start -p 3001`, and in a second terminal `cloudflared tunnel --url http://localhost:3001`.
+
+Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
+## Known limitations
+
+- The original demo reports were deleted in session 4; the database still has QA test users (`qa…@example.com`, `wqa…@example.com`) and QA wards ("QA Ward …"). Running the seed or `npm run db:reset` wipes everything and brings the 30 sample reports back.
+- The AI classifier is a demo heuristic, not a trained model; no accuracy is claimed.
+- Phone GPS and the in-app camera need https: use `npm run dev:mobile` (self-signed, so phones warn once) or a public tunnel link. Over plain http the camera falls back to the phone's camera app.
+- Public tunnel links are temporary and need this PC to stay on. Anyone with the link who knows the demo passwords can sign in, as admin too.
+- Password reset links are printed to the server log (`RESET_LINK_DELIVERY="console"`), not emailed.
+- Admins cannot change another user's profile picture.
+- Notifications are in-app only. Live updates use 15-second polling, not push.
+- `npm audit` lists 4 high-severity warnings in Prisma's command-line tool; the offered fix is a breaking upgrade to Prisma 8.
+- During the 27 Dec button test, one browser message (React #412) appeared once with no visible effect; it did not come back in 16 more tries.
+- Not tested directly: the late-GPS pin fix, the clearing map warning, and the order of possible duplicates (session 8).
+- One lint warning remains by design: a full-page redirect to login when a session expires.
+- The API lets a citizen edit a report before review and correct the AI category, but the citizen pages have no controls for either yet.
+
+## Next steps
+
+1. Change the five sample account passwords before sharing a public link again: they were still the originals when checked on 27 Dec.
+2. Remove the remaining QA users and wards (or decide to keep them), then commit the work to git.
+3. Try the app on a real iPhone and Android phone over the tunnel link, especially signing in, the in-app camera, profile picture upload, glass tab bar and the new motion; these have only been checked in a desktop browser.
+4. Move the QA browser scripts and the session 8 API checks into the repository as automated tests.
+5. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
+6. Decide on the Prisma 8 upgrade; try it on a separate copy first.
+7. For a permanent address, move the app to proper hosting.
+8. Switch to MySQL for the final submission if the project guide requires it.

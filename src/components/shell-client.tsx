@@ -1,0 +1,272 @@
+"use client";
+
+import Link, { useLinkStatus } from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  BarChart3,
+  ClipboardList,
+  FileClock,
+  Home,
+  Layers,
+  LayoutDashboard,
+  List,
+  LogOut,
+  Map,
+  Menu,
+  Recycle,
+  Settings,
+  User,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { api } from "@/lib/client/api";
+import { Button } from "@/components/button";
+import { useTappedIndex } from "@/components/pill-tabs";
+
+export type NavItem = { href: string; label: string; /** Used where space is tight (phone tab bar). */ short?: string; icon: string; exact?: boolean };
+
+const ICONS: Record<string, LucideIcon> = {
+  home: Home,
+  recycle: Recycle,
+  list: List,
+  user: User,
+  tasks: ClipboardList,
+  overview: LayoutDashboard,
+  map: Map,
+  chart: BarChart3,
+  users: Users,
+  layers: Layers,
+  audit: FileClock,
+  settings: Settings,
+};
+
+function isActive(item: NavItem, path: string) {
+  return item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
+}
+function useActive(item: NavItem) {
+  return isActive(item, usePathname());
+}
+
+/** Soft tint over a menu link from the click until its page is ready. */
+function PressTint() {
+  return <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-current transition-opacity duration-300 ${useLinkStatus().pending ? "opacity-10" : "opacity-0"}`} />;
+}
+
+export function NavLink({ item, variant = "top", onNavigate }: { item: NavItem; variant?: "top" | "side" | "onBrand"; onNavigate?: () => void }) {
+  const active = useActive(item);
+  const Icon = ICONS[item.icon] ?? List;
+  const base =
+    variant === "side"
+      ? "flex h-11 items-center gap-3 rounded-[14px] px-3 text-sm"
+      : "flex h-9 items-center rounded-full px-3.5 text-sm whitespace-nowrap";
+  const tone =
+    variant === "onBrand"
+      ? active ? "bg-white font-semibold text-forest" : "font-semibold text-white hover:bg-white/15 hover:text-white"
+      : active ? "bg-brand-fill bg-(image:--gradient-button) font-semibold text-button-ink shadow-[var(--shadow-button)]" : "font-semibold text-secondary hover:bg-brand-soft hover:text-brand-ink";
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`relative ${base} transition-[background-color,color,scale] duration-200 active:scale-[0.97] ${tone}`}
+    >
+      <PressTint />
+      {variant === "side" && <Icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
+      {item.label}
+    </Link>
+  );
+}
+
+/** Replays the page entrance on every navigation; the shell itself stays mounted. */
+export function PageEnter({ children }: { children: ReactNode }) {
+  return <div key={usePathname()} className="enter">{children}</div>;
+}
+
+// Where the disc was when the bar last unmounted: Profile has its own layout, so the bar is rebuilt
+// on the way there and back, and the disc should carry on from where it was.
+let left: { at: number; tabs: number; time: number } | null = null;
+
+/** Floating glass tab bar on phones. One emerald disc glides to a tab as soon as it is tapped. */
+export function TabBar({ items }: { items: NavItem[] }) {
+  const path = usePathname();
+  const current = items.findIndex((i) => isActive(i, path));
+  const [shown, tap] = useTappedIndex(current, path);
+  const disc = useRef<HTMLSpanElement>(null);
+  const tabs = items.length;
+
+  useLayoutEffect(() => {
+    const el = disc.current!;
+    const position = () => {
+      const width = el.offsetWidth;
+      return width ? (el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left) / width : null;
+    };
+    const to = position();
+    if (left && to !== null && left.tabs === tabs && Date.now() - left.time < 1000 && Math.abs(left.at - to) > 0.01 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.animate([{ translate: `${left.at * 100}% 0` }, { translate: `${to * 100}% 0` }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    return () => {
+      const at = position();
+      left = at === null ? null : { at, tabs, time: Date.now() };
+    };
+  }, [tabs]);
+
+  return (
+    <nav
+      aria-label="Main"
+      className="on-light glass-bar fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto rounded-full px-3 md:hidden"
+      style={{ maxWidth: tabs * 112 }}
+    >
+      <div className="relative">
+        <span
+          ref={disc}
+          aria-hidden
+          className={`absolute left-0 top-2 flex justify-center transition-[translate,opacity] duration-[420ms] ease-out ${shown < 0 ? "opacity-0" : "opacity-100"}`}
+          style={{ width: `${100 / tabs}%`, translate: `${Math.max(0, shown) * 100}% 0` }}
+        >
+          <span key={shown} className="disc-stretch h-10 w-10 rounded-full bg-emerald bg-(image:--gradient-button) shadow-[0_0_0_4px_rgba(16,185,129,0.2),var(--shadow-button)]" />
+        </span>
+        <ul className="relative grid" style={{ gridTemplateColumns: `repeat(${tabs}, minmax(0, 1fr))` }}>
+          {items.map((item, i) => {
+            const on = i === shown;
+            const Icon = ICONS[item.icon] ?? List;
+            return (
+              <li key={item.href}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-[72px] flex-col items-center gap-1 pt-2 text-xs text-forest max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
+                  <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-white" : "text-forest/80"}`}>
+                    <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
+                  </span>
+                  <span className="whitespace-nowrap">{item.short ?? item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+/** Admin navigation below the lg breakpoint: a sheet from the left. */
+export function AdminMenu({ items }: { items: NavItem[] }) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) {
+    setLastPath(path);
+    setOpen(false);
+  }
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white hover:bg-white/20"
+        aria-label="Open menu"
+        aria-expanded={open}
+        aria-controls="admin-menu"
+        onClick={() => setOpen(true)}
+      >
+        <Menu aria-hidden size={20} strokeWidth={1.75} />
+      </button>
+      <div
+        className={`fixed inset-0 z-40 bg-night/50 transition-opacity duration-200 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={() => setOpen(false)}
+        aria-hidden
+      />
+      <div
+        id="admin-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Admin sections"
+        inert={!open}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden on-light rounded-r-[24px] bg-surface transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
+      >
+        <div className="brand-band relative z-0 flex h-16 items-center justify-between px-4">
+          <span className="font-display text-[17px] font-semibold">Menu</span>
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white hover:bg-white/20" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <X aria-hidden size={20} strokeWidth={1.75} />
+          </button>
+        </div>
+        <nav className="flex flex-col gap-0.5 overflow-y-auto p-3">
+          {items.map((n) => (
+            <NavLink key={n.href} item={n} variant="side" onNavigate={() => setOpen(false)} />
+          ))}
+          <NavLink item={{ href: "/profile", label: "Profile", icon: "user" }} variant="side" onNavigate={() => setOpen(false)} />
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export function LogoutButton({ onBrand = false }: { onBrand?: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      type="button"
+      className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold transition-colors disabled:opacity-55 lg:px-3.5 ${onBrand ? "bg-surface text-white hover:bg-white/20" : "text-secondary hover:bg-raised hover:text-foreground"}`}
+      loading={busy}
+      aria-label="Sign out"
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await api("/api/v1/auth/logout", { method: "POST" });
+        } finally {
+          router.push("/login");
+          router.refresh();
+        }
+      }}
+    >
+      <LogOut aria-hidden size={18} strokeWidth={1.75} />
+      <span className="hidden lg:inline">Sign out</span>
+    </Button>
+  );
+}
+
+/** Registers the service worker so the app is installable as a PWA. */
+export function PwaRegister() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+  return null;
+}
+
+/**
+ * Keeps open pages current: re-fetches the page's server data every `seconds` while the tab
+ * is visible, and straight away when the user comes back to the tab. New reports reach the
+ * admin queue, new tasks reach workers and status changes reach citizens without a reload.
+ * Typed form input is kept (router.refresh preserves client state); it pauses while a field has focus.
+ */
+export function LiveRefresh({ seconds = 15 }: { seconds?: number }) {
+  const router = useRouter();
+  useEffect(() => {
+    const busy = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+    };
+    const tick = () => {
+      if (document.visibilityState === "visible" && !busy()) router.refresh();
+    };
+    const id = window.setInterval(tick, seconds * 1000);
+    const onVisible = () => document.visibilityState === "visible" && tick();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [router, seconds]);
+  return null;
+}

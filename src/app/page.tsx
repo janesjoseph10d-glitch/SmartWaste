@@ -1,69 +1,195 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Camera, ClipboardCheck, Landmark, MapPin, Smartphone, Truck } from "lucide-react";
+import { Logo } from "@/components/app-shell";
+import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
+import { Sprig } from "@/components/leaf-art";
+import { LinkSpinner } from "@/components/button";
 
-export default function Home() {
+export default async function LandingPage() {
+  const user = await getCurrentUser();
+  const steps = [
+    { t: "Photograph it", d: "Take or upload a clear photo of waste on a road or public space.", icon: Camera },
+    { t: "Pin the location", d: "Share your GPS location, or drop a pin on the map if GPS is unavailable.", icon: MapPin },
+    { t: "Track the cleanup", d: "Staff review and assign your report. You are notified as it moves to completion.", icon: ClipboardCheck },
+  ];
+  const roles = [
+    { t: "Citizens", d: "Submit evidence-backed reports and follow each step until cleanup is complete.", icon: Smartphone },
+    { t: "Sanitation workers", d: "A phone-friendly task list with location, priority, due date and a one-step completion upload.", icon: Truck },
+    { t: "The corporation", d: "Review queue, assignment, ward-wise analytics and a map of report concentrations.", icon: Landmark },
+  ];
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex min-h-screen flex-col">
+      <header className="brand-band sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Logo onBrand tight />
+          <nav aria-label="Account" className="flex items-center gap-1 sm:gap-2">
+            {user ? (
+              <Link href={homeFor(user.role)} className="btn-white"><LinkSpinner />Open dashboard</Link>
+            ) : (
+              <>
+                <Link href="/login" className="btn px-3 text-white hover:bg-white/15 sm:px-5"><LinkSpinner />Sign in</Link>
+                <Link href="/register" className="btn px-3.5 bg-white text-forest hover:bg-white/90 sm:px-5"><LinkSpinner />Register</Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <main id="main" className="flex-1">
+        <section className="on-dark backdrop-brand relative overflow-hidden">
+          <Sprig className="leaf-blur -left-28 -bottom-20 w-[420px] rotate-[35deg] opacity-25" />
+          <Sprig className="leaf-blur -right-20 -top-16 w-[380px] rotate-[205deg] opacity-30" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
+            <div className="stagger">
+              <h1 className="text-[34px] font-bold leading-[1.12] text-foreground sm:text-5xl lg:text-[56px]">
+                Report waste on Kochi’s streets with a photo and a pin
+              </h1>
+              <p className="mt-5 max-w-xl text-lg leading-8 text-secondary">
+                Each report is reviewed by corporation staff, assigned to a sanitation worker and closed only with an after-cleanup photo.
+                You can follow every step.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-6 text-[15px]"><LinkSpinner />
+                  {user ? "Open dashboard" : "Report waste"}
+                </Link>
+                <a href="#how" className="btn-secondary min-h-12 px-6 text-[15px]">How it works</a>
+              </div>
+            </div>
+            <ReportTicket />
+          </div>
+        </section>
+
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:px-6 md:py-24">
+          <h2 className="reveal text-2xl font-semibold tracking-[-0.01em] sm:text-[28px]">How it works</h2>
+          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+            {steps.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <li key={s.t} className="reveal relative">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                      <Icon aria-hidden size={18} strokeWidth={1.75} />
+                    </span>
+                    {i < steps.length - 1 && <span aria-hidden className="line-draw hidden h-px flex-1 bg-border-strong md:block" />}
+                  </div>
+                  <h3 className="mt-4 font-semibold">
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {s.t}
+                  </h3>
+                  <p className="mt-1.5 max-w-xs text-[15px] leading-6 text-secondary">{s.d}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section className="border-y border-border bg-surface">
+          <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-10 px-4 py-16 sm:px-6 md:grid-cols-3">
+            {roles.map((r) => {
+              const Icon = r.icon;
+              return (
+                <div key={r.t} className="reveal">
+                  <Icon aria-hidden size={18} strokeWidth={1.75} className="text-brand" />
+                  <h3 className="mt-3 font-semibold">For {r.t.charAt(0).toLowerCase() + r.t.slice(1)}</h3>
+                  <p className="mt-1.5 text-[15px] leading-6 text-secondary">{r.d}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <p className="max-w-3xl text-sm leading-6 text-secondary">
+            <span className="font-medium text-foreground">About AI suggestions.</span> Photos may be analysed to suggest a waste category.
+            Suggestions are advisory, show a confidence level and are always reviewed by staff. Size is a visual estimate, not a measurement.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
       </main>
+
+      <footer className="border-t border-border bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>Smart Waste Watch · B.Voc Software Development project, St. Albert’s College (Autonomous), Ernakulam</p>
+          <nav aria-label="Footer" className="flex gap-5">
+            <Link href="/privacy" className="hover:text-foreground">Privacy notice</Link>
+            <a href="mailto:support@smartwastewatch.example" className="hover:text-foreground">Support contact</a>
+          </nav>
+        </div>
+      </footer>
     </div>
+  );
+}
+
+/** Hero moment: what a report looks like once it is filed. Illustrative, not live data. */
+function ReportTicket() {
+  const timeline = [
+    { s: "Submitted", t: "9:12 am", done: true },
+    { s: "Approved", t: "9:40 am", done: true },
+    { s: "Assigned to sanitation team", t: "10:05 am", done: true },
+    { s: "Completed with after photo", t: "1:30 pm", done: false },
+  ];
+  return (
+    <figure className="enter relative mx-auto w-full max-w-[520px] [animation-delay:80ms]" aria-label="Example of a filed report">
+      <div className="card overflow-hidden">
+        <div className="relative h-52 bg-mint sm:h-60">
+          <WardMap />
+          <span className="absolute left-3 top-3 rounded-md bg-surface/95 px-2 py-1 text-xs text-secondary shadow-[var(--shadow-sm)]">Example report · Vyttila</span>
+        </div>
+        <div className="pad">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-medium">
+              <MapPin aria-hidden size={13} strokeWidth={1.75} className="text-brand" />
+              SWW-261216-K4P2QX
+            </span>
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-soft px-2.5 text-xs font-medium text-warning-ink">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-amber" />
+              In Progress
+            </span>
+          </div>
+          <p className="mt-3 text-[15px] font-medium">Plastic · Medium (a handcart load)</p>
+          <p className="text-sm text-muted">Near Vyttila bus stop, opposite the pharmacy</p>
+          <ol className="mt-5 space-y-3 border-t border-border pt-5">
+            {timeline.map((x, i) => (
+              <li key={x.s} className="flex items-center gap-3 text-sm">
+                <span aria-hidden style={{ "--delay": `${900 + i * 220}ms` } as React.CSSProperties} className={`step-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 ${x.done ? "border-brand-fill bg-brand-fill" : "border-border-strong bg-surface"}`} />
+                <span className={x.done ? "text-foreground" : "text-muted"}>{x.s}</span>
+                <span className="ml-auto font-mono text-xs text-muted tabular-nums">{x.done ? x.t : "pending"}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/** A quiet street-map fragment: backwater, roads, a ward boundary and the reported pin. */
+function WardMap() {
+  return (
+    <svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <rect width="520" height="240" fill="#d1fae5" />
+      <path d="M0 196 C 90 170, 150 214, 240 190 S 400 150, 520 178 L520 240 L0 240Z" fill="#8fd6cf" />
+      <g stroke="#ffffff" strokeLinecap="round" fill="none">
+        <path d="M-10 120 C 120 110, 260 132, 530 96" strokeWidth="11" />
+        <path d="M300 -10 C 290 70, 318 140, 296 250" strokeWidth="9" />
+        <path d="M60 -10 L 150 250" strokeWidth="6" />
+        <path d="M400 -10 C 420 60, 380 120, 470 190" strokeWidth="6" />
+        <path d="M-10 40 C 100 56, 200 30, 300 48" strokeWidth="5" />
+      </g>
+      <g stroke="#a7dcc4" strokeWidth="1" fill="#bdeed7">
+        <rect x="170" y="140" width="46" height="30" rx="3" />
+        <rect x="330" y="20" width="50" height="40" rx="3" />
+        <rect x="20" y="62" width="40" height="34" rx="3" />
+        <rect x="340" y="128" width="36" height="28" rx="3" />
+      </g>
+      <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="none" stroke="#087a50" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="6 5" />
+      <circle cx="302" cy="104" r="34" fill="#087a50" fillOpacity="0.08" stroke="#087a50" strokeOpacity="0.25" />
+      <circle className="pin-ripple" cx="302" cy="104" r="34" fill="none" stroke="#087a50" strokeWidth="2" opacity="0" />
+      <g transform="translate(302 104)">
+       <g className="pin-fall">
+        <path d="M0 0 C -10 -12, -12 -18, -12 -24 A 12 12 0 1 1 12 -24 C 12 -18, 10 -12, 0 0Z" fill="#d9480f" stroke="#fff" strokeWidth="2.5" />
+        <circle cx="0" cy="-24" r="4" fill="#fff" />
+       </g>
+      </g>
+    </svg>
   );
 }
