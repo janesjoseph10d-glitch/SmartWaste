@@ -82,6 +82,14 @@
     background: var(--gradient-header);
     backdrop-filter: blur(16px) saturate(1.3);
   }
+  /* The bar's colour carried on above the screen, for browsers that move it when a page is pulled past its top. */
+  .brand-band::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 50vh;
+    background: var(--band-cap);
+  }
 }
 
 /* The highlight under the pointer. */

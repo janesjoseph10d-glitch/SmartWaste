@@ -49,6 +49,7 @@
 }
 :root {
   --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 253, 244, 0.93) 100%);
+  --band-cap: #06382d;
   --card-solid: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
   --card-rim: rgba(255, 255, 255, 0.7);
   --card-blur: none;
@@ -69,6 +70,7 @@
     linear-gradient(112deg, transparent calc(var(--sheen) - 16%), rgba(240, 255, 224, 0.16) var(--sheen), transparent calc(var(--sheen) + 16%)),
     var(--glass-tint);
   --gradient-panel: var(--card-bg);
+  --band-cap: #0c1f11;
   --card-solid: linear-gradient(160deg, #21402a 0%, #152c1b 100%);
   --card-rim: rgba(236, 250, 224, 0.24);
   --card-blur: blur(14px) saturate(1.25);

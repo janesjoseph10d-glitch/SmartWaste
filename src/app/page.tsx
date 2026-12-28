@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Camera, ClipboardCheck, Landmark, MapPin, Smartphone, Truck } from "lucide-react";
-import { Logo } from "@/components/app-shell";
+import { Logo, TopBar } from "@/components/app-shell";
 import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
@@ -20,7 +20,7 @@ export default async function LandingPage() {
   return (
     <div className="on-dark flex min-h-screen flex-col">
       <Canvas dark opening />
-      <header className="brand-band sticky top-0 z-30">
+      <TopBar height="h-16">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo onBrand tight />
           <nav aria-label="Account" className="flex items-center gap-1 sm:gap-2">
@@ -34,7 +34,7 @@ export default async function LandingPage() {
             )}
           </nav>
         </div>
-      </header>
+      </TopBar>
 
       <main id="main" className="flex-1">
         <section>

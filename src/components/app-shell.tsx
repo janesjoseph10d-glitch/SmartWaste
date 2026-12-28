@@ -45,6 +45,18 @@ export function Logo({ compact = false, onBrand = false, tight = false }: { comp
   );
 }
 
+/**
+ * Header pinned to the top of the screen. Fixed rather than sticky: a sticky bar comes down with the page
+ * when it is pulled past its top. The outer box keeps its place in the page; `height` is that of the content.
+ */
+export function TopBar({ height, children }: { height: string; children: ReactNode }) {
+  return (
+    <div className={`${height} box-content shrink-0 pt-[env(safe-area-inset-top)]`}>
+      <header className="brand-band fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)]">{children}</header>
+    </div>
+  );
+}
+
 export async function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
   const unread = await unreadCount(user.id);
   const nav = NAV[user.role];
@@ -71,7 +83,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
         <Canvas />
         <PwaRegister />
         <LiveRefresh />
-        <header className="brand-band sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
+        <TopBar height="h-16">
           <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <AdminMenu items={nav} />
@@ -83,7 +95,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
               <LogoutButton onBrand />
             </div>
           </div>
-        </header>
+        </TopBar>
         <div className="flex flex-1">
           <aside className="hidden w-64 shrink-0 border-r border-border bg-white/70 lg:block">
             <nav aria-label="Admin sections" className="sticky top-16 flex flex-col gap-1 p-3">
@@ -108,7 +120,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
       <Canvas dark />
       <PwaRegister />
       <LiveRefresh />
-      <header className="brand-band sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
+      <TopBar height="h-[68px] sm:h-[72px]">
         <div className="mx-auto flex h-[68px] max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px]">
           {greeting}
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -121,7 +133,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
             <LogoutButton onBrand />
           </div>
         </div>
-      </header>
+      </TopBar>
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-6 pt-5 sm:py-8">
         <PageEnter>{children}</PageEnter>
       </main>
