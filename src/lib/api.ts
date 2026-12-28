@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
-import { missingSettings } from "@/lib/config";
+import { databaseProblem, missingSettings } from "@/lib/config";
 import { AppError, badRequest } from "@/lib/errors";
 import { storable, toRowId } from "@/lib/validation";
 
@@ -37,7 +37,7 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
         return fail(503, "This site is not fully set up yet, so accounts and reports are unavailable. Please try again later.", "NOT_CONFIGURED", { missing });
       }
       if (err instanceof Prisma.PrismaClientInitializationError)
-        return fail(503, "We cannot reach our database right now. Please try again in a few minutes.", "DATABASE_UNAVAILABLE", { reason: err.errorCode });
+        return fail(503, "We cannot reach our database right now. Please try again in a few minutes.", "DATABASE_UNAVAILABLE", { reason: databaseProblem(err.message) });
       return fail(500, "Something went wrong on our side. Your data has not been lost; please try again.", "SERVER_ERROR");
     }
   };

@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { missingSettings } from "@/lib/config";
 import type { Role } from "@/lib/constants";
 
 // Session = signed JWT in a Secure, HttpOnly, SameSite=Lax cookie.
@@ -12,7 +13,7 @@ export type SessionClaims = { uid: number; role: Role; name: string; stamp: stri
 
 function secretKey() {
   const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET must be set (32+ characters).");
+  if (!s || missingSettings().includes("SESSION_SECRET")) throw new Error("SESSION_SECRET must be set (32+ random characters, not the example).");
   return new TextEncoder().encode(s);
 }
 
