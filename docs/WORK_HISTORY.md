@@ -10,16 +10,16 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 102 unit tests and 9 database tests passing (29 Dec, session 19). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 102 unit tests and 9 database tests passing (28 Dec, session 18). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
 | Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). Photo uploads work since the storage key was added in Vercel on 28 Dec. **Reset emails still need the `SMTP_*` settings there** |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
-| Visual design | One large pane of frosted glass with the leaves around it, and lighter glass cards on it, on every page (session 19). On phones the cards are frosted glass straight on the leaves. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 29 Dec (session 19) |
+| Production build | Passing on 28 Dec (session 18) |
 | Git | All work pushed to GitHub on 28 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -412,17 +412,6 @@ Asked: "why does this page looks the same as before. apply the changes to all pa
 - **Highlighted buttons:** Start task and Mark completed for workers, Assign for admins, in the style of Report waste.
 - **Photos on the live site:** uploads work since `SUPABASE_SERVICE_ROLE_KEY` was added in Vercel. One key is enough; the address is worked out from the database settings.
 - **Checked** in headless Chrome on a local database: every admin page and three worker pages at desktop and phone size, phones also with reduced transparency. Text contrast is 4.5:1 or better, nothing overflows, and with reduced motion nothing slides. Not checked: Safari, Firefox and a real phone.
-
-### Session 19 — 29 Dec 2026: framed glass, from the user's pictures
-
-Asked: "the cardes looks the same as then. make it all glass morphism. do that for all pages", then "match this photo on all pages", with three pictures of the citizen and admin screens.
-
-- **Frame:** from tablet size up every page lies in one large pane of frosted glass with a thick, light edge and sharp leaves around it. The page scrolls inside the frame, and the header and side menu stay in place. The leaves are drawn a second time on top, cut to the strip outside the pane (`Canvas` in `src/components/canopy.tsx`, `.pane*` in `src/theme/glass.css`).
-- **Glass inside it:** header, side menu, cards, tiles and fields are each a step lighter than what they lie on, with thin edges and smaller corners. The pane does the blurring once, so cards no longer blur on their own there.
-- **Phones:** no room for a frame, so each card is lighter frosted glass on the leaves.
-- **Layout:** Overview figures are separate cards; ward and category headings are inside their cards; chosen filter tabs are filled pale green; exports, gallery and directions are outlined glass buttons; on a computer the report form shows photo and location side by side and the categories in one row.
-- **Pop-ups:** notifications, messages and the admin phone menu are frosted glass too.
-- **Checked** in headless Chrome on a local database: text contrast on every main page at computer and phone size, menus, scrolling, Back, map pop-ups and reduced motion. Not checked: Safari, Firefox and a real phone.
 
 ## How to run
 

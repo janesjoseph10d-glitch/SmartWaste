@@ -7,14 +7,10 @@
   --pad: 16px;
   --row: 12px;
   --gap: 24px;
-  --radius-card: 16px;
-  --radius-tile: 14px;
-  --radius-button: 11px;
-  --radius-input: 10px;
-  /* The pane that holds a page: leaves around it, the width of its bright edge, and both together. */
-  --frame: 0px;
-  --edge: 0px;
-  --inset: calc(var(--frame) + var(--edge));
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --radius-button: 16px;
+  --radius-input: 14px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-sm: 0 8px 24px rgba(2, 44, 34, 0.1), 0 1px 3px rgba(2, 44, 34, 0.06);
   --shadow-float: 0 18px 40px rgba(2, 44, 34, 0.28), 0 4px 10px rgba(2, 44, 34, 0.12);
@@ -30,15 +26,8 @@
     --gap: 16px;
   }
 }
-@media (min-width: 768px) {
-  :root {
-    --frame: 18px;
-    --edge: 7px;
-  }
-}
 @media (min-width: 1024px) {
   :root {
-    --frame: 26px;
     --pad: 20px;
   }
 }

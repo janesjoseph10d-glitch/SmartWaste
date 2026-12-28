@@ -10,7 +10,7 @@ export default async function NewReportPage() {
   await requirePageUser("CITIZEN");
   const categories = await prisma.wasteCategory.findMany({ where: { isActive: true }, orderBy: { id: "asc" }, select: { id: true, name: true, description: true } });
   return (
-    <div className="mx-auto max-w-2xl lg:max-w-4xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Report waste" subtitle="Add a photo, confirm the location, and tell us what you see." />
       <ReportForm categories={categories} maxUploadMb={maxUploadMb()} />
     </div>

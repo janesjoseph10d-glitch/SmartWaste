@@ -28,7 +28,7 @@ export default async function AdminReports({ searchParams }: { searchParams: Pro
         action="/admin/reports"
         filters={filters}
         show={["q", "from", "to", "ward", "category", "status"]}
-        extra={<DownloadButton className="btn-secondary" href={`/api/v1/exports/reports${q ? `?${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />Export CSV</DownloadButton>}
+        extra={<DownloadButton className="btn-mint" href={`/api/v1/exports/reports${q ? `?${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />Export CSV</DownloadButton>}
       />
       {data.items.length === 0 ? (
         <EmptyState title="No reports match these filters" />

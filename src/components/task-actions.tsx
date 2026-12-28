@@ -127,7 +127,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
             ) : (
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-primary" onClick={openCamera}><Camera aria-hidden size={16} strokeWidth={1.75} />Take photo</button>
-                <button type="button" className="btn-secondary" onClick={() => galRef.current?.click()}><ImagePlus aria-hidden size={16} strokeWidth={1.75} />Choose from gallery</button>
+                <button type="button" className="btn-mint" onClick={() => galRef.current?.click()}><ImagePlus aria-hidden size={16} strokeWidth={1.75} />Choose from gallery</button>
               </div>
             )}
             <input ref={camRef} type="file" accept={PHOTO_ACCEPT} capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />

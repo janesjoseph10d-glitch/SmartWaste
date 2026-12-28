@@ -73,7 +73,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
 
   if (isAdmin) {
     return (
-      <div className="on-dark framed has-tabbar flex min-h-screen flex-col">
+      <div className="on-dark desk has-tabbar flex min-h-screen flex-col">
         <Canvas />
         <PwaRegister />
         <LiveRefresh stamp={stamp} />
@@ -91,8 +91,8 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
           </div>
         </TopBar>
         <div className="flex flex-1">
-          <aside className="hidden w-64 shrink-0 rounded-bl-[16px] border-r border-border bg-surface lg:block">
-            <nav aria-label="Admin sections" className="sticky top-[calc(var(--inset)+64px)] p-3">
+          <aside className="hidden w-64 shrink-0 border-r border-border bg-[rgba(9,28,14,0.62)] lg:block">
+            <nav aria-label="Admin sections" className="sticky top-16 p-3">
               <p className="px-3 pb-1 pt-2 text-xs font-bold text-muted">{roleLabel}</p>
               <SideNav name="side" items={nav} />
             </nav>
@@ -108,7 +108,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
   }
 
   return (
-    <div className="on-dark framed has-tabbar flex min-h-screen flex-col">
+    <div className="on-dark has-tabbar flex min-h-screen flex-col">
       <Canvas />
       <PwaRegister />
       <LiveRefresh stamp={stamp} />

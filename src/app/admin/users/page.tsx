@@ -43,7 +43,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               {users.map((u) => (
                 <li key={u.id} className={`flex flex-col gap-3 pad-x py-4 ${u.isActive ? "" : "bg-raised/60"}`}>
                   <div className="flex min-w-0 gap-3">
-                  <Avatar name={u.name} url={avatarUrl(u.avatarKey)} tone="bg-brand-soft text-foreground" />
+                  <Avatar name={u.name} url={avatarUrl(u.avatarKey)} tone="bg-brand-soft text-brand" />
                   <div className="min-w-0">
                     <p className="font-semibold">
                       {u.name}

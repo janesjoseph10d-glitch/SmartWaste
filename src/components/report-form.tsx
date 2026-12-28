@@ -241,9 +241,8 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
     <form noValidate onSubmit={submit} className="space-y-(--gap)">
       {error && <FormMessage key={sends} kind="error">{error}</FormMessage>}
 
-      <div className="grid gap-(--gap) lg:grid-cols-2">
       {/* 1. Photos */}
-      <fieldset className="card pad min-w-0">
+      <fieldset className="card pad">
         <legend className="sr-only">Photos</legend>
         <h2 className="section-title">1. Photo of the waste <span className="text-danger">*</span></h2>
         <p className="hint">Up to {MAX_PHOTOS} photos, JPEG/PNG/WebP. Large photos are made smaller before they are sent. Location data inside photos is removed when stored.</p>
@@ -264,9 +263,9 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             </div>
           ))}
           {photos.length < MAX_PHOTOS && (
-            <div className={`flex w-full flex-col gap-2 ${photos.length === 0 ? "items-stretch rounded-[var(--radius-tile)] border-2 border-dashed border-border-strong bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:p-6 lg:min-h-80 lg:flex-col lg:flex-nowrap" : "sm:w-auto"}`}>
+            <div className={`flex w-full flex-col gap-2 ${photos.length === 0 ? "items-stretch rounded-[var(--radius-tile)] border-2 border-dashed border-border-strong bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:p-6" : "sm:w-auto"}`}>
               {photos.length === 0 && (
-                <span aria-hidden className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-raised text-brand sm:mx-0 sm:mb-0 sm:mr-2 lg:mb-2 lg:mr-0">
+                <span aria-hidden className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-raised text-brand sm:mx-0 sm:mb-0 sm:mr-2">
                   <Camera size={24} strokeWidth={1.75} />
                 </span>
               )}
@@ -292,7 +291,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
       </fieldset>
 
       {/* 2. Location */}
-      <fieldset className="card pad min-w-0">
+      <fieldset className="card pad">
         <legend className="sr-only">Location</legend>
         <h2 className="section-title">2. Location <span className="text-danger">*</span></h2>
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm" aria-live="polite">
@@ -336,14 +335,13 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
           <input id="addressText" className="input" maxLength={200} value={addressText} onChange={(e) => setAddressText(e.target.value)} placeholder="e.g. Near Vyttila bus stop" />
         </div>
       </fieldset>
-      </div>
 
       {/* 3. Details */}
       <fieldset className="card pad">
         <legend className="sr-only">Details</legend>
         <h2 className="section-title">3. What kind of waste?</h2>
         <p className="hint">Pick the closest match. If you&apos;re not sure, staff will decide.</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5" role="radiogroup" aria-label="Waste category">
+        <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Waste category">
           {[
             ...categories.map((c) => ({ v: String(c.id), name: c.name, desc: c.description, Icon: categoryIcon(c.name) })),
             { v: "", name: "Not sure", desc: "Staff will decide the category.", Icon: CircleHelp },
@@ -353,8 +351,8 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             return (
               <label
                 key={v || "unsure"}
-                className={`relative flex cursor-pointer rounded-[var(--radius-button)] border p-3 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.98] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25 lg:flex-col lg:items-center lg:gap-2 lg:py-4 lg:text-center ${
-                  unsure ? "col-span-2 items-center gap-3 lg:col-span-1" : "flex-col gap-2 sm:flex-row sm:items-start sm:gap-3"
+                className={`relative flex cursor-pointer rounded-[var(--radius-button)] border p-3 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.98] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25  ${
+                  unsure ? "col-span-2 items-center gap-3" : "flex-col gap-2 sm:flex-row sm:items-start sm:gap-3"
                 } ${on ? "border-brand bg-brand-soft shadow-[0_0_0_1px_var(--brand)]" : "border-border bg-surface hover:border-brand/40 hover:bg-brand-soft"}`}
               >
                 <input type="radio" name="category" value={v} checked={on} onChange={() => setCategoryId(v)} className="sr-only" />
@@ -364,9 +362,9 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
                 >
                   <Icon size={19} strokeWidth={1.9} />
                 </span>
-                <span className="min-w-0 pr-5 lg:pr-0">
+                <span className="min-w-0 pr-5">
                   <span className="block text-sm font-semibold leading-5 text-foreground">{name}</span>
-                  {desc && <span className="mt-0.5 block text-xs leading-[17px] text-muted lg:sr-only">{desc}</span>}
+                  {desc && <span className="mt-0.5 block text-xs leading-[17px] text-muted">{desc}</span>}
                 </span>
                 <span
                   aria-hidden
@@ -382,7 +380,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
         <h3 className="mt-6 text-sm font-semibold text-foreground">Approximate size <span className="font-normal text-muted">(optional, a visual estimate)</span></h3>
         <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Approximate size">
           {SEVERITY_BANDS.map((s) => (
-            <label key={s} className={`cursor-pointer rounded-[10px] border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${severity === s ? "border-brand bg-brand-soft" : "border-border-strong hover:bg-raised"}`}>
+            <label key={s} className={`cursor-pointer rounded-[14px] border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${severity === s ? "border-brand bg-brand-soft" : "border-border-strong hover:bg-raised"}`}>
               <input type="radio" name="severity" value={s} checked={severity === s} onChange={() => setSeverity(s)} className="sr-only" />
               {SEVERITY_LABELS[s]}
             </label>

@@ -15,7 +15,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Configuration" />
-      <div className="grid gap-(--gap) xl:grid-cols-[1fr_360px] xl:items-start">
+      <div className="grid gap-(--gap) xl:grid-cols-[1fr_360px]">
         <section className="card pad"><SettingsForm settings={settings} /></section>
         <Section title="AI service">
           <Facts rows={[

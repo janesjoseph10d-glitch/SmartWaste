@@ -33,10 +33,10 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       <PageHeader title="Overview" subtitle={`${k.total} report${k.total === 1 ? "" : "s"} match these filters, ${k.rejectedOrDuplicate} rejected or marked duplicate`} />
       <FilterBar action="/admin" filters={filters} show={["from", "to", "ward", "category"]} />
 
-      <ul className="stagger grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+      <ul className="panel-brand stagger grid grid-cols-2 gap-2 p-(--row) sm:gap-3 sm:p-(--pad) lg:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label}>
-            <StatCard {...t} card />
+            <StatCard {...t} />
           </li>
         ))}
       </ul>

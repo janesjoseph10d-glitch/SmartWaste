@@ -46,7 +46,7 @@ export default async function WorkerTaskPage({ params }: { params: Promise<{ id:
           </div>
         )}
         <div className="space-y-(--gap) lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <Section title="Location" actions={<a className="btn-secondary btn-sm" href={mapsLink(r.latitude, r.longitude)} target="_blank" rel="noreferrer"><Navigation aria-hidden size={14} strokeWidth={1.75} />Directions</a>}>
+          <Section title="Location" actions={<a className="btn-mint btn-sm" href={mapsLink(r.latitude, r.longitude)} target="_blank" rel="noreferrer"><Navigation aria-hidden size={14} strokeWidth={1.75} />Directions</a>}>
             <SingleLocationMap lat={r.latitude} lng={r.longitude} />
             <p className="hint">{r.addressText ?? "No landmark given"} <span className="font-mono">({r.latitude.toFixed(6)}, {r.longitude.toFixed(6)})</span></p>
           </Section>

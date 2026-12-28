@@ -12,7 +12,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: rgba(214, 236, 206, 0.4) transparent;
+  scrollbar-color: rgba(6, 78, 59, 0.35) transparent;
 }
 body {
   background: var(--background);
@@ -58,9 +58,12 @@ a {
 }
 
 /* Room for the fixed bottom tab bar on phones (citizen/worker). */
-@media (max-width: 767.98px) {
+.has-tabbar {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
   .has-tabbar {
-    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
   }
 }
 

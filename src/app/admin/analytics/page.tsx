@@ -26,8 +26,8 @@ export default async function WardAnalytics({ searchParams }: { searchParams: Pr
         action="/admin/analytics"
         filters={filters}
         extra={<>
-          <DownloadButton className="btn-secondary" href={`/api/v1/exports/ward-report?format=csv${q ? `&${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />CSV</DownloadButton>
-          <DownloadButton className="btn-secondary" href={`/api/v1/exports/ward-report?format=pdf${q ? `&${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />PDF</DownloadButton>
+          <DownloadButton className="btn-mint" href={`/api/v1/exports/ward-report?format=csv${q ? `&${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />CSV</DownloadButton>
+          <DownloadButton className="btn-mint" href={`/api/v1/exports/ward-report?format=pdf${q ? `&${q}` : ""}`}><Download aria-hidden size={16} strokeWidth={1.75} />PDF</DownloadButton>
         </>}
       />
       <div className="grid grid-cols-1 gap-(--gap) lg:grid-cols-2">
