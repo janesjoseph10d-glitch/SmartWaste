@@ -6,6 +6,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The session has ended: log in again, then come back to this page. */
+export function toLogin() {
+  window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+}
+
 /** fetch wrapper for the /api/v1 JSON envelope. Throws ApiError with field errors for forms. */
 export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, headers, ...rest } = init;
@@ -29,9 +34,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   if (!res.ok || !body?.ok) {
     const details = body?.error?.details;
     const fields = details && typeof details === "object" ? (details as Record<string, string>) : {};
-    if (res.status === 401 && typeof window !== "undefined" && !path.includes("/auth/login")) {
-      window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
-    }
+    if (res.status === 401 && typeof window !== "undefined" && !path.includes("/auth/login")) toLogin();
     throw new ApiError(res.status, body?.error?.message ?? `Request failed (${res.status}).`, fields);
   }
   return body.data as T;

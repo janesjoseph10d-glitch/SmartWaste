@@ -10,11 +10,11 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Unit tests | 63 passing (`npm test`, re-run 28 Dec, session 15) |
+| Tests | 101 unit tests and 9 database tests passing (28 Dec, session 16). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
-| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). **Photo uploads do not work there yet**, so a report cannot be completed on the live site until photos go to online storage |
+| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). **Photo uploads and reset emails need settings in Vercel first** (session 16), so a report cannot be completed on the live site until the Supabase Storage settings are added |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
 | Visual design | Clear glass over a dark leaf canopy on the public, sign-in, citizen and worker pages; light mint admin pages (session 15). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
@@ -364,6 +364,35 @@ Asked: restyle the map card on the start page from two reference images, fix sig
 
 **Not checked:** the last two header and glass fixes on a real phone, and the full API and browser suites from session 13, which have not been repeated since the redesign.
 
+### Session 16 — 28 Dec 2026: hardening in three groups
+
+Asked: carry out the 19 fixes in the prompt file, in three groups, and check the results. Chosen for this: Supabase Storage for photos, SMTP for email, the PostgreSQL database for rate limits.
+
+**1. Deployment**
+
+- **`.env`:** the old SQLite address is gone. The Supabase password still had the square brackets of Supabase's template around it, so command-line tools could not connect; that is corrected.
+- **Photos:** stored in a private Supabase Storage bucket, or in `storage/uploads/` when it is not set up. The browser makes photos smaller first, so a whole request stays under Vercel's limit of about 4.5 MB. `npm run storage:copy` moves existing photos.
+- **Reset emails:** sent over SMTP. A production server never prints a reset link, whatever the settings say.
+
+**2. Hardening**
+
+- Wrong numbers in the settings fall back to safe defaults. A wrong `pageSize` gives 20 reports.
+- Rate limits are counted in the new `rate_limits` table, so all server instances share them. They now cover AI retries, and log-in counts junk requests too. Reset emails are also limited to 5 an hour per address.
+- Active tasks come before completed ones. A completion note has at most 500 characters on the server too.
+- A report cannot be marked a duplicate of a rejected report, or be part of a chain.
+- Smaller fixes: naming a direct Supabase address with digits, earlier camera shots losing their picture, the camera closing timer, and the map pin's tip.
+
+**3. Scale and comfort**
+
+- Open pages ask one small question (`/api/v1/updates`) and reload only when something changed. They wait while a form has unsaved text.
+- Uploads stop after a minute without progress, photos without a type are accepted by name, and a worker whose session ended goes to log-in and back.
+- One damaged setting no longer resets the others. Exports keep to the chosen ward; the PDF writes Malayalam and shortens long names.
+- Hotspots compare only nearby reports, the daily trend is counted in the database, and the Users page is split into pages.
+- New indexes, and a rule in the database that a report has one active task at most.
+- Keyboard focus stays inside the camera and the admin menu and returns afterwards. "Clear all" asks first. Wrong fields are marked in the admin report forms.
+
+**Checked:** see the status table; also 23 API checks and 19 browser checks on a production build, with a local database and stand-ins for Supabase Storage and the mail server. **Not checked:** the real Supabase bucket and a real mailbox, because their keys are not set yet, and a real phone.
+
 ## How to run
 
 ```bash
@@ -391,14 +420,14 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
-- On Vercel, photo uploads need online storage (session 14). They work on this PC.
+- On Vercel, photo uploads need `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
 - Pages and saves are slow while the database is in Ireland (see the status table).
-- Uploaded photos are only on this PC, so a copy of the app running elsewhere would not have them.
+- Photos uploaded before the bucket is set up are only on this PC. `npm run storage:copy` copies them.
 - The wards are samples, not the corporation's official list.
 - The AI classifier is a demo heuristic, not a trained model; no accuracy is claimed.
 - Phone GPS and the in-app camera need https: use `npm run dev:mobile` (self-signed, so phones warn once) or a public tunnel link. Over plain http the camera falls back to the phone's camera app.
 - Public tunnel links are temporary and need this PC to stay on.
-- Password reset links are printed to the server log (`RESET_LINK_DELIVERY="console"`), not emailed.
+- A reset email that the mail server refuses is only noted in the server log; the person can ask again.
 - Admins cannot change another user's profile picture.
 - Notifications are in-app only. Live updates use 15-second polling, not push.
 - `npm audit` lists 4 high-severity warnings in Prisma's command-line tool; the offered fix is a breaking upgrade to Prisma 8.
@@ -417,6 +446,6 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 5. Try the app on a real iPhone and Android phone, especially the in-app camera, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position on the live site. Profile picture upload needs step 8 first, or a tunnel link to this PC.
 6. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
 7. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
-8. Move photos to online storage (Supabase Storage), and shrink them in the browser before sending, so that the live site can accept reports.
+8. Add the Supabase Storage and SMTP settings in Vercel and redeploy, then file one report with a photo and ask for one reset email on the live site.
 9. Decide on the Prisma 8 upgrade; try it on a separate copy first.
 10. Check whether the project guide requires MySQL for the final submission; the app now uses PostgreSQL.

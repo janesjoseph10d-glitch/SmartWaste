@@ -1,5 +1,6 @@
 import "server-only";
 import sharp from "sharp";
+import { positiveNumber } from "@/lib/config";
 import { AI_LABELS, type AiLabel } from "@/lib/constants";
 
 // AI model adapter (SRS §5.1, §5.4). The rest of the app only depends on the
@@ -100,6 +101,6 @@ export function getClassifier(): Classifier | null {
   const mode = aiMode();
   if (mode === "disabled") return null;
   if (mode === "remote")
-    return remoteClassifier(process.env.AI_REMOTE_URL ?? "http://127.0.0.1:5001/predict", Number(process.env.AI_TIMEOUT_MS ?? 8000));
+    return remoteClassifier(process.env.AI_REMOTE_URL ?? "http://127.0.0.1:5001/predict", positiveNumber(process.env.AI_TIMEOUT_MS, 8000, 120_000));
   return baselineClassifier;
 }

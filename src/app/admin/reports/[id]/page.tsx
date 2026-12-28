@@ -98,7 +98,8 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
           </Section>
           <Section title="Edit details">
             <EditFields
-              key={r.updatedAt}
+              // Rebuilt only when one of these values changes, not on every update, which would wipe unsaved edits.
+              key={JSON.stringify([r.ward?.id, r.category?.id, r.priority, r.addressText])}
               reportId={r.id}
               wards={wardOpts}
               categories={categoryOpts}

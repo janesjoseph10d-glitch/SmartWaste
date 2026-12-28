@@ -45,7 +45,8 @@ Seeded reports are marked **Sample** in the admin screens. `npm run db:reset` re
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
-| `npm test` | Unit tests (status rules, geo/clustering, validation) |
+| `npm test` | Unit tests. Database tests run too when `TEST_DATABASE_URL` points to a migrated and seeded database on this computer |
+| `npm run storage:copy` | Copy local photos to Supabase Storage |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run db:reset` | Reset the database and reload demo data |
 
@@ -56,11 +57,21 @@ Seeded reports are marked **Sample** in the admin screens. `npm run db:reset` re
 - `src/app/{citizen,worker,admin}/`: role portals; `src/app/(account)/` has the profile page (notifications are a pop-up in the header)
 - `src/lib/services/`: business logic (reports, tasks, analytics, hotspots, exports)
 - `src/lib/ai/`: classifier adapters. The built-in one is a **demo heuristic, not a trained model** (see `AI_MODE` in `.env.example`).
-- `storage/uploads/`: private photo storage, served only through `/api/v1/files/[key]` after an access check
+- `src/lib/storage.ts`: private photo storage (Supabase Storage, or `storage/uploads/` on this computer), served only through `/api/v1/files/[key]` after an access check
 
 ## Database
 
 PostgreSQL on Supabase. Change `prisma/schema.prisma`, then create a migration against a local PostgreSQL database with
 `npx prisma migrate dev` and apply it to Supabase with `npx prisma migrate deploy`. A migration that adds a table must also
 run `ALTER TABLE "name" ENABLE ROW LEVEL SECURITY;`, otherwise Supabase's public data API may expose it.
-Photos are not in Supabase: they stay in `storage/uploads/`.
+Rate-limit counters are in the `rate_limits` table, so limits hold across server instances.
+
+## Photos and email
+
+Both need settings in `.env`, and in Vercel under Project → Settings → Environment Variables. `.env.example` explains each one.
+
+- **Photos**: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The private bucket is made with the first photo.
+  `npm run storage:copy` copies photos already in `storage/uploads/` to it. Without these settings photos stay in that
+  folder, and on Vercel, which wipes its disk, uploads are refused.
+- **Password reset emails**: set the `SMTP_*` values and `APP_BASE_URL`. Without them, development prints the link to the
+  server log and production says that reset emails are not set up.

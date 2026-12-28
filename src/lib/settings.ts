@@ -35,18 +35,23 @@ export const DEFAULT_SETTINGS: Settings = {
   priorities: DEFAULT_PRIORITIES,
 };
 
-export async function getSettings(): Promise<Settings> {
-  const rows = await prisma.appSetting.findMany();
-  const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS };
-  for (const r of rows) {
+/** Settings from their stored rows. A damaged or impossible value falls back to its default; the others are kept. */
+export function readSettings(rows: { key: string; value: string }[]): Settings {
+  const out: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const { key, value } of rows) {
+    if (!Object.hasOwn(settingsSchema.shape, key)) continue;
     try {
-      merged[r.key] = JSON.parse(r.value);
+      const parsed = settingsSchema.shape[key as keyof Settings].safeParse(JSON.parse(value));
+      if (parsed.success) out[key] = parsed.data;
     } catch {
-      /* ignore corrupt values; default applies */
+      /* not JSON: the default applies */
     }
   }
-  const parsed = settingsSchema.safeParse(merged);
-  return parsed.success ? parsed.data : DEFAULT_SETTINGS;
+  return out as Settings;
+}
+
+export async function getSettings(): Promise<Settings> {
+  return readSettings(await prisma.appSetting.findMany());
 }
 
 export async function saveSettings(values: Partial<Settings>) {

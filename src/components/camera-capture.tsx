@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RefreshCw, X, Zap, ZapOff } from "lucide-react";
+import { useFocusTrap } from "@/lib/client/focus-trap";
 
 type ZoomCaps = { min: number; max: number };
 type Facing = "environment" | "user";
@@ -43,6 +44,7 @@ function CameraView({
   onClose: () => void;
   onFallback: () => void;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [facing, setFacing] = useState<Facing>("environment");
@@ -108,8 +110,21 @@ function CameraView({
     };
   }, [onClose]);
 
-  // Revoke thumbnail URLs when they are replaced.
-  useEffect(() => () => shots.forEach((u) => URL.revokeObjectURL(u)), [shots]);
+  useFocusTrap(dialog, true);
+
+  // Thumbnails stay valid until the camera closes, and closing it early cancels the automatic close.
+  const urls = useRef<string[]>([]);
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(closing.current);
+      urls.current.forEach((u) => URL.revokeObjectURL(u));
+      urls.current = [];
+    };
+  }, []);
 
   const zoomOptions = zoomCaps
     ? PRESETS.filter((z) => z >= zoomCaps.min - 0.01 && z <= zoomCaps.max + 0.01)
@@ -157,9 +172,12 @@ function CameraView({
         if (!blob) return;
         const file = new File([blob], `photo-${Date.now()}.jpg`, { type: "image/jpeg" });
         onCapture(file);
-        const next = [...shots, URL.createObjectURL(blob)];
+        if (!mounted.current) return; // closed while the photo was being saved
+        const url = URL.createObjectURL(blob);
+        urls.current.push(url);
+        const next = [...shots, url];
         setShots(next);
-        if (next.length >= max) setTimeout(onClose, 250);
+        if (next.length >= max) closing.current = setTimeout(onClose, 250);
       },
       "image/jpeg",
       0.9,
@@ -170,7 +188,7 @@ function CameraView({
   const left = max - shots.length;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Camera" className="fixed inset-0 z-[1000] flex flex-col overflow-hidden bg-night text-white select-none">
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label="Camera" className="fixed inset-0 z-[1000] flex flex-col overflow-hidden bg-night text-white select-none">
       {/* Preview */}
       <div className="absolute inset-x-3 bottom-[208px] top-[calc(max(env(safe-area-inset-top),16px)+52px)] overflow-hidden rounded-[24px] border border-white/20 bg-black">
       <video

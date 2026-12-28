@@ -4,10 +4,11 @@ import { databaseUrl } from "@/lib/config";
 // Reuse one client across hot reloads in development.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-const READS = new Set(["findUnique", "findUniqueOrThrow", "findFirst", "findFirstOrThrow", "findMany", "count", "aggregate", "groupBy"]);
+// Raw queries here only read, lock rows, or count towards a rate limit, where counting twice is harmless.
+const READS = new Set(["$queryRaw", "findUnique", "findUniqueOrThrow", "findFirst", "findFirstOrThrow", "findMany", "count", "aggregate", "groupBy"]);
 /** The connection was already closed, or (57P01–57P03) the database said goodbye when the query reached it. */
 const wasClosed = (e: unknown) =>
-  (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P1017") || (e instanceof Prisma.PrismaClientUnknownRequestError && /"57P0[1-3]"/.test(e.message));
+  (e instanceof Prisma.PrismaClientKnownRequestError && (e.code === "P1017" || (e.code === "P2010" && /57P0[1-3]/.test(e.message)))) || (e instanceof Prisma.PrismaClientUnknownRequestError && /"57P0[1-3]"/.test(e.message));
 
 function createClient() {
   const url = databaseUrl();

@@ -114,11 +114,17 @@ export const reportPatchSchema = z.object({
 export const aiCorrectionSchema = z.object({
   correctedCategory: z.enum(AI_LABELS).optional(),
   correctedQuantity: z.enum(SEVERITY_BANDS).optional(),
-}).refine((v) => v.correctedCategory || v.correctedQuantity, "Choose a category or a size to correct.");
+}).refine((v) => v.correctedCategory || v.correctedQuantity, { message: "Choose a category or a size to correct.", path: ["correctedCategory"] });
 
 export const taskStatusSchema = z.object({
   status: z.enum(["IN_PROGRESS"]),
   workNotes: z.string().trim().max(1000).optional(),
+});
+
+/** The note sent with the after-cleanup photo. Browsers send line breaks in a form as two characters; they count as one. */
+export const completionSchema = z.object({
+  completionNote: z.string().transform((s) => storable(s).replace(/\r\n/g, "\n").trim())
+    .pipe(z.string().min(3, "A completion note is required.").max(500, "Use at most 500 characters.")),
 });
 
 export const workNotesSchema = z.object({ workNotes: z.string().trim().min(1).max(1000) });
@@ -161,6 +167,12 @@ export function parseFilters(params: URLSearchParams | Record<string, string | s
 export function parsePage(v: string | string[] | null | undefined): number {
   const n = Math.floor(Number(Array.isArray(v) ? v[0] : v));
   return n >= 1 ? Math.min(n, 1_000_000) : 1;
+}
+
+/** Rows per page from a URL: 1 to `max`, or the default when it is not a usable number. */
+export function parsePageSize(v: string | null | undefined, fallback = 20, max = 100): number {
+  const n = Math.floor(Number(v));
+  return n >= 1 ? Math.min(n, max) : fallback;
 }
 
 export const userCreateSchema = z.object({

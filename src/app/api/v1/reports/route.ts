@@ -5,25 +5,25 @@ import { requireUser } from "@/lib/auth/current-user";
 import { badRequest } from "@/lib/errors";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createReport, listReports } from "@/lib/services/report-service";
-import { createReportSchema, parseFilters, parsePage, storable } from "@/lib/validation";
+import { createReportSchema, parseFilters, parsePage, parsePageSize, storable } from "@/lib/validation";
 
 // GET /api/v1/reports — reports the caller may see (own / assigned / all for admin), filtered & paginated.
 export const GET = handle(async (req: Request) => {
   const user = await requireUser();
   const url = new URL(req.url);
   const page = parsePage(url.searchParams.get("page"));
-  const pageSize = Math.min(100, parsePage(url.searchParams.get("pageSize") ?? "20"));
+  const pageSize = parsePageSize(url.searchParams.get("pageSize"));
   return ok(await listReports(user, parseFilters(url.searchParams), page, pageSize));
 });
 
 const num = (v: FormDataEntryValue | null) => (v == null || v === "" ? undefined : Number(v));
-const str = (v: FormDataEntryValue | null) => ((typeof v === "string" && storable(v).trim()) || undefined);
+const str = (v: FormDataEntryValue | null) => ((typeof v === "string" && storable(v).replace(/\r\n/g, "\n").trim()) || undefined);
 
 // POST /api/v1/reports — multipart/form-data: photos (1–3), latitude, longitude, locationSource,
 // locationAccuracy?, categoryId ("" = Not sure), description?, addressText?, severity?
 export const POST = handle(async (req: Request) => {
   const user = await requireUser("CITIZEN");
-  checkRateLimit(`report:${user.id}`, 20, 60 * 60_000);
+  await checkRateLimit(`report:${user.id}`, 20, 60 * 60_000);
   let form: FormData;
   try {
     form = await req.formData();

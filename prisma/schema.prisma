@@ -57,6 +57,7 @@ model PasswordReset {
 
   user User @relation(fields: [userId], references: [id])
 
+  @@index([userId])
   @@map("password_resets")
 }
 
@@ -127,6 +128,8 @@ model Report {
   @@index([wardId])
   @@index([categoryId])
   @@index([latitude, longitude])
+  @@index([citizenId, createdAt])
+  @@index([duplicateOfId])
   @@map("reports")
 }
 
@@ -196,6 +199,8 @@ model Task {
   assigner User          @relation("AssignedBy", fields: [assignedBy], references: [id])
   images   ReportImage[]
 
+  // Also in the migrations: tasks_one_active_per_report, a unique index that allows a report one task
+  // under way at a time. It covers only some rows, which this file cannot describe.
   @@index([workerId, taskStatus])
   @@index([reportId])
   @@map("tasks")
@@ -230,6 +235,7 @@ model Notification {
   report Report? @relation(fields: [reportId], references: [id])
 
   @@index([userId, readAt])
+  @@index([userId, createdAt])
   @@map("notifications")
 }
 
@@ -279,6 +285,7 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+  @@index([entityType, id])
   @@map("audit_logs")
 }
 
@@ -289,4 +296,13 @@ model AppSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("app_settings")
+}
+
+// Counters behind lib/rate-limit.ts, shared by every server instance. Keys are hashed.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@map("rate_limits")
 }

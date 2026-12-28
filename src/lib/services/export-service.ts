@@ -1,6 +1,7 @@
 import "server-only";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
 import { prisma } from "@/lib/db";
+import { textWriter } from "@/lib/pdf-text";
 import type { Filters } from "@/lib/validation";
 import { wardSummary } from "./analytics-service";
 import { reportWhere } from "./filters";
@@ -78,15 +79,12 @@ export async function reportsCsv(f: Filters): Promise<string> {
   return lines.join("\r\n");
 }
 
-/** Standard PDF fonts only cover WinAnsi; replace other characters so drawing never throws. */
-const pdfSafe = (v: unknown) => String(v).replace(/[\u2013\u2014]/g, "-").replace(/[^\x20-\x7E]/g, "?");
-
 export async function wardReportPdf(f: Filters): Promise<Uint8Array> {
   const { rows } = await wardSummary(f);
   const { wardName, catName } = await filterNames(f);
   const pdf = await PDFDocument.create();
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const write = await textWriter(pdf);
+  const grey = rgb(0.3, 0.3, 0.3);
   const navy = rgb(0.08, 0.2, 0.3);
 
   const cols = [
@@ -95,48 +93,46 @@ export async function wardReportPdf(f: Filters): Promise<Uint8Array> {
   ];
   let page = pdf.addPage([595, 842]);
   let y = 800;
-  const header = () => {
-    page.drawText("Smart Waste Watch - Ward-wise Summary", { x: 40, y, size: 16, font: bold, color: navy });
+  const header = async () => {
+    await write(page, "Smart Waste Watch - Ward-wise Summary", 40, y, { size: 16, bold: true, color: navy });
     y -= 18;
-    page.drawText(pdfSafe(describeFilters(f, wardName, catName)), { x: 40, y, size: 8, font, color: rgb(0.3, 0.3, 0.3) });
+    await write(page, describeFilters(f, wardName, catName), 40, y, { size: 8, color: grey, maxWidth: 530 });
     y -= 12;
-    page.drawText(`Generated ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`, { x: 40, y, size: 8, font, color: rgb(0.3, 0.3, 0.3) });
+    await write(page, `Generated ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`, 40, y, { size: 8, color: grey });
     y -= 22;
     let x = 40;
     page.drawRectangle({ x: 36, y: y - 4, width: 540, height: 16, color: navy });
     for (const c of cols) {
-      page.drawText(c.h, { x, y, size: 9, font: bold, color: rgb(1, 1, 1) });
+      await write(page, c.h, x, y, { size: 9, bold: true, color: rgb(1, 1, 1) });
       x += c.w;
     }
     y -= 18;
   };
-  header();
+  await header();
   const totals = { total: 0, pending: 0, active: 0, completed: 0, rejected: 0 };
   for (const r of rows) {
     if (y < 60) {
       page = pdf.addPage([595, 842]);
       y = 800;
-      header();
+      await header();
     }
-    const cells = [r.wardCode, r.wardName.slice(0, 38), r.total, r.pending, r.active, r.completed, r.rejected];
+    const cells = [r.wardCode, r.wardName, r.total, r.pending, r.active, r.completed, r.rejected];
     let x = 40;
-    cells.forEach((v, i) => {
-      page.drawText(pdfSafe(v), { x, y, size: 9, font });
+    for (const [i, v] of cells.entries()) {
+      await write(page, v, x, y, { size: 9, maxWidth: cols[i].w - 6 });
       x += cols[i].w;
-    });
+    }
     y -= 15;
     totals.total += r.total; totals.pending += r.pending; totals.active += r.active;
     totals.completed += r.completed; totals.rejected += r.rejected;
   }
   y -= 4;
   let x = 40;
-  ["", "All wards", totals.total, totals.pending, totals.active, totals.completed, totals.rejected].forEach((v, i) => {
-    page.drawText(String(v), { x, y, size: 9, font: bold });
+  for (const [i, v] of ["", f.wardId ? "Total" : "All wards", totals.total, totals.pending, totals.active, totals.completed, totals.rejected].entries()) {
+    await write(page, v, x, y, { size: 9, bold: true });
     x += cols[i].w;
-  });
+  }
   y -= 30;
-  page.drawText("Contains aggregated counts only; no citizen personal data. Sample/demo reports are included if present.", {
-    x: 40, y: Math.max(y, 30), size: 7, font, color: rgb(0.4, 0.4, 0.4),
-  });
+  await write(page, "Contains aggregated counts only; no citizen personal data. Sample/demo reports are included if present.", 40, Math.max(y, 30), { size: 7, color: rgb(0.4, 0.4, 0.4) });
   return pdf.save();
 }

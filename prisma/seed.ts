@@ -12,6 +12,9 @@ import { analyseReport } from "../src/lib/ai/analysis";
 import { rm } from "node:fs/promises";
 import { storageRoot, storeImage } from "../src/lib/storage";
 
+// Demo photos stay on this computer, never in the online bucket. Blank, not deleted: Prisma reads .env again.
+process.env.SUPABASE_URL = "";
+
 const prisma = new PrismaClient();
 
 if (process.env.NODE_ENV === "production") {

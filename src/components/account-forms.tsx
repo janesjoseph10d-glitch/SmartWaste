@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { api, ApiError } from "@/lib/client/api";
+import { draftSaved } from "@/lib/client/drafts";
 import { Button } from "@/components/button";
 
 export function useAction() {
@@ -21,6 +22,7 @@ export function useAction() {
     setFields({});
     try {
       const msg = await fn();
+      draftSaved();
       if (msg) setSuccess(msg);
       return true;
     } catch (e) {

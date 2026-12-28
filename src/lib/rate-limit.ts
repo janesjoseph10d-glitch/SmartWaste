@@ -1,24 +1,24 @@
+import { createHash } from "node:crypto";
+import { prisma } from "@/lib/db";
 import { tooMany } from "@/lib/errors";
 
-// Fixed-window in-memory rate limiter. Suitable for a single-instance demo deployment;
-// for multiple instances replace with a shared store (e.g. Redis).
-type Bucket = { count: number; resetAt: number };
-const buckets = new Map<string, Bucket>();
+// Fixed-window rate limiter. The counters are in the database, so every server instance shares them,
+// and its clock decides when a window ends. Keys are stored hashed: they hold emails and addresses.
+const hash = (key: string) => createHash("sha256").update(key).digest("base64url");
 
-export function checkRateLimit(key: string, limit: number, windowMs: number): void {
-  const now = Date.now();
-  const b = buckets.get(key);
-  if (!b || b.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    if (buckets.size > 10_000) {
-      for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
-    }
-    return;
-  }
-  b.count += 1;
-  if (b.count > limit) throw tooMany();
+export async function checkRateLimit(key: string, limit: number, windowMs: number): Promise<void> {
+  const id = hash(key);
+  const seconds = windowMs / 1000;
+  const [{ count }] = await prisma.$queryRaw<{ count: number }[]>`
+    INSERT INTO rate_limits AS r (key, count, reset_at) VALUES (${id}, 1, now() + make_interval(secs => ${seconds}::float8))
+    ON CONFLICT (key) DO UPDATE SET
+      count = CASE WHEN r.reset_at <= now() THEN 1 ELSE r.count + 1 END,
+      reset_at = CASE WHEN r.reset_at <= now() THEN EXCLUDED.reset_at ELSE r.reset_at END
+    RETURNING count`;
+  if (Math.random() < 0.01) await prisma.$executeRaw`DELETE FROM rate_limits WHERE reset_at < now()`.catch(() => {});
+  if (count > limit) throw tooMany();
 }
 
-export function resetRateLimit(key: string) {
-  buckets.delete(key);
+export async function resetRateLimit(key: string): Promise<void> {
+  await prisma.$executeRaw`DELETE FROM rate_limits WHERE key = ${hash(key)}`;
 }

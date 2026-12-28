@@ -72,3 +72,43 @@ describe("K-Means", () => {
     expect(a[0]).not.toBe(a[3]);
   });
 });
+
+describe("DBSCAN at scale", () => {
+  /** The textbook version, comparing every pair. */
+  function plain(points: Point[], eps: number, min: number) {
+    const labels = points.map(() => NOISE);
+    const near = (i: number) => points.flatMap((p, j) => (haversineMeters(points[i], p) <= eps ? [j] : []));
+    let c = 0;
+    points.forEach((_, i) => {
+      if (labels[i] !== NOISE || near(i).length < min) return;
+      const queue = [i];
+      labels[i] = c;
+      for (const p of queue) {
+        const n = near(p);
+        if (n.length >= min) for (const j of n) if (labels[j] === NOISE) labels[queue[queue.push(j) - 1]] = c;
+      }
+      c++;
+    });
+    return labels;
+  }
+  let seed = 11;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  it.each([[9.98, 76.3], [0, 179.9999], [89.999, 0]])("gives the same clusters as comparing every pair, near %f, %f", (lat, lng) => {
+    for (let round = 0; round < 10; round++) {
+      const pts = Array.from({ length: 150 }, (_, id) => {
+        const x = lng + rand() * 0.02;
+        return { id, lat: Math.min(90, lat + rand() * 0.02), lng: x > 180 ? x - 360 : x };
+      });
+      for (const [eps, min] of [[60, 1], [100, 3], [250, 5]]) expect(dbscan(pts, eps, min)).toEqual(plain(pts, eps, min));
+    }
+  });
+
+  it("handles 150,000 reports on one spot", () => {
+    const pts = Array.from({ length: 150_000 }, (_, id) => near(id, 9.98, 76.3, rand() * 50, rand() * 50));
+    const labels = dbscan(pts, 100, 5);
+    expect(new Set(labels)).toEqual(new Set([0]));
+    const [c] = summariseClusters(pts, labels);
+    expect(c.radiusM).toBeLessThan(60);
+  }, 20_000);
+});

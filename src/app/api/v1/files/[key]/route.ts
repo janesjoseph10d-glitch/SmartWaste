@@ -17,11 +17,9 @@ function imageResponse(data: Buffer, mimeType: string) {
 }
 
 async function readOr404(key: string) {
-  try {
-    return await readImage(key);
-  } catch {
-    throw notFound("Image file is missing from storage.");
-  }
+  const data = await readImage(key);
+  if (!data) throw notFound("Image file is missing from storage.");
+  return data;
 }
 
 // GET /api/v1/files/[key] — serves a private evidence image after an access check (SRS §9.2).

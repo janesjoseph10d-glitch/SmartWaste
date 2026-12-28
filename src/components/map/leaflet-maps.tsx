@@ -10,7 +10,8 @@ const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL ?? "https://{s}.tile.opens
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 export const KOCHI_CENTER: [number, number] = [9.9816, 76.2999];
 
-const pinIcon = L.divIcon({ className: "", html: '<div class="sww-pin"></div>', iconSize: [22, 22], iconAnchor: [4, 22] });
+// The pin is a 22 px square turned 45° about its centre, so its tip is 11 + 11·√2 px below the top.
+const pinIcon = L.divIcon({ className: "", html: '<div class="sww-pin"></div>', iconSize: [22, 22], iconAnchor: [11, 26.56] });
 
 /** Reports trouble when a tile fails and clears it as soon as one loads again. */
 function Tiles({ onTrouble }: { onTrouble: (failed: boolean) => void }) {

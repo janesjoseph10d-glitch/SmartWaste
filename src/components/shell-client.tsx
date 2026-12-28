@@ -22,6 +22,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { api } from "@/lib/client/api";
+import { hasDrafts, trackDrafts } from "@/lib/client/drafts";
+import { useFocusTrap } from "@/lib/client/focus-trap";
 import { Button } from "@/components/button";
 import { useTappedIndex } from "@/components/pill-tabs";
 
@@ -151,6 +153,8 @@ export function TabBar({ items }: { items: NavItem[] }) {
 /** Admin navigation below the lg breakpoint: a sheet from the left. */
 export function AdminMenu({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null);
+  useFocusTrap(sheet, open);
   const path = usePathname();
   const [lastPath, setLastPath] = useState(path);
   if (path !== lastPath) {
@@ -185,6 +189,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
         aria-hidden
       />
       <div
+        ref={sheet}
         id="admin-menu"
         role="dialog"
         aria-modal="true"
@@ -244,28 +249,63 @@ export function PwaRegister() {
   return null;
 }
 
+const IDLE_MS = 2 * 60_000;
+
 /**
- * Keeps open pages current: re-fetches the page's server data every `seconds` while the tab
- * is visible, and straight away when the user comes back to the tab. New reports reach the
- * admin queue, new tasks reach workers and status changes reach citizens without a reload.
- * Typed form input is kept (router.refresh preserves client state); it pauses while a field has focus.
+ * Keeps open pages current. While the tab is visible, and straight away when the user comes back to
+ * it, asks whether anything changed for this user (one small query) and re-fetches the page's data only
+ * then. `stamp` is the answer that belongs to the data on screen. Waits while a field has focus or a
+ * form holds unsaved text, and asks a quarter as often once nobody has touched the page for a while.
  */
-export function LiveRefresh({ seconds = 15 }: { seconds?: number }) {
+export function LiveRefresh({ stamp, seconds = 15 }: { stamp: string; seconds?: number }) {
   const router = useRouter();
+  const shown = useRef(stamp);
   useEffect(() => {
+    shown.current = stamp;
+  }, [stamp]);
+  useEffect(() => trackDrafts(), []);
+  useEffect(() => {
+    let used = Date.now();
+    let ticks = 0;
+    let asking = false;
     const busy = () => {
       const el = document.activeElement;
-      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || hasDrafts();
+    };
+    const check = async () => {
+      if (asking || document.visibilityState !== "visible" || busy()) return;
+      asking = true;
+      try {
+        const res = await fetch("/api/v1/updates", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+        // Logged out elsewhere: loading the page again leads to the log-in page.
+        const latest = res.status === 401 ? null : res.ok ? ((await res.json()) as { data: { stamp: string } }).data.stamp : shown.current;
+        if (latest !== shown.current && !busy()) router.refresh();
+      } catch {
+        /* offline or slow: ask again next time */
+      } finally {
+        asking = false;
+      }
     };
     const tick = () => {
-      if (document.visibilityState === "visible" && !busy()) router.refresh();
+      if (Date.now() - used < IDLE_MS || ++ticks % 4 === 0) void check();
+    };
+    const onUse = () => {
+      used = Date.now();
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      onUse();
+      void check();
     };
     const id = window.setInterval(tick, seconds * 1000);
-    const onVisible = () => document.visibilityState === "visible" && tick();
     document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("pointerdown", onUse);
+    document.addEventListener("keydown", onUse);
     return () => {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("pointerdown", onUse);
+      document.removeEventListener("keydown", onUse);
     };
   }, [router, seconds]);
   return null;

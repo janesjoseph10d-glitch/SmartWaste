@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BrickWall, Camera, Check, CheckCircle2, CircleHelp, ImagePlus, Leaf, LocateFixed, Milk, Trash2, X, type LucideIcon } from "lucide-react";
 import { CameraCapture, canUseLiveCamera } from "@/components/camera-capture";
 import { LocationPickerMap } from "@/components/map";
 import { Toast } from "@/components/toast";
 import { FormMessage } from "@/components/form-message";
+import { ApiError } from "@/lib/client/api";
+import { isPhoto, PHOTO_ACCEPT, photoBudget, shrinkPhoto } from "@/lib/client/photos";
+import { postForm } from "@/lib/client/upload";
 import { SEVERITY_BANDS, SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { Button, LinkSpinner } from "@/components/button";
 
@@ -39,7 +41,6 @@ const UNBLOCK_STEPS: Record<Device, string> = {
   android: "Tap ⋮ → Settings → Site settings → Location, find this site and set it to Allow, then reload.",
   iphone: "Open Settings → Privacy & Security → Location Services → Safari Websites and choose While Using the App, then reload.",
 };
-const ACCEPT = "image/jpeg,image/png,image/webp";
 
 /** Citizen report form (FR-04 … FR-09): photos, GPS or map pin, category, size estimate, upload progress. */
 export function ReportForm({ categories, maxUploadMb }: { categories: Category[]; maxUploadMb: number }) {
@@ -56,7 +57,6 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [done, setDone] = useState<{ id: number; referenceNo: string } | null>(null);
-  const router = useRouter();
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -75,8 +75,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
         errs.push(`Up to ${MAX_PHOTOS} photos per report.`);
         break;
       }
-      if (!ACCEPT.split(",").includes(f.type)) errs.push(`${f.name}: use a JPEG, PNG or WebP photo.`);
-      else if (f.size > maxUploadMb * 1024 * 1024) errs.push(`${f.name}: larger than ${maxUploadMb} MB.`);
+      if (!isPhoto(f)) errs.push(`${f.name}: use a JPEG, PNG or WebP photo.`);
       else next.push({ file: f, url: URL.createObjectURL(f) });
     }
     photosRef.current = next;
@@ -175,48 +174,36 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
       return;
     }
 
-    const fd = new FormData();
-    photos.forEach((p) => fd.append("photos", p.file));
-    fd.append("latitude", String(loc!.lat));
-    fd.append("longitude", String(loc!.lng));
-    fd.append("locationSource", source);
-    if (accuracy != null) fd.append("locationAccuracy", String(accuracy));
-    fd.append("categoryId", categoryId);
-    if (severity) fd.append("severity", severity);
-    if (description.trim()) fd.append("description", description.trim());
-    if (addressText.trim()) fd.append("addressText", addressText.trim());
-
-    // XHR (not fetch) so we can show upload progress on slow mobile connections.
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/v1/reports");
-    xhr.upload.onprogress = (ev) => ev.lengthComputable && setProgress(Math.round((ev.loaded / ev.total) * 100));
-    xhr.onerror = () => {
-      setProgress(null);
-      setError("Upload failed — check your connection and try again. Your photos and details are still here.");
-    };
-    xhr.onload = () => {
-      setProgress(null);
-      let body: { ok?: boolean; data?: { id: number; referenceNo: string }; error?: { message?: string; details?: unknown } } | null = null;
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        /* non-JSON */
-      }
-      if (xhr.status === 401) {
-        router.push("/login?next=/citizen/reports/new");
-        return;
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && body?.ok && body.data) {
-        setDone(body.data);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-      setError(body?.error?.message ?? `Submission failed (${xhr.status}).`);
-      const d = body?.error?.details;
-      if (d && typeof d === "object") setFields(d as Record<string, string>);
-    };
     setProgress(0);
-    xhr.send(fd);
+    void send();
+  }
+
+  async function send() {
+    try {
+      const budget = photoBudget(photos.length, maxUploadMb);
+      const fd = new FormData();
+      // One at a time: a full-size phone photo takes a lot of memory while it is open.
+      for (const [i, p] of photos.entries()) {
+        const small = await shrinkPhoto(p.file, budget);
+        if (small.size > budget) throw new ApiError(400, "Please fix the highlighted fields.", { photos: `Photo ${i + 1} is too large to send. Choose another one or take it with the camera here.` });
+        fd.append("photos", small);
+      }
+      fd.append("latitude", String(loc!.lat));
+      fd.append("longitude", String(loc!.lng));
+      fd.append("locationSource", source);
+      if (accuracy != null) fd.append("locationAccuracy", String(accuracy));
+      fd.append("categoryId", categoryId);
+      if (severity) fd.append("severity", severity);
+      if (description.trim()) fd.append("description", description.trim());
+      if (addressText.trim()) fd.append("addressText", addressText.trim());
+      setDone(await postForm<{ id: number; referenceNo: string }>("/api/v1/reports", fd, setProgress));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+      if (e instanceof ApiError) setFields(e.fields);
+    } finally {
+      setProgress(null);
+    }
   }
 
   if (done) {
@@ -258,7 +245,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
       <fieldset className="card pad">
         <legend className="sr-only">Photos</legend>
         <h2 className="section-title">1. Photo of the waste <span className="text-danger">*</span></h2>
-        <p className="hint">Up to {MAX_PHOTOS} photos, JPEG/PNG/WebP, max {maxUploadMb} MB each. Location data inside photos is removed when stored.</p>
+        <p className="hint">Up to {MAX_PHOTOS} photos, JPEG/PNG/WebP. Large photos are made smaller before they are sent. Location data inside photos is removed when stored.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           {photos.map((p, i) => (
             <div key={p.url} className="pop-in relative aspect-square w-[calc(50%-6px)] overflow-hidden rounded-xl border border-border sm:w-32">
@@ -291,8 +278,8 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             </div>
           )}
         </div>
-        <input ref={cameraRef} type="file" accept={ACCEPT} capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-        <input ref={galleryRef} type="file" accept={ACCEPT} multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={cameraRef} type="file" accept={PHOTO_ACCEPT} capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={galleryRef} type="file" accept={PHOTO_ACCEPT} multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         <CameraCapture
           open={cameraOpen}
           max={cameraMax}

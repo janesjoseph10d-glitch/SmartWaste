@@ -13,6 +13,15 @@ export function databaseUrl(raw = process.env.DATABASE_URL ?? ""): string {
   return parts[1] + password + parts[3];
 }
 
+/** A number from the settings. Anything that is not a positive number ("8mb", 0, -1, empty) counts as not set. */
+export function positiveNumber(raw: string | undefined, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+  const n = Number(raw?.trim() || NaN);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, max) : fallback;
+}
+
+/** Largest photo the server accepts, in megabytes. */
+export const maxUploadMb = () => Math.max(1, positiveNumber(process.env.MAX_UPLOAD_MB, 8, 100));
+
 /** Settings the server cannot work without. They come from .env here and from the project settings on a host. */
 export function missingSettings(env: Record<string, string | undefined> = process.env): string[] {
   const missing: string[] = [];
@@ -29,7 +38,7 @@ export function databaseProblem(message: string, url = databaseUrl()): string {
   if (/connection string|database string is invalid|invalid port/i.test(message)) return "address-malformed";
   if (/tenant/i.test(message)) return "project-or-region-wrong";
   // Supabase's direct address answers over IPv6 only, which hosts such as Vercel do not have.
-  if (/@db\.[a-z]+\.supabase\.co\b/.test(url)) return "direct-address-used";
+  if (/@db\.[a-z0-9]+\.supabase\.co\b/.test(url)) return "direct-address-used";
   if (/credentials|authentication|password/i.test(message)) return "password-wrong";
   if (/reach database|server is running/i.test(message)) return "unreachable";
   return "unknown";

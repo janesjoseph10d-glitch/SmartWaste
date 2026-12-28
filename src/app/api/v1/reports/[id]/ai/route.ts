@@ -5,6 +5,7 @@ import { audit } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { conflict } from "@/lib/errors";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { assertCanViewReport, correctAi } from "@/lib/services/report-service";
 import { aiCorrectionSchema } from "@/lib/validation";
 
@@ -15,6 +16,9 @@ export const POST = handle(async (_req: Request, ctx: Ctx) => {
   const user = await requireUser("ADMIN", "CITIZEN");
   const id = parseId((await ctx.params).id);
   await assertCanViewReport(user, id);
+  // Each run may cost money at the inference service.
+  await checkRateLimit(`ai-report:${id}`, 5, 15 * 60_000);
+  await checkRateLimit(`ai-user:${user.id}`, 30, 60 * 60_000);
   const latest = await prisma.aiPrediction.findFirst({ where: { reportId: id }, orderBy: { id: "desc" } });
   if (latest && latest.resultStatus === "PENDING" && Date.now() - latest.createdAt.getTime() < 60_000)
     throw conflict("Analysis is already running.");

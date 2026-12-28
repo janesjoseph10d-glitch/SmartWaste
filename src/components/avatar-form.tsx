@@ -3,28 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { Camera, Trash2 } from "lucide-react";
-import { api } from "@/lib/client/api";
+import { api, ApiError } from "@/lib/client/api";
+import { isPhoto, PHOTO_ACCEPT, photoBudget, shrinkPhoto } from "@/lib/client/photos";
+import { postForm } from "@/lib/client/upload";
 import { useAction } from "./account-forms";
 import { Avatar } from "./avatar";
 import { Button } from "@/components/button";
-
-const ACCEPT = "image/jpeg,image/png,image/webp";
-
-/** Phone photos are several MB; shrink before upload. Falls back to the original if the browser can't. */
-async function shrink(file: File): Promise<Blob> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1024 / Math.min(bmp.width, bmp.height));
-    if (scale === 1) return file;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    return (await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.9))) ?? file;
-  } catch {
-    return file;
-  }
-}
 
 export function AvatarForm({ name, url }: { name: string; url: string | null }) {
   const router = useRouter();
@@ -35,9 +19,10 @@ export function AvatarForm({ name, url }: { name: string; url: string | null }) 
   function upload(file: File | undefined) {
     if (!file) return;
     void run(async () => {
+      if (!isPhoto(file)) throw new ApiError(400, "Use a JPEG, PNG or WebP photo.");
       const body = new FormData();
-      body.append("photo", await shrink(file), "photo.jpg");
-      await api("/api/v1/auth/avatar", { method: "POST", body });
+      body.append("photo", await shrinkPhoto(file, photoBudget(1, 2)), "photo.jpg");
+      await postForm("/api/v1/auth/avatar", body);
       router.refresh();
     });
   }
@@ -69,7 +54,7 @@ export function AvatarForm({ name, url }: { name: string; url: string | null }) 
           </Button>
         )}
       </div>
-      <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden data-testid="avatar-input" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={input} type="file" accept={PHOTO_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden data-testid="avatar-input" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="w-full empty:hidden">{messages}</div>
     </div>
   );

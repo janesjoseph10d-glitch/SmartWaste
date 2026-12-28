@@ -8,7 +8,7 @@ import { changePasswordSchema } from "@/lib/validation";
 
 export const PATCH = handle(async (req: Request) => {
   const user = await requireUser();
-  checkRateLimit(`password:${user.id}`, 10, 15 * 60_000);
+  await checkRateLimit(`password:${user.id}`, 10, 15 * 60_000);
   const { currentPassword, newPassword } = await parseJson(req, changePasswordSchema);
   const stamp = await changePassword(user.id, currentPassword, newPassword);
   // Other devices are signed out; this one gets a fresh session.

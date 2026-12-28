@@ -23,6 +23,12 @@ function Note({ id, label, required, error, rows = 2 }: { id: string; label: str
   );
 }
 
+/** Marks a field as wrong and ties it to its message, so a screen reader reads the two together. */
+const invalid = (id: string, error?: string) => ({ "aria-invalid": !!error, "aria-describedby": error ? `${id}-error` : undefined });
+function FieldError({ id, error }: { id: string; error?: string }) {
+  return error ? <p id={`${id}-error`} className="field-error">{error}</p> : null;
+}
+
 /** Review decision (FR-10): under review / approve / reject / duplicate. */
 export function ReviewPanel({ reportId, allowed, priorities, currentPriority, reopening, suggestedDuplicate }: {
   reportId: number; allowed: string[]; priorities: string[]; currentPriority: string; /** The report was closed, so any change needs a reason. */ reopening: boolean; suggestedDuplicate?: string;
@@ -159,7 +165,7 @@ export function EditFields({ reportId, wards, categories, priorities, value }: {
   value: { wardId: number | null; categoryId: number | null; priority: string; addressText: string | null };
 }) {
   const router = useRouter();
-  const { busy, run, messages } = useAction();
+  const { busy, fields, run, messages } = useAction();
   return (
     <form noValidate className="space-y-4" onSubmit={(e) => {
       e.preventDefault();
@@ -178,28 +184,32 @@ export function EditFields({ reportId, wards, categories, priorities, value }: {
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="e-ward" className="label">Ward</label>
-          <select id="e-ward" name="e-ward" className="input" defaultValue={value.wardId ?? ""}>
+          <select id="e-ward" name="e-ward" className="input" defaultValue={value.wardId ?? ""} {...invalid("e-ward", fields.wardId)}>
             <option value="">Unmapped</option>
             {wards.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </select>
+          <FieldError id="e-ward" error={fields.wardId} />
         </div>
         <div>
           <label htmlFor="e-cat" className="label">Category</label>
-          <select id="e-cat" name="e-cat" className="input" defaultValue={value.categoryId ?? ""}>
+          <select id="e-cat" name="e-cat" className="input" defaultValue={value.categoryId ?? ""} {...invalid("e-cat", fields.categoryId)}>
             <option value="">Not sure</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
+          <FieldError id="e-cat" error={fields.categoryId} />
         </div>
         <div>
           <label htmlFor="e-priority" className="label">Priority</label>
-          <select id="e-priority" name="e-priority" className="input" defaultValue={value.priority}>
+          <select id="e-priority" name="e-priority" className="input" defaultValue={value.priority} {...invalid("e-priority", fields.priority)}>
             {priorities.map((p) => <option key={p} value={p}>{p.charAt(0) + p.slice(1).toLowerCase().replace(/_/g, " ")}</option>)}
           </select>
+          <FieldError id="e-priority" error={fields.priority} />
         </div>
       </div>
       <div>
         <label htmlFor="e-address" className="label">Landmark</label>
-        <input id="e-address" name="e-address" className="input" maxLength={200} defaultValue={value.addressText ?? ""} />
+        <input id="e-address" name="e-address" className="input" maxLength={200} defaultValue={value.addressText ?? ""} {...invalid("e-address", fields.addressText)} />
+        <FieldError id="e-address" error={fields.addressText} />
       </div>
       <Button className="btn-secondary" loading={busy}>Save changes</Button>
     </form>
@@ -209,7 +219,7 @@ export function EditFields({ reportId, wards, categories, priorities, value }: {
 /** Human correction of AI output (AI-02, AI-08) and retry (AC-06). */
 export function AiPanel({ reportId, correctedCategory, correctedQuantity, canRetry }: { reportId: number; correctedCategory: string | null; correctedQuantity: string | null; canRetry: boolean }) {
   const router = useRouter();
-  const { busy, run, messages } = useAction();
+  const { busy, fields, run, messages } = useAction();
   return (
     <div className="space-y-4">
       {messages}
@@ -227,17 +237,19 @@ export function AiPanel({ reportId, correctedCategory, correctedQuantity, canRet
       }}>
         <div>
           <label htmlFor="cc" className="label">Correct category</label>
-          <select id="cc" name="cc" className="input" defaultValue={correctedCategory ?? ""}>
+          <select id="cc" name="cc" className="input" defaultValue={correctedCategory ?? ""} {...invalid("cc", fields.correctedCategory)}>
             <option value="">—</option>
             {AI_LABELS.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
+          <FieldError id="cc" error={fields.correctedCategory} />
         </div>
         <div>
           <label htmlFor="cq" className="label">Correct size</label>
-          <select id="cq" name="cq" className="input" defaultValue={correctedQuantity ?? ""}>
+          <select id="cq" name="cq" className="input" defaultValue={correctedQuantity ?? ""} {...invalid("cq", fields.correctedQuantity)}>
             <option value="">—</option>
             {SEVERITY_BANDS.map((s) => <option key={s} value={s}>{SEVERITY_LABELS[s].split(" (")[0]}</option>)}
           </select>
+          <FieldError id="cq" error={fields.correctedQuantity} />
         </div>
         <Button className="btn-secondary" loading={busy}>Save correction</Button>
       </form>

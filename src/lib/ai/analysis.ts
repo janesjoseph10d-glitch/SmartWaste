@@ -43,6 +43,7 @@ export async function analyseReport(reportId: number): Promise<void> {
     });
     if (!image) throw new Error("Report has no evidence image");
     const buf = await readImage(image.fileKey);
+    if (!buf) throw new Error("The photo is missing from storage");
     const { aiConfidenceThreshold } = await getSettings();
     const result = await classifier.classify(buf);
 

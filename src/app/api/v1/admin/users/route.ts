@@ -6,16 +6,24 @@ import { prisma } from "@/lib/db";
 import { badRequest, conflict } from "@/lib/errors";
 import { hashPassword } from "@/lib/services/auth-service";
 import { assertRefs } from "@/lib/services/report-service";
-import { userCreateSchema } from "@/lib/validation";
+import { parsePage, parsePageSize, userCreateSchema } from "@/lib/validation";
 
 const userSelect = { id: true, name: true, email: true, phone: true, role: true, wardId: true, isActive: true, createdAt: true } as const;
 
-// GET /api/v1/admin/users?role=WORKER|CITIZEN|ADMIN (FR-21)
+// GET /api/v1/admin/users?role=WORKER|CITIZEN|ADMIN&page=&pageSize= (FR-21)
 export const GET = handle(async (req: Request) => {
   await requireUser("ADMIN");
-  const role = new URL(req.url).searchParams.get("role");
+  const sp = new URL(req.url).searchParams;
+  const role = sp.get("role");
+  const page = parsePage(sp.get("page"));
+  const pageSize = parsePageSize(sp.get("pageSize"), 25);
   if (role && !isRole(role)) throw badRequest("Invalid role.");
-  return ok(await prisma.user.findMany({ where: role ? { role } : {}, orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }], select: userSelect }));
+  const where = role ? { role } : {};
+  const [total, items] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.findMany({ where, orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }], select: userSelect, skip: (page - 1) * pageSize, take: pageSize }),
+  ]);
+  return ok({ total, page, pageSize, items });
 });
 
 // POST — create a worker or admin account

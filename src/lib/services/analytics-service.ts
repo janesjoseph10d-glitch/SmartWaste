@@ -1,9 +1,9 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { REPORT_STATUSES, type ReportStatus } from "@/lib/constants";
-import { addDays, indiaDay } from "@/lib/dates";
+import { addDays } from "@/lib/dates";
 import type { Filters } from "@/lib/validation";
-import { reportWhere } from "./filters";
+import { reportWhere, reportWhereSql } from "./filters";
 
 // Dashboard metrics (FR-17, FR-19). Every number comes from a database query and
 // responds to the active filters — nothing is hard-coded.
@@ -13,13 +13,16 @@ const byCountThenName = (a: { name: string; count: number }, b: { name: string; 
 
 export async function getSummary(filters: Filters) {
   const where = reportWhere(filters);
-  const [byStatus, byCategory, byWard, categories, wards, dates] = await Promise.all([
+  const [byStatus, byCategory, byWard, categories, wards, days] = await Promise.all([
     prisma.report.groupBy({ by: ["status"], where, _count: { _all: true } }),
     prisma.report.groupBy({ by: ["categoryId"], where, _count: { _all: true } }),
     prisma.report.groupBy({ by: ["wardId"], where, _count: { _all: true } }),
     prisma.wasteCategory.findMany({ select: { id: true, name: true } }),
     prisma.ward.findMany({ select: { id: true, wardName: true, wardCode: true } }),
-    prisma.report.findMany({ where, select: { createdAt: true } }),
+    // One row per day in India; created_at is in UTC.
+    prisma.$queryRaw<{ day: string; count: number }[]>`
+      SELECT to_char(created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS day, count(*)::int AS count
+      FROM reports WHERE ${reportWhereSql(filters)} GROUP BY 1 ORDER BY 1`,
   ]);
 
   const statusCounts = Object.fromEntries(REPORT_STATUSES.map((s) => [s, 0])) as Record<ReportStatus, number>;
@@ -30,16 +33,11 @@ export async function getSummary(filters: Filters) {
   const wardName = new Map(wards.map((w) => [w.id, w.wardName]));
 
   // Daily trend, filling empty days so the series is continuous.
-  const dayCounts = new Map<string, number>();
-  for (const d of dates) {
-    const key = indiaDay(d.createdAt);
-    dayCounts.set(key, (dayCounts.get(key) ?? 0) + 1);
-  }
+  const dayCounts = new Map(days.map((d) => [d.day, d.count]));
   const trend: { date: string; count: number }[] = [];
-  if (dayCounts.size) {
-    const keys = [...dayCounts.keys()].sort();
-    const end = filters.to ?? keys[keys.length - 1];
-    const start = filters.from ?? keys[0];
+  if (days.length) {
+    const end = filters.to ?? days[days.length - 1].day;
+    const start = filters.from ?? days[0].day;
     // Very long ranges keep their most recent days, not their oldest.
     const earliest = addDays(end, 1 - MAX_TREND_DAYS);
     for (let key = start > earliest ? start : earliest; key <= end; key = addDays(key, 1)) {
@@ -68,12 +66,12 @@ export async function getSummary(filters: Filters) {
   };
 }
 
-/** Ward-wise summary table used for exports (FR-20). Contains no personal data. */
+/** Ward-wise summary table used for exports (FR-20). With a ward filter it holds that ward only. Contains no personal data. */
 export async function wardSummary(filters: Filters) {
   const where = reportWhere(filters);
   const [rows, wards, categories] = await Promise.all([
     prisma.report.groupBy({ by: ["wardId", "status", "categoryId"], where, _count: { _all: true } }),
-    prisma.ward.findMany({ orderBy: { wardCode: "asc" } }),
+    prisma.ward.findMany({ where: filters.wardId ? { id: filters.wardId } : {}, orderBy: { wardCode: "asc" } }),
     prisma.wasteCategory.findMany({ orderBy: { id: "asc" } }),
   ]);
   const catNames = [...categories.map((c) => c.name), "Not sure"];

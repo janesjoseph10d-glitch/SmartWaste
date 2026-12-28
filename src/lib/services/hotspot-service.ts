@@ -72,7 +72,7 @@ export async function runHotspots(admin: CurrentUser, p: HotspotParams) {
         sevCounts[sev] = (sevCounts[sev] ?? 0) + 1;
       }
       const dominant = Object.entries(catCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "Not sure";
-      const times = members.map((m) => m.createdAt.getTime());
+      const [first, last] = members.reduce(([a, b], { createdAt: d }) => [d < a ? d : a, d > b ? d : b], [members[0].createdAt, members[0].createdAt]);
       return {
         runId: run.id,
         clusterLabel: c.label,
@@ -84,8 +84,8 @@ export async function runHotspots(admin: CurrentUser, p: HotspotParams) {
           dominantCategory: dominant,
           categories: catCounts,
           severity: sevCounts,
-          firstReport: new Date(Math.min(...times)).toISOString(),
-          lastReport: new Date(Math.max(...times)).toISOString(),
+          firstReport: first.toISOString(),
+          lastReport: last.toISOString(),
           reportIds: c.pointIds,
         }),
       };

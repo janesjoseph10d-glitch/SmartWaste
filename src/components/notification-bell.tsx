@@ -20,6 +20,7 @@ export function NotificationBell({ unread }: { unread: number }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false); // "Clear all" was pressed and waits for a yes
   const [error, setError] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -87,6 +88,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       setError(e instanceof ApiError ? e.message : "Could not clear notifications.");
     } finally {
       setBusy(false);
+      setAsking(false);
     }
   }
 
@@ -98,7 +100,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       <button
         ref={button}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => { setAsking(false); setOpen((o) => !o); }}
         className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white transition-colors hover:bg-white/20"
         aria-label={`Notifications, ${unread} unread`}
         aria-haspopup="dialog"
@@ -186,12 +188,21 @@ export function NotificationBell({ unread }: { unread: number }) {
             )}
           </div>
 
-          {!!items?.length && (
+          {!!items?.length && asking && (
+            <div role="group" aria-label="Confirm clearing" className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-2 pl-(--pad) pr-3">
+              <p className="text-xs font-semibold">Clear all notifications? You can&apos;t undo this.</p>
+              <div className="flex gap-2">
+                <Button type="button" className="btn-secondary btn-sm" disabled={busy} onClick={() => { setAsking(false); panel.current?.focus(); }}>Cancel</Button>
+                <Button type="button" autoFocus className="btn-danger btn-sm" loading={busy} onClick={() => clear("all")}>Yes, clear</Button>
+              </div>
+            </div>
+          )}
+          {!!items?.length && !asking && (
             <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
               <Button type="button" loading={busy} disabled={!hasUnread} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-brand hover:bg-raised disabled:opacity-50" onClick={() => markRead("all")}>
                 Mark all as read
               </Button>
-              <Button type="button" loading={busy} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-danger hover:bg-danger-soft" onClick={() => clear("all")}>
+              <Button type="button" loading={busy} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-danger hover:bg-danger-soft" onClick={() => setAsking(true)}>
                 Clear all
               </Button>
             </div>

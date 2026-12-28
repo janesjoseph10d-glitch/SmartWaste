@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { unreadCount } from "@/lib/services/notification-service";
+import { changeStamp } from "@/lib/services/update-service";
 import { Avatar } from "./avatar";
 import { Canvas } from "./canopy";
 import { NotificationBell } from "./notification-bell";
@@ -51,7 +52,7 @@ export function TopBar({ children }: { children: ReactNode }) {
 }
 
 export async function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
-  const unread = await unreadCount(user.id);
+  const [unread, stamp] = await Promise.all([unreadCount(user.id), changeStamp(user)]);
   const nav = NAV[user.role];
   const isAdmin = user.role === "ADMIN";
   const roleLabel = user.role === "ADMIN" ? "Corporation admin" : user.role === "WORKER" ? "Sanitation worker" : "Citizen";
@@ -75,7 +76,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
       <div className="has-tabbar flex min-h-screen flex-col">
         <Canvas />
         <PwaRegister />
-        <LiveRefresh />
+        <LiveRefresh stamp={stamp} />
         <TopBar>
           <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-2">
@@ -112,7 +113,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
     <div className="on-dark has-tabbar flex min-h-screen flex-col">
       <Canvas dark />
       <PwaRegister />
-      <LiveRefresh />
+      <LiveRefresh stamp={stamp} />
       <TopBar>
         <div className="mx-auto flex h-[68px] max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px]">
           {greeting}

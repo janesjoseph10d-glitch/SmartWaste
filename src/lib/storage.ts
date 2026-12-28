@@ -3,11 +3,14 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { badRequest } from "@/lib/errors";
+import { maxUploadMb } from "@/lib/config";
+import { AppError, badRequest } from "@/lib/errors";
+import { bucketConfig, deleteObject, getObject, putObject } from "@/lib/object-storage";
 
-// Private image storage (SRS §9.2). Files live outside /public and are only served
-// through /api/v1/files/[key] after an authorisation check. Swap this module for an
-// object-storage implementation (S3/GCS with private buckets) in deployment.
+// Private image storage (SRS §9.2). Photos live in a private Supabase Storage bucket and are only
+// served through /api/v1/files/[key] after an authorisation check. Without the bucket's settings they
+// go to a folder on this computer (development); hosts such as Vercel wipe that folder, so there
+// uploads are refused until the bucket is set up.
 
 const MIN_DIM = 200;
 const MAX_DIM = 10_000;
@@ -17,7 +20,17 @@ export function storageRoot() {
 }
 
 export function maxUploadBytes() {
-  return Math.max(1, Number(process.env.MAX_UPLOAD_MB ?? 8)) * 1024 * 1024;
+  return maxUploadMb() * 1024 * 1024;
+}
+
+/** The bucket, or null for the local folder. */
+function bucket() {
+  const b = bucketConfig();
+  if (!b && process.env.VERCEL) {
+    console.error("[storage] SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set, so photos cannot be stored.");
+    throw new AppError(503, "Photo uploads are not set up on this site yet. Please try again later.", undefined, "NOT_CONFIGURED");
+  }
+  return b;
 }
 
 /** Detects the real image type from the file signature ("magic bytes"), ignoring the client-supplied type. */
@@ -38,9 +51,10 @@ export type StoredImage = { fileKey: string; mimeType: string; width: number; he
  * With `square`, the image is cropped around its centre to that many pixels (profile pictures).
  */
 export async function storeImage(file: File, label = "Photo", { square }: { square?: number } = {}): Promise<StoredImage> {
+  const remote = bucket();
   if (!(file instanceof File) || file.size === 0) throw badRequest(`${label} is required.`);
   if (file.size > maxUploadBytes())
-    throw badRequest(`${label} is too large. Maximum size is ${process.env.MAX_UPLOAD_MB ?? 8} MB.`);
+    throw badRequest(`${label} is too large. Maximum size is ${maxUploadMb()} MB.`);
 
   const buf = Buffer.from(await file.arrayBuffer());
   const sniffed = sniffImageType(buf);
@@ -68,8 +82,11 @@ export async function storeImage(file: File, label = "Photo", { square }: { squa
     });
 
   const fileKey = `${Date.now().toString(36)}-${randomBytes(16).toString("hex")}.jpg`;
-  await mkdir(storageRoot(), { recursive: true });
-  await writeFile(path.join(storageRoot(), fileKey), out.data, { flag: "wx" });
+  if (remote) await putObject(remote, fileKey, out.data, "image/jpeg");
+  else {
+    await mkdir(storageRoot(), { recursive: true });
+    await writeFile(path.join(storageRoot(), fileKey), out.data, { flag: "wx" });
+  }
   return { fileKey, mimeType: "image/jpeg", width: out.info.width, height: out.info.height, sizeBytes: out.data.length };
 }
 
@@ -80,14 +97,19 @@ function safePath(fileKey: string) {
   return path.join(storageRoot(), fileKey);
 }
 
-export async function readImage(fileKey: string): Promise<Buffer> {
-  return readFile(safePath(fileKey));
+/** The photo, or null when it is not in storage. */
+export async function readImage(fileKey: string): Promise<Buffer | null> {
+  const file = safePath(fileKey);
+  const remote = bucket();
+  return remote ? getObject(remote, fileKey) : readFile(file).catch(() => null);
 }
 
 export async function deleteImage(fileKey: string) {
   try {
-    await unlink(safePath(fileKey));
+    const file = safePath(fileKey);
+    const remote = bucket();
+    await (remote ? deleteObject(remote, fileKey) : unlink(file));
   } catch {
-    /* already gone */
+    /* already gone, or storage is unreachable: a leftover file is harmless */
   }
 }

@@ -5,6 +5,7 @@ import { Facts, mapsLink, ReportPhotos, Section, Timeline } from "@/components/r
 import { TaskActions } from "@/components/task-actions";
 import { Alert, fmtDate, PageHeader, PriorityBadge, RefNo, StatusChip } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
+import { maxUploadMb } from "@/lib/config";
 import { SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getReportForUser } from "@/lib/services/report-service";
@@ -41,7 +42,7 @@ export default async function WorkerTaskPage({ params }: { params: Promise<{ id:
       <div className="grid gap-(--gap) lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
         {task.isCurrent && (task.taskStatus === "ASSIGNED" || task.taskStatus === "IN_PROGRESS") && (
           <div className="lg:col-start-2 lg:row-start-1">
-            <TaskActions taskId={task.id} taskStatus={task.taskStatus} maxUploadMb={Math.max(1, Number(process.env.MAX_UPLOAD_MB ?? 8))} />
+            <TaskActions taskId={task.id} taskStatus={task.taskStatus} maxUploadMb={maxUploadMb()} />
           </div>
         )}
         <div className="space-y-(--gap) lg:col-start-1 lg:row-span-2 lg:row-start-1">

@@ -16,7 +16,7 @@ async function replaceAvatar(userId: number, next: string | null) {
 // POST /api/v1/auth/avatar — multipart/form-data: photo. Sets the caller's own profile picture.
 export const POST = handle(async (req: Request) => {
   const user = await requireUser();
-  checkRateLimit(`avatar:${user.id}`, 20, 60 * 60_000);
+  await checkRateLimit(`avatar:${user.id}`, 20, 60 * 60_000);
   let form: FormData;
   try {
     form = await req.formData();

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { missingSettings } from "@/lib/config";
+import { missingSettings, positiveNumber } from "@/lib/config";
 import type { Role } from "@/lib/constants";
 
 // Session = signed JWT in a Secure, HttpOnly, SameSite=Lax cookie.
@@ -18,8 +18,7 @@ function secretKey() {
 }
 
 export function sessionTtlSeconds() {
-  const h = Number(process.env.SESSION_TTL_HOURS ?? 8);
-  return Math.max(1, Math.min(h, 24 * 7)) * 3600;
+  return Math.round(Math.max(1, positiveNumber(process.env.SESSION_TTL_HOURS, 8, 24 * 7)) * 3600);
 }
 
 export async function signSession(claims: SessionClaims): Promise<string> {

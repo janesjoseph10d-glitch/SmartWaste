@@ -10,10 +10,10 @@ import { AppError, badRequest, conflict, forbidden, notFound } from "@/lib/error
 import { boundingBox, haversineMeters } from "@/lib/geo/haversine";
 import { getSettings } from "@/lib/settings";
 import { deleteImage, storeImage, type StoredImage } from "@/lib/storage";
-import { storable, type Filters } from "@/lib/validation";
+import { completionSchema, storable, type Filters } from "@/lib/validation";
 import { reportWhere } from "./filters";
 import { notify } from "./notification-service";
-import { citizenMessageFor, findTransition } from "./status-rules";
+import { byTaskStatus, citizenMessageFor, duplicateProblem, findTransition } from "./status-rules";
 
 // ---------------------------------------------------------------------------
 // Reference numbers (FR-08): SWW-YYMMDD-XXXXX, random suffix so they are not guessable.
@@ -383,8 +383,9 @@ export async function reviewReport(
       if (target) await lockReports(tx, reportId, target.id);
       const original = target && (await tx.report.findUnique({ where: { id: target.id } }));
       if (!original || original.deletedAt || original.id === reportId) throw badRequest("Original report reference not found.", { duplicateOfReference: "Not found." });
-      // Otherwise two reports could each point at the other and nobody would clean the spot.
-      if (original.status === "DUPLICATE") throw badRequest("That report is itself a duplicate. Enter the original it points to.", { duplicateOfReference: "This report is a duplicate too." });
+      const follower = await tx.report.findFirst({ where: { duplicateOfId: reportId, status: "DUPLICATE", deletedAt: null }, select: { id: true } });
+      const problem = duplicateProblem(original.status, !!follower);
+      if (problem) throw badRequest(problem, { duplicateOfReference: problem });
       data.duplicateOfId = original.id;
     }
     if (input.decision === "UNDER_REVIEW") {
@@ -595,8 +596,7 @@ export async function addWorkNotes(worker: CurrentUser, taskId: number, workNote
 }
 
 export async function completeTask(worker: CurrentUser, taskId: number, completionNote: string, photo: File | null) {
-  if (!completionNote || completionNote.trim().length < 3)
-    throw badRequest("Add a short completion note.", { completionNote: "A completion note is required." });
+  completionNote = completionSchema.parse({ completionNote }).completionNote;
   if (!photo) throw badRequest("An after-cleanup photo is required.", { photo: "An after-cleanup photo is required." });
   const pre = await loadOwnTask(worker, taskId);
   if (pre.taskStatus !== "IN_PROGRESS") throw conflict("Start the task before marking it completed.");
@@ -613,13 +613,13 @@ export async function completeTask(worker: CurrentUser, taskId: number, completi
       const task = await lockOwnTask(worker, taskId, tx);
       const done = await tx.task.updateMany({
         where: { id: task.id, taskStatus: "IN_PROGRESS" },
-        data: { taskStatus: "COMPLETED", completedAt: new Date(), completionNote: completionNote.trim() },
+        data: { taskStatus: "COMPLETED", completedAt: new Date(), completionNote },
       });
       if (done.count !== 1) throw conflict("This task was already completed.");
       await tx.reportImage.create({
         data: { ...stored, reportId: task.reportId, taskId: task.id, imageType: "COMPLETION", uploadedBy: worker.id },
       });
-      await transitionStatus(tx, { reportId: task.reportId, to: "COMPLETED", actor: worker, note: completionNote.trim() });
+      await transitionStatus(tx, { reportId: task.reportId, to: "COMPLETED", actor: worker, note: completionNote });
       await audit(worker.id, "task.complete", "task", task.id, { reportId: task.reportId }, tx);
     });
   } catch (e) {
@@ -635,7 +635,7 @@ export async function listWorkerTasks(worker: CurrentUser, status?: string) {
       OR: [{ isCurrent: true }, { taskStatus: "COMPLETED" }],
       ...(status && status !== "ALL" ? { taskStatus: status } : {}),
     },
-    orderBy: [{ taskStatus: "asc" }, { dueAt: { sort: "asc", nulls: "last" } }, { assignedAt: "desc" }, { id: "desc" }],
+    orderBy: [{ dueAt: { sort: "asc", nulls: "last" } }, { assignedAt: "desc" }, { id: "desc" }],
     include: {
       report: {
         include: {
@@ -646,7 +646,7 @@ export async function listWorkerTasks(worker: CurrentUser, status?: string) {
       },
     },
   });
-  return tasks.map((t) => ({
+  return tasks.sort(byTaskStatus).map((t) => ({
     id: t.id,
     taskStatus: t.taskStatus,
     assignedAt: t.assignedAt.toISOString(),

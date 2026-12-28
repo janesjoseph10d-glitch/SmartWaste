@@ -7,9 +7,10 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CameraCapture, canUseLiveCamera } from "@/components/camera-capture";
 import { FormMessage } from "@/components/form-message";
 import { api, ApiError } from "@/lib/client/api";
+import { draftSaved } from "@/lib/client/drafts";
+import { isPhoto, PHOTO_ACCEPT, photoBudget, shrinkPhoto } from "@/lib/client/photos";
+import { postForm } from "@/lib/client/upload";
 import { Button } from "@/components/button";
-
-const ACCEPT = "image/jpeg,image/png,image/webp";
 
 /** Worker actions on one task: start (FR-13), add notes, complete with after-cleanup photo (FR-14). */
 export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: number; taskStatus: string; maxUploadMb: number }) {
@@ -37,6 +38,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
     setSavedMsg(null);
     try {
       await fn();
+      draftSaved();
     } catch (e) {
       if (e instanceof ApiError) {
         setError(e.message);
@@ -55,8 +57,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
   function pick(list: FileList | File[] | null) {
     const f = list?.[0];
     if (!f) return;
-    if (!ACCEPT.split(",").includes(f.type)) return setFields({ photo: "Use a JPEG, PNG or WebP photo." });
-    if (f.size > maxUploadMb * 1024 * 1024) return setFields({ photo: `Photo is larger than ${maxUploadMb} MB.` });
+    if (!isPhoto(f)) return setFields({ photo: "Use a JPEG, PNG or WebP photo." });
     setFields({});
     setPhoto({ file: f, url: URL.createObjectURL(f) });
   }
@@ -71,30 +72,26 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
     setFields(errs);
     if (Object.keys(errs).length) return setError("Please fix the highlighted fields.");
     setError(null);
-    const fd = new FormData();
-    fd.append("photo", photo!.file);
-    fd.append("completionNote", note.trim());
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `/api/v1/tasks/${taskId}/completion-evidence`);
-    xhr.upload.onprogress = (ev) => ev.lengthComputable && setProgress(Math.round((ev.loaded / ev.total) * 100));
-    xhr.onerror = () => {
-      setProgress(null);
-      setError("Upload failed — check your connection and try again. Your photo and note are kept.");
-    };
-    xhr.onload = () => {
-      setProgress(null);
-      let body: { ok?: boolean; error?: { message?: string; details?: unknown } } | null = null;
-      try { body = JSON.parse(xhr.responseText); } catch { /* ignore */ }
-      if (xhr.status >= 200 && xhr.status < 300 && body?.ok) {
-        startTransition(() => router.refresh());
-        return;
-      }
-      setError(body?.error?.message ?? `Upload failed (${xhr.status}).`);
-      const d = body?.error?.details;
-      if (d && typeof d === "object") setFields(d as Record<string, string>);
-    };
     setProgress(0);
-    xhr.send(fd);
+    void send(photo!.file);
+  }
+
+  async function send(file: File) {
+    try {
+      const budget = photoBudget(1, maxUploadMb);
+      const small = await shrinkPhoto(file, budget);
+      if (small.size > budget) throw new ApiError(400, "Please fix the highlighted fields.", { photo: "This photo is too large to send. Choose another one or take it with the camera here." });
+      const fd = new FormData();
+      fd.append("photo", small);
+      fd.append("completionNote", note.trim());
+      await postForm(`/api/v1/tasks/${taskId}/completion-evidence`, fd, setProgress);
+      startTransition(() => router.refresh());
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+      if (e instanceof ApiError) setFields(e.fields);
+    } finally {
+      setProgress(null);
+    }
   }
 
   if (taskStatus === "COMPLETED" || taskStatus === "CANCELLED" || taskStatus === "REASSIGNED") return null;
@@ -133,8 +130,8 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
                 <button type="button" className="btn-mint" onClick={() => galRef.current?.click()}><ImagePlus aria-hidden size={16} strokeWidth={1.75} />Choose from gallery</button>
               </div>
             )}
-            <input ref={camRef} type="file" accept={ACCEPT} capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
-            <input ref={galRef} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+            <input ref={camRef} type="file" accept={PHOTO_ACCEPT} capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+            <input ref={galRef} type="file" accept={PHOTO_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
             <CameraCapture open={cameraOpen} max={1} onCapture={(f) => pick([f])} onClose={closeCamera} onFallback={() => camRef.current?.click()} />
             {fields.photo && <p className="field-error" role="alert">{fields.photo}</p>}
           </div>
