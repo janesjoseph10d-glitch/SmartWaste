@@ -14,13 +14,13 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
-| Public link | None open. The last one was a Cloudflare quick tunnel on 24 Dec (session 10). The sample passwords no longer matter for it: those accounts are not in Supabase |
+| Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Public pages open, but **sign-in does not work yet**: the site cannot use the database until its settings are added in Vercel, and photo uploads need online storage (session 14) |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Page fades, scroll reveals, map pin drop, progress steps, form nudges and more in `src/theme/motion.css`; off for reduced motion (sessions 7 and 11) |
 | Visual design | Soft Emerald Glassmorphism: deep emerald canvas (citizen, worker, sign-in), mint admin pages, frosted cards, floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
 | Production build | Passing on 28 Dec (session 13) |
-| Git | Pushed to GitHub, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
+| Git | All work pushed to GitHub on 28 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
 
@@ -340,6 +340,16 @@ All the source was read again, and the full test set was run on a throwaway Post
 
 **Checked:** see the status table. Not checked: a real phone, and the browser suites against Supabase itself (they ran on the local database).
 
+### Session 14 — 28 Dec 2026: GitHub, Vercel and Supabase updated
+
+Asked: update everything in Vercel, Supabase and GitHub, and update this file.
+
+- **GitHub:** the session 13 fixes were committed and pushed (`b5cdb8e`).
+- **Vercel:** the push was built and deployed without errors. `vercel.json` now runs the app in Dublin, close to the database, instead of the United States. A `vercel-build` script regenerates the database client on every build, so an old cached copy is not used.
+- **Supabase:** nothing to change; the database already matches the code.
+- **Found on the live site:** pages open, but signing in gives a server error, before and after this update. The site cannot use the database, most likely because the database settings were never added in Vercel.
+- **Also open:** Vercel does not keep files and accepts at most about 4.5 MB per upload, so report, cleanup and profile photos cannot be saved there until they go to online storage and are made smaller before sending.
+
 ## How to run
 
 ```bash
@@ -367,6 +377,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Known limitations
 
+- On Vercel, sign-in needs the database settings and photo uploads need online storage (session 14). Both work on this PC.
 - Pages and saves are slow while the database is in Ireland (see the status table).
 - Uploaded photos are only on this PC, so a copy of the app running elsewhere would not have them.
 - The wards are samples, not the corporation's official list.
@@ -385,13 +396,13 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Next steps
 
-1. Set the final database and admin passwords.
+1. Set the final database and admin passwords, add the settings in Vercel (Project → Settings → Environment Variables) and redeploy. Use port 6543 with `?pgbouncer=true&connection_limit=3&connect_timeout=30` for `DATABASE_URL` there.
 2. Move the database to a Supabase project in the Mumbai region while it is nearly empty, then measure the speed again.
 3. Create the real worker accounts on the admin Users page, and replace the sample wards with the official list.
 4. After the move to Mumbai, repeat the workflow test there.
 5. Try the app on a real iPhone and Android phone over a tunnel link, especially signing in, the in-app camera, profile picture upload, glass tab bar and the new motion; these have only been checked in a desktop browser.
 6. Move the QA browser scripts and the API checks into the repository as automated tests.
 7. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, demo walkthrough with screenshots.
-8. For a permanent address, move the app to proper hosting. Photos would then need online storage too.
+8. Move photos to online storage (Supabase Storage), and shrink them in the browser before sending, so that the live site can accept reports.
 9. Decide on the Prisma 8 upgrade; try it on a separate copy first.
 10. Check whether the project guide requires MySQL for the final submission; the app now uses PostgreSQL.
