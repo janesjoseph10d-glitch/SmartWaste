@@ -422,10 +422,7 @@
     animation: splash-out 350ms var(--ease) 850ms forwards;
   }
   .splash img {
-    border-radius: 32px;
-    background: #ffffff;
-    padding: 14px;
-    box-shadow: 0 0 70px rgba(16, 185, 129, 0.45);
+    filter: drop-shadow(0 0 42px rgba(16, 185, 129, 0.35));
     animation: splash-in 600ms var(--ease) both;
   }
 }

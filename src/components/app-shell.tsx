@@ -34,9 +34,9 @@ const NAV: Record<string, NavItem[]> = {
 export function Logo({ compact = false, onBrand = false, tight = false }: { compact?: boolean; onBrand?: boolean; tight?: boolean }) {
   return (
     <Link href="/" className={`flex items-center gap-2 rounded-lg ${onBrand ? "text-white" : "text-foreground"}`}>
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${onBrand ? "bg-white shadow-sm" : ""}`}>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" width={onBrand ? 34 : 38} height={onBrand ? 34 : 38} className="shrink-0" />
+        <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(2,12,5,0.45)]" />
       </span>
       <span className="leading-tight">
         <span className={`block font-display font-bold ${tight ? "max-w-[7rem] text-[14px] leading-[17px] sm:max-w-none sm:whitespace-nowrap sm:text-[16px]" : "whitespace-nowrap text-[16px]"}`}>Smart Waste Watch</span>
