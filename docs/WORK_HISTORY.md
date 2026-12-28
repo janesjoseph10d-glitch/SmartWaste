@@ -3,7 +3,7 @@
 A record of how this project was built with Claude Code, what each session did, and where things stand.
 Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 
-## Status at a glance (28 Dec 2026)
+## Status at a glance (29 Dec 2026)
 
 | Item | State |
 | --- | --- |
@@ -17,10 +17,10 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). Photo uploads work since the storage key was added in Vercel on 28 Dec. **Reset emails still need the `SMTP_*` settings there** |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
-| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18). A framed-glass version was tried and taken back in session 19. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 28 Dec (session 18) |
-| Git | All work pushed to GitHub on 28 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
+| Production build | Passing on 29 Dec (session 19) |
+| Git | All work pushed to GitHub on 29 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
 
@@ -412,6 +412,17 @@ Asked: "why does this page looks the same as before. apply the changes to all pa
 - **Highlighted buttons:** Start task and Mark completed for workers, Assign for admins, in the style of Report waste.
 - **Photos on the live site:** uploads work since `SUPABASE_SERVICE_ROLE_KEY` was added in Vercel. One key is enough; the address is worked out from the database settings.
 - **Checked** in headless Chrome on a local database: every admin page and three worker pages at desktop and phone size, phones also with reduced transparency. Text contrast is 4.5:1 or better, nothing overflows, and with reduced motion nothing slides. Not checked: Safari, Firefox and a real phone.
+
+### Session 19 — 29 Dec 2026: framed glass, tried and taken back
+
+Asked: "make it all glass morphism. do that for all pages", then "match this photo on all pages" with three reference pictures, and after seeing it live: "go back. don't change any thing".
+
+- **Tried (`fc618a3`):** every page in one large pane of frosted glass with leaves around it, lighter cards, outlined secondary buttons, and photo and location side by side on the report form. On phones, frosted cards without the frame. It passed the tests and the browser checks and was live for a short time.
+- **Taken back (`2352e34`):** the code went back to exactly what it was after session 18 (`ba5fb5e`). Reports, photos, accounts and the database were not touched.
+- **After going back:** build and type-check pass, lint has its 1 known warning, and 102 unit tests pass. The 9 database tests were skipped in that run; they last passed earlier in this session, on the framed version.
+- **To bring the frame back:** `git revert 2352e34`.
+
+**Where things stand:** the live site has the session 18 design. Photo uploads work there. Reset emails still wait for the `SMTP_*` settings in Vercel.
 
 ## How to run
 
