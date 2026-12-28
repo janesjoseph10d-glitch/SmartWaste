@@ -48,8 +48,8 @@ export function Button({ loading = false, always = false, disabled, onClick, chi
 }
 
 /**
- * Submit button of the sign-in and register forms: a black pill that turns red, says "Nope" and shakes
- * each time `failures` goes up. The face moves inside the button, so the area to press stays still.
+ * Submit button of the sign-in and register forms: a pill that says "Nope" and shakes each time
+ * `failures` goes up. The face moves inside the button, so the area to press stays still.
  * "Nope" is for the eye only; the form's own messages say what went wrong.
  */
 export function NopeButton({ failures, loading, children }: { failures: number; loading: boolean; children: ReactNode }) {

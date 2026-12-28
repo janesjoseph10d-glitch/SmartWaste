@@ -67,7 +67,7 @@
 }
 
 @layer components {
-  /* Sign in and Create account: a black pill. NopeButton in button.tsx; its movement is in motion.css. */
+  /* Sign in and Create account: a pill in the colours of btn-primary. NopeButton in button.tsx; its movement is in motion.css. */
   .btn-nope {
     display: block;
     width: 100%;
@@ -82,12 +82,12 @@
     min-height: 52px;
     place-items: center;
     border-radius: inherit;
-    background: #15100b;
-    color: #ffffff;
+    background: var(--emerald) var(--gradient-button);
+    color: var(--button-ink);
     font-size: 16px;
     font-weight: 700;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.3);
-    transition: transform 160ms var(--ease), background-color 150ms;
+    box-shadow: var(--shadow-button);
+    transition: transform 160ms var(--ease), filter 150ms;
   }
   .btn-nope-face > * {
     grid-area: 1 / 1;
@@ -100,7 +100,7 @@
   }
   @media (hover: hover) {
     .btn-nope:enabled:hover .btn-nope-face {
-      background: #2a231b;
+      filter: brightness(1.08);
     }
   }
   .btn-nope:enabled:active .btn-nope-face {
