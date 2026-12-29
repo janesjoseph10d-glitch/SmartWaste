@@ -285,11 +285,9 @@
   }
   .front-leaf-b > div {
     animation-duration: 11s;
-    animation-delay: -4s;
   }
   .front-leaf-c > div {
     animation-duration: 7.5s;
-    animation-delay: -2s;
   }
   .canopy-light {
     animation: light-drift 14s ease-in-out infinite alternate;
@@ -299,14 +297,31 @@
   }
   .pollen :nth-child(3n + 1) { animation-duration: 21s; animation-delay: -7s; }
   .pollen :nth-child(3n + 2) { animation-duration: 18s; animation-delay: -12s; }
-  /* Opening the start page or sign-in: the leaves hang across the view, then part. */
-  .canvas-opening .front-leaf {
+  /*
+   * The first page of a visit is simply there: moving leaves, glass and light all at once while the page is still
+   * loading held it up by a second or more on phones. The leaves stir when it has loaded (canopy-motion.tsx), and
+   * the entrances below play on every page after it. They are cut to no time rather than switched off, so that
+   * they count as played and do not start when data-settled is set.
+   */
+  .canvas:not([data-awake~="a"]) .front-leaf-a > div,
+  .canvas:not([data-awake~="b"]) .front-leaf-b > div,
+  .canvas:not([data-awake~="c"]) .front-leaf-c > div,
+  .canvas:not([data-awake~="light"]) .canopy-light,
+  .canvas:not([data-awake~="pollen"]) .pollen span {
+    animation: none;
+  }
+  html:not([data-settled]) :is(.enter, .enter > *, .enter :is(.card, .panel-brand), .stagger > *, .pin-fall, .pin-ripple, .step-dot, .bar-grow, .col-grow, .tab-hop, .disc-stretch, .badge-pop) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  /* Coming to the start page or log-in from another page: the leaves hang across the view, then part. */
+  .canvas-opening[data-part] .front-leaf {
     animation: part 1700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   .canvas-opening .front-leaf-a { --from: -34vw 24vh; --turn: 26deg; }
   .canvas-opening .front-leaf-b { --from: 34vw -26vh; --turn: 24deg; }
   .canvas-opening .front-leaf-c { --from: -26vw -30vh; --turn: -28deg; }
-  .canvas-opening .canopy {
+  .canvas-opening[data-part] .canopy {
     animation: settle 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   /*

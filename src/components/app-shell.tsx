@@ -37,7 +37,7 @@ export function Logo({ compact = false, onBrand = false, tight = false }: { comp
     <Link href="/" className={`flex items-center gap-2 rounded-lg ${onBrand ? "text-white" : "text-foreground"}`}>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(2,12,5,0.45)]" />
+        <img src="/logo-96.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="40px" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(2,12,5,0.45)]" />
       </span>
       <span className="leading-tight">
         <span className={`block font-display font-bold ${tight ? "max-w-[7rem] text-[14px] leading-[17px] sm:max-w-none sm:whitespace-nowrap sm:text-[16px]" : "whitespace-nowrap text-[16px]"}`}>Smart Waste Watch</span>

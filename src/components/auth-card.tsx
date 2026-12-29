@@ -56,7 +56,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
             <WelcomeContext value={welcome}>
               <Link href="/" className="auth-logo" aria-label="Smart Waste Watch, start page">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt="" width={52} height={52} />
+                <img src="/logo-160.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="52px" alt="" width={52} height={52} />
               </Link>
               <h1 className="mt-5 font-display text-[28px] leading-tight font-bold tracking-[-0.02em] text-foreground">{title}</h1>
               {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}

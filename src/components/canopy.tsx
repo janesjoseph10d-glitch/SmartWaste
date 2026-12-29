@@ -2,11 +2,13 @@ import { CanopyMotion } from "@/components/canopy-motion";
 
 /**
  * Fixed page background: a dark leaf canopy. The front leaves are separate pictures so that they can move in the breeze.
- * With `opening`, they part as the screen appears (start page and sign-in).
+ * With `opening`, they part as the screen appears (start page and log-in, when reached from another page).
  */
 export function Canvas({ opening = false }: { opening?: boolean }) {
   return (
     <div aria-hidden className={`canvas ${opening ? "canvas-opening" : ""}`}>
+      {/* Named only in the style sheet, it would be found late. Only this one: more of them get in each other's way. */}
+      <link rel="preload" as="image" href="/art/leaf-near.webp" />
       <div className="canopy" />
       <div className="canopy-light" />
       {["a", "b", "c"].map((l) => (

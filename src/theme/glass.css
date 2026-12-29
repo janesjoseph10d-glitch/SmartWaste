@@ -286,17 +286,21 @@ html:has(.canvas) body {
   background: url("/art/canopy-tall.webp") center / cover;
   translate: calc(var(--px, 0) * -9px) calc(var(--py, 0) * -7px);
 }
+/* Sun through the leaves, from the top right. */
+.canopy-light {
+  inset: -20% -10% 0;
+  transform-origin: 92.5% 0;
+  transform: rotate(-3deg); /* with this opacity: where its drift begins */
+  opacity: 0.55;
+  background: url("/art/light-tall.webp") 0 0 / 100% 100%; /* drawn by scripts/draw-art.mjs */
+}
 @media (min-aspect-ratio: 1/1) {
   .canopy {
     background-image: url("/art/canopy-wide.webp");
   }
-}
-/* Sun through the leaves, from the top right. */
-.canopy-light {
-  inset: -20% -10% 0 20%;
-  transform-origin: 90% 0;
-  background: conic-gradient(from 196deg at 92% -4%, transparent 0deg, rgba(226, 250, 170, 0.13) 7deg, transparent 13deg, rgba(226, 250, 170, 0.09) 21deg, transparent 27deg, rgba(226, 250, 170, 0.12) 36deg, transparent 47deg);
-  mask-image: radial-gradient(90% 100% at 92% 0%, #000 0%, transparent 78%);
+  .canopy-light {
+    background-image: url("/art/light-wide.webp");
+  }
 }
 /* Leaves close to the lens. Outer box: place and pointer shift. Inner box: the breeze, about the stem. */
 .front-leaf {
@@ -311,6 +315,7 @@ html:has(.canvas) body {
   height: 100%;
   background: url("/art/leaf-near.webp") center / contain no-repeat;
   transform-origin: 2% 52%;
+  transform: rotate(-2.6deg) scaleY(0.985); /* where the breeze begins */
 }
 .front-leaf-a {
   --w: clamp(300px, 40vw, 680px);

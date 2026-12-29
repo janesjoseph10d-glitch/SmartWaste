@@ -158,47 +158,29 @@ function ReportTicket() {
   );
 }
 
-/** A quiet street-map fragment on clear glass: backwater, roads, a ward boundary and the reported pin. */
+/** A quiet street-map fragment on clear glass, with the reported pin. The map is a picture (scripts/draw-art.mjs): drawn here, it slowed the first view. */
 function WardMap() {
   return (
-    <svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id="ticket-pin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff8674" />
-          <stop offset="0.45" stopColor="#ee4a41" />
-          <stop offset="1" stopColor="#c22a2c" />
-        </linearGradient>
-        <radialGradient id="ticket-heat">
-          <stop offset="0" stopColor="#f0453f" stopOpacity="0.75" />
-          <stop offset="0.55" stopColor="#f0453f" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#f0453f" stopOpacity="0.06" />
-        </radialGradient>
-      </defs>
-      <path d="M0 196 C 90 170, 150 214, 240 190 S 400 150, 520 178 L520 240 L0 240Z" fill="#4fbfc9" fillOpacity="0.55" />
-      <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="#fff" fillOpacity="0.3" />
-      <g stroke="#5fb596" strokeOpacity="0.6" fill="#86d3b4" fillOpacity="0.5">
-        <rect x="170" y="140" width="46" height="30" rx="4" />
-        <rect x="330" y="20" width="50" height="40" rx="4" />
-        <rect x="16" y="62" width="40" height="34" rx="4" />
-        <rect x="340" y="128" width="36" height="28" rx="4" />
-      </g>
-      <g stroke="#f4fbfa" strokeOpacity="0.85" strokeLinecap="round" fill="none">
-        <path d="M-10 120 C 120 110, 260 132, 530 96" strokeWidth="11" />
-        <path d="M300 -10 C 290 70, 318 140, 296 250" strokeWidth="9" />
-        <path d="M60 -10 L 150 250" strokeWidth="6" />
-        <path d="M400 -10 C 420 60, 380 120, 470 190" strokeWidth="6" />
-        <path d="M-10 40 C 100 56, 200 30, 300 48" strokeWidth="5" />
-      </g>
-      <path d="M120 22 L 430 14 L 470 150 L 250 176 L 96 150 Z" fill="none" stroke="#3d8f80" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="6 4" />
-      <circle cx="302" cy="106" r="35" fill="url(#ticket-heat)" stroke="#d8655c" strokeOpacity="0.45" strokeWidth="1.25" />
-      <circle className="pin-ripple" cx="302" cy="106" r="35" fill="none" stroke="#e8564d" strokeWidth="2" opacity="0" />
-      <g transform="translate(302 106) scale(1.15)">
-        <g className="pin-fall ticket-pin">
-          <path d="M0 0 C -10 -12, -13 -18, -13 -24 A 13 13 0 1 1 13 -24 C 13 -18, 10 -12, 0 0Z" fill="url(#ticket-pin)" />
-          <path d="M-10.5 -25 A 10.5 10.5 0 0 1 0 -34.8" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="0" cy="-24" r="5.2" fill="#f6f4f2" />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/art/ward-map.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      <svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+        <defs>
+          <linearGradient id="ticket-pin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ff8674" />
+            <stop offset="0.45" stopColor="#ee4a41" />
+            <stop offset="1" stopColor="#c22a2c" />
+          </linearGradient>
+        </defs>
+        <circle className="pin-ripple" cx="302" cy="106" r="35" fill="none" stroke="#e8564d" strokeWidth="2" opacity="0" />
+        <g transform="translate(302 106) scale(1.15)">
+          <g className="pin-fall ticket-pin">
+            <path d="M0 0 C -10 -12, -13 -18, -13 -24 A 13 13 0 1 1 13 -24 C 13 -18, 10 -12, 0 0Z" fill="url(#ticket-pin)" />
+            <path d="M-10.5 -25 A 10.5 10.5 0 0 1 0 -34.8" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="0" cy="-24" r="5.2" fill="#f6f4f2" />
+          </g>
         </g>
-      </g>
-    </svg>
+      </svg>
+    </>
   );
 }

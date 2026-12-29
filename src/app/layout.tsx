@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <div aria-hidden className="splash canopy">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={132} height={132} />
+          <img src="/logo.png" alt="" width={132} height={132} loading="lazy" />
         </div>
       </body>
     </html>
