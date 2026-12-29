@@ -18,7 +18,8 @@ async function state(work: () => Promise<string>): Promise<string> {
 let last: { at: number; body: { database: string; photos: string } } | null = null;
 
 // GET /api/v1/health — for whoever looks after the site: can it reach the database, and can it read the
-// newest photo? Open to everyone, so it says little and asks the services at most once every 30 seconds.
+// newest photo? The jobs in vercel.json and scripts/keep-awake.ps1 also call it, so that Supabase sees the
+// database being used and does not pause the free project. Open to everyone, so it says little and asks the services at most once every 30 seconds.
 export async function GET() {
   if (!last || Date.now() - last.at > 30_000) {
     let key: string | undefined;

@@ -479,7 +479,8 @@ Asked: "to avoid Supabase suspension set up a cron job on this computer, it shou
 - **What:** `scripts/keep-awake.ps1` opens the live site's status page, which reads the database, three times per run. It holds no password or key.
 - **When:** a Windows scheduled task, "Smart Waste Watch - keep Supabase awake", runs it one minute after logging in to Windows and every 4 hours while the computer is on. Missed runs are made up for.
 - **Look or remove:** run the script with `-Status` or `-Uninstall`. Run `-Install` again if the project folder moves. The log is `%LOCALAPPDATA%\SmartWasteWatch\keep-awake.log`.
-- **Limit:** it cannot run while the computer is off, or before someone logs in. If the computer stays off for about a week, the project can still be paused.
+- **Limit:** it cannot run while the computer is off, or before someone logs in. That is what the backup below is for.
+- **Backup on Vercel:** four jobs in `vercel.json` (`crons`) open the same status page once a day each, in the hours from 02:00, 08:00, 14:00 and 20:00 UTC (07:30, 13:30, 19:30 and 01:30 in India). They run whether or not this computer is on. The free plan allows each job one run a day, at any time within its hour. They are listed in the Vercel project under Settings → Cron Jobs.
 
 ## How to run
 
