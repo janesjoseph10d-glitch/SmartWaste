@@ -386,6 +386,9 @@ html:has(.canvas) body {
     --bar-bg: rgba(24, 48, 30, 0.95);
     --glass-shade: rgba(9, 28, 14, 0.72);
   }
+  .on-dark.desk :is(.card, .panel-brand) {
+    --glass-shade: rgba(9, 28, 14, 0.8);
+  }
 }
 /*
  * Less transparency asked for. Some Android phones ask on their owner's behalf, so on the canopy this means
@@ -402,6 +405,9 @@ html:has(.canvas) body {
     --gradient-header: linear-gradient(rgba(12, 30, 16, 0.76), rgba(12, 30, 16, 0.76));
     --bar-bg: linear-gradient(180deg, rgba(50, 80, 52, 0.72), rgba(16, 38, 21, 0.8));
     --glass-shade: rgba(9, 28, 14, 0.5);
+  }
+  .on-dark.desk :is(.card, .panel-brand) {
+    --glass-shade: rgba(9, 28, 14, 0.7);
   }
   .on-dark .card.lift {
     --glass-shade: rgba(9, 28, 14, 0.72);

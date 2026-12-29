@@ -10,16 +10,16 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 102 unit tests and 9 database tests passing (28 Dec, session 18). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 106 unit tests and 9 database tests passing (29 Dec, session 21). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
 | Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). Photo uploads work since the storage key was added in Vercel on 28 Dec. **Reset emails still need the `SMTP_*` settings there** |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
-| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18). A framed-glass version was tried and taken back in session 19. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18, with frosted cards since session 21). A framed-glass version was tried and taken back in session 19. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 29 Dec (session 19) |
+| Production build | Passing on 29 Dec (session 21) |
 | Git | All work pushed to GitHub on 29 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -432,6 +432,14 @@ Asked: "use open map instead of google map".
 - **Open in maps** (admin report page) now opens openstreetmap.org with a marker on the place.
 - **Directions** (worker task page) now opens OpenStreetMap driving directions. OpenStreetMap does not fill in the start by itself, so the button reads the worker's position first. If that is refused or fails, only the destination is filled in. OpenStreetMap shows the route as a list and a line; it has no spoken navigation.
 - **Checked:** types, lint (1 known warning), 106 unit tests and the build pass; the 9 database tests were skipped. The button was tried on its own in headless Chrome with position allowed, refused, missing and slow, and with new tabs blocked. Not checked: a real phone.
+
+### Session 21 — 29 Dec 2026: frosted glass cards for admin
+
+Asked: "make the floating cards glass, glassmorphism, in admin side".
+
+- **Changed:** the cards on every admin page and the admin profile are now frosted glass: a pale frost instead of the dark tint, a stronger blur, a bright rim and a deeper shadow, so they float above the leaves. Small text on them is slightly lighter. Citizen and worker pages are unchanged.
+- **Where:** the `.on-dark.desk` rules in `src/theme/gradients.css`, with denser versions in `src/theme/glass.css` for reduced transparency and for browsers that cannot blur.
+- **Checked** in headless Chrome on a local copy of the sample database: ten admin pages at desktop size, phone size, and phone size with reduced transparency. The lowest text contrast is 4.6:1 and nothing overflows. Types, lint (1 known warning), 115 tests including the 9 database tests, and the build pass. Not checked: Safari, Firefox and a real phone.
 
 ## How to run
 
