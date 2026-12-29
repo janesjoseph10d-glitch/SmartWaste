@@ -1,24 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, Leaf, MapPin, XCircle } from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, ChevronLeft, ChevronRight, CircleCheckBig, Copy, Eye, Inbox, Info, Leaf, MapPin, RotateCcw, Stamp, Truck, UserCheck, Users, XCircle, type LucideIcon } from "lucide-react";
 import { STATUS_LABELS, type ReportStatus } from "@/lib/constants";
 import { LinkSpinner } from "@/components/button";
 
-// Status chips always carry a text label plus a dot, never colour alone (NFR-07).
-// Soft tint, darker text of the same hue (4.5:1 or better), and a dot in the exact status colour.
-const NEUTRAL = "bg-neutral-soft text-neutral-ink [--dot:var(--neutral-ink)]";
-const STATUS_PILL: Record<string, string> = {
-  SUBMITTED: NEUTRAL,
-  UNDER_REVIEW: "bg-info-soft text-info-ink [--dot:var(--info)]",
-  APPROVED: "bg-leaf-soft text-leaf-ink [--dot:var(--lime)]",
-  ASSIGNED: "bg-info-soft text-info-ink [--dot:var(--info)]",
-  IN_PROGRESS: "bg-warning-soft text-warning-ink [--dot:var(--amber)]",
-  COMPLETED: "bg-success-soft text-success-ink [--dot:var(--success)]",
-  REJECTED: "bg-danger-soft text-danger-ink [--dot:var(--error)]",
-  DUPLICATE: NEUTRAL,
-  REOPENED: "bg-warning-soft text-warning-ink [--dot:var(--amber)]",
-  REASSIGNED: NEUTRAL,
-  CANCELLED: NEUTRAL,
+// A status is a small picture of what is happening to the report, plus its name; never colour alone (NFR-07).
+// The picture has the status colour, bright enough for the dark glass (3:1 or better), and the words a paler shade of it
+// (4.5:1 or better). No box: it sits on the card like other text.
+const STATUS_MARK: Record<string, { icon: LucideIcon; cls: string }> = {
+  SUBMITTED: { icon: Inbox, cls: "text-neutral-ink" },
+  UNDER_REVIEW: { icon: Eye, cls: "text-info-ink [--mark:#2dd4bf]" },
+  APPROVED: { icon: Stamp, cls: "text-leaf-ink [--mark:#a3e635]" },
+  ASSIGNED: { icon: UserCheck, cls: "text-info-ink [--mark:#2dd4bf]" },
+  IN_PROGRESS: { icon: Truck, cls: "text-warning-ink [--mark:#fbb034]" },
+  COMPLETED: { icon: CircleCheckBig, cls: "text-success-ink [--mark:#4ade80]" },
+  REJECTED: { icon: Ban, cls: "text-danger-ink [--mark:#ff8a80]" },
+  DUPLICATE: { icon: Copy, cls: "text-neutral-ink" },
+  REOPENED: { icon: RotateCcw, cls: "text-warning-ink [--mark:#fbb034]" },
+  REASSIGNED: { icon: Users, cls: "text-neutral-ink" },
+  CANCELLED: { icon: Ban, cls: "text-neutral-ink" },
 };
 const EXTRA_LABELS: Record<string, string> = { REASSIGNED: "Reassigned", CANCELLED: "Cancelled" };
 
@@ -27,9 +27,10 @@ export function statusLabel(status: string) {
 }
 
 export function StatusChip({ status }: { status: string }) {
+  const { icon: Icon, cls } = STATUS_MARK[status] ?? STATUS_MARK.SUBMITTED;
   return (
-    <span className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium ${STATUS_PILL[status] ?? STATUS_PILL.SUBMITTED}`}>
-      <span aria-hidden className="h-2 w-2 rounded-full bg-(--dot)" />
+    <span className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold sm:gap-1.5 sm:text-[13px] ${cls}`}>
+      <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-(--mark,currentColor)" />
       {statusLabel(status)}
     </span>
   );

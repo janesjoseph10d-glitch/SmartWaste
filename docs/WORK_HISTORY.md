@@ -482,6 +482,16 @@ Asked: "to avoid Supabase suspension set up a cron job on this computer, it shou
 - **Limit:** it cannot run while the computer is off, or before someone logs in. That is what the backup below is for.
 - **Backup on Vercel:** four jobs in `vercel.json` (`crons`) open the same status page once a day each, in the hours from 02:00, 08:00, 14:00 and 20:00 UTC (07:30, 13:30, 19:30 and 01:30 in India). They run whether or not this computer is on. The free plan allows each job one run a day, at any time within its hour. They are listed in the Vercel project under Settings → Cron Jobs.
 
+### Session 26 — 29 Dec 2026: status labels without the pill
+
+Asked, with a picture of the "In Progress" label: "change the eyebrow pill into more not look like AI".
+
+- **Before:** a rounded capsule with a soft tint and a coloured dot, the same for every status.
+- **Now:** no box and no dot. Each status has its own small line icon and its name in colour: a tray for Submitted, an eye for Under Review, a stamp for Approved, a person with a tick for Assigned, a truck for In Progress, a ringed tick for Completed, a barred circle for Rejected, two sheets for Duplicate, a turning arrow for Reopened.
+- **Where:** `StatusChip` in `src/components/ui.tsx`, so every list, report and timeline changed together. The example card on the start page now uses it too; its own peach pill (`.ticket-badge`) is gone.
+- **Checked:** types, lint, 125 tests including the 9 database tests, the build, and the start, admin, citizen and worker pages in headless Chrome at desktop and phone size (text 7.4:1 or better, icons 5:1 or better). The test data has no Rejected or Reopened report, so those two were not seen on a page.
+- **Known:** on a 390 px phone, "Under Review" and "In Progress" still shorten the reference number in the citizen's list. The full number is on the report page.
+
 ## How to run
 
 ```bash

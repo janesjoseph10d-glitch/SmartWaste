@@ -352,12 +352,6 @@ html:has(.canvas) body {
   color: #23423f;
   box-shadow: 0 3px 10px rgba(2, 44, 34, 0.16);
 }
-.ticket-badge {
-  border: 1px solid rgba(255, 246, 228, 0.7);
-  background: linear-gradient(100deg, #f6e2bd 0%, #ebc9a3 100%);
-  color: #78350f; /* on the peach fill, not the glass */
-  box-shadow: 0 3px 10px rgba(60, 36, 8, 0.22);
-}
 .ticket-pin {
   filter: drop-shadow(0 2px 3px rgba(130, 20, 20, 0.4));
 }

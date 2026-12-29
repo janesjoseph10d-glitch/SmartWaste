@@ -4,6 +4,7 @@ import { Logo, TopBar } from "@/components/app-shell";
 import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
+import { StatusChip } from "@/components/ui";
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
@@ -138,10 +139,7 @@ function ReportTicket() {
             <MapPin aria-hidden size={14} strokeWidth={1.75} />
             SWW-261216-K4P2QX
           </p>
-          <p className="ticket-badge flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-amber" />
-            In Progress
-          </p>
+          <StatusChip status="IN_PROGRESS" />
         </div>
         <p className="mt-3 text-[15px] font-semibold">Plastic · Medium (a handcart load)</p>
         <p className="text-sm text-muted">Near Vyttila bus stop, opposite the pharmacy</p>
