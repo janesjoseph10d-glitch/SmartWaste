@@ -10,16 +10,18 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 116 unit tests and 9 database tests passing (29 Dec, session 24). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 118 unit tests and 10 database tests passing (29 Dec, session 29). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
 | Live site | https://smart-waste-wine.vercel.app, on Vercel, updated by every push to `master`. Pages, registration and sign-in work, also on an Android phone (session 15). Photo uploads work since the storage key was added in Vercel on 28 Dec. **Reset emails still need the `SMTP_*` settings there** |
+| PageSpeed (session 28) | Start, log-in and privacy pages on the live site: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO, measured with Lighthouse on this computer. Not yet confirmed on Google's own site |
+| Keeping Supabase awake (session 25) | A scheduled task on this computer and four daily jobs on Vercel read the database, so that the free project is not paused. Not a guarantee: only the paid plan is never paused |
 | Phone flow (sessions 3–4) | GPS, in-app camera and report submission work over https (Cloudflare tunnel); location button checked with a simulated GPS fix |
-| Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
-| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18, with frosted cards since session 21). A framed-glass version was tried and taken back in session 19. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
+| Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15). The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28) |
+| Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18, with frosted cards since session 21). A framed-glass version was tried and taken back in session 19. Log-in card that turns over to greet (session 24), status labels with icons instead of pills (session 26). Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 29 Dec (session 24) |
+| Production build | Passing on 29 Dec (session 29) |
 | Git | All work pushed to GitHub on 29 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -514,6 +516,17 @@ Asked: "PageSpeed Insights score 100 in all core areas". Accessibility, Best Pra
 - **Result:** Lighthouse on the live site, phone settings, no graphics chip: start page (twice), log-in and privacy all 100/100/100/100.
 - **How it was measured:** Lighthouse on this computer, not Google's own service: its free daily quota was used up and its website refuses automated browsers. Scores move by a few points between runs. With a graphics chip in battery saving, the same pages scored 68 to 87, because the first drawing waits for the chip. Compare runs only under the same conditions.
 - **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, old and new start page side by side, the order in which things start moving. Pages behind the log-in were not scored.
+
+### Session 29 — 29 Dec 2026: one notification entry per report
+
+Asked, with two pictures: "make the information for one report as one" and "fix the padding of the bar". Then: "update the history with current progress".
+
+- **Notifications:** everything about one report is one entry now: its number once, the newest message in bold while unread, and up to four earlier ones under it with their times. Opening an entry marks all of it as read; the bin clears all of it. Messages about no report stay on their own.
+- **The count on the bell** is the number of entries with something unread, not of messages. The greeting after logging in uses the same number.
+- **Bottom bar on phones:** the circle was 8 px from the top edge and the labels sat close to the bottom one. Now there are 11 px above the circle and 11 px below the label, and pages leave 8 px more room for the bar.
+- **Where:** `src/lib/client/notification-groups.ts`, `notification-bell.tsx`, `unreadCount` in `notification-service.ts`, `TabBar` in `shell-client.tsx`.
+- **Checked:** types, lint (1 known warning), 128 tests (3 new), the build, and 13 checks in headless Chrome at desktop and phone size on a local database. Not checked: a real phone and Safari.
+- **Still open:** reset emails need the `SMTP_*` settings in Vercel; on a phone the longer status names shorten the reference number in "My reports" (session 26); the keep-awake task has not been seen running after a restart (session 25).
 
 ## How to run
 

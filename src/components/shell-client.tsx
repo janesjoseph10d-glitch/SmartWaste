@@ -139,7 +139,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
         <span
           ref={disc}
           aria-hidden
-          className={`absolute left-0 top-2 flex justify-center transition-[translate,opacity] duration-[420ms] ease-out ${shown < 0 ? "opacity-0" : "opacity-100"}`}
+          className={`absolute left-0 top-2.5 flex justify-center transition-[translate,opacity] duration-[420ms] ease-out ${shown < 0 ? "opacity-0" : "opacity-100"}`}
           style={{ width: `${100 / tabs}%`, translate: `${Math.max(0, shown) * 100}% 0` }}
         >
           <span key={shown} className="disc-stretch h-10 w-10 rounded-full bg-brand-fill bg-(image:--gradient-button) shadow-[var(--shadow-button)]" />
@@ -150,7 +150,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
             const Icon = ICONS[item.icon] ?? List;
             return (
               <li key={item.href}>
-                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-[72px] flex-col items-center gap-1 pt-2 text-xs text-foreground max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-xs leading-4 text-foreground max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
                   <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-button-ink" : "text-secondary"}`}>
                     <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
                   </span>

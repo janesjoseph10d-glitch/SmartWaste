@@ -5,20 +5,28 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Trash2, X } from "lucide-react";
 import { api, ApiError } from "@/lib/client/api";
+import { groupByReport, withoutReference, type Notice } from "@/lib/client/notification-groups";
 import { fmtDate } from "./ui";
 import { Button } from "@/components/button";
 
-type Item = { id: number; message: string; readAt: string | null; createdAt: string; href: string | null; report: { referenceNo: string } | null };
+/** Older notifications shown under the newest one of a report. All of them are on the report's own page. */
+const EARLIER = 4;
+
+/** The time alone on the day of `other`, otherwise the date alone. */
+function fmtShort(at: string, other: string) {
+  const [day, time] = fmtDate(at).split(", ");
+  return day === fmtDate(other).split(", ")[0] ? time : day.replace(/ \d{4}$/, "");
+}
 
 /**
- * Bell with the unread count; opens the notifications in a pop-up over the current screen.
- * Opening a notification marks it as read. `unread` comes from the server and is kept fresh by
- * LiveRefresh, so an open pop-up also reloads its list when something new arrives.
+ * Bell with the unread count; opens the notifications in a pop-up over the current screen, one entry per report.
+ * Opening an entry marks everything in it as read. `unread` (entries, not messages) and `stamp` come from the
+ * server and are kept fresh by LiveRefresh, so an open pop-up also reloads its list when something new arrives.
  */
-export function NotificationBell({ unread }: { unread: number }) {
+export function NotificationBell({ unread, stamp }: { unread: number; stamp: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<Item[] | null>(null);
+  const [items, setItems] = useState<Notice[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false); // "Clear all" was pressed and waits for a yes
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +36,7 @@ export function NotificationBell({ unread }: { unread: number }) {
 
   const load = useCallback(async () => {
     try {
-      const data = await api<{ items: Item[] }>("/api/v1/notifications");
+      const data = await api<{ items: Notice[] }>("/api/v1/notifications");
       setItems(data.items);
       setError(null);
     } catch (e) {
@@ -40,7 +48,7 @@ export function NotificationBell({ unread }: { unread: number }) {
     if (!open) return;
     const t = window.setTimeout(load, 0);
     return () => window.clearTimeout(t);
-  }, [open, unread, load]);
+  }, [open, unread, stamp, load]);
 
   useEffect(() => {
     if (!open) return;
@@ -92,6 +100,7 @@ export function NotificationBell({ unread }: { unread: number }) {
     }
   }
 
+  const groups = groupByReport(items ?? []);
   const hasUnread = items ? items.some((n) => !n.readAt) : unread > 0;
   const row = "flex min-w-0 flex-1 gap-3 py-3 pl-(--pad) pr-1 text-left";
 
@@ -148,36 +157,52 @@ export function NotificationBell({ unread }: { unread: number }) {
             )}
             {!!items?.length && (
               <ul className="divide-y divide-border">
-                {items.map((n) => {
+                {groups.map((g) => {
+                  const [latest, ...earlier] = g.notices;
+                  const isUnread = g.unread.length > 0;
+                  const about = g.referenceNo ? `report ${g.referenceNo}` : latest.message;
                   const body = (
                     <>
-                      <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-brand-fill"}`} />
-                      <span className="min-w-0">
-                        <span className={`block text-sm ${n.readAt ? "" : "font-semibold"}`}>
-                          {!n.readAt && <span className="sr-only">Unread: </span>}
-                          {n.message}
+                      <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${isUnread ? "bg-brand-fill" : "bg-transparent"}`} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted">
+                          {isUnread && <span className="sr-only">Unread: </span>}
+                          {g.referenceNo && <span className="font-mono font-medium text-foreground">{g.referenceNo}</span>}
+                          <time dateTime={latest.createdAt}>{fmtDate(latest.createdAt)}</time>
                         </span>
-                        <span className="mt-0.5 block text-xs text-muted">{fmtDate(n.createdAt)}{n.report ? ` · ${n.report.referenceNo}` : ""}</span>
+                        <span className={`mt-1 block text-sm ${isUnread ? "font-semibold" : ""}`}>{withoutReference(latest.message, g.referenceNo)}</span>
+                        {earlier.length > 0 && (
+                          <span className="mt-2 block space-y-1 border-l border-border-strong pl-3 text-xs text-muted">
+                            <span className="sr-only">Earlier: </span>
+                            {earlier.slice(0, EARLIER).map((n) => (
+                              <span key={n.id} className="flex items-baseline justify-between gap-3">
+                                <span className="min-w-0">{withoutReference(n.message, g.referenceNo)}</span>
+                                <time dateTime={n.createdAt} className="shrink-0 tabular-nums">{fmtShort(n.createdAt, latest.createdAt)}</time>
+                              </span>
+                            ))}
+                            {earlier.length > EARLIER && <span className="block">and {earlier.length - EARLIER} earlier</span>}
+                          </span>
+                        )}
                       </span>
                     </>
                   );
                   const read = () => {
-                    if (!n.readAt) void markRead([n.id]);
+                    if (isUnread) void markRead(g.unread);
                   };
                   return (
-                    <li key={n.id} className="flex items-start transition-colors hover:bg-raised">
-                      {n.href ? (
-                        <Link href={n.href} className={row} onClick={() => { setOpen(false); read(); }}>{body}</Link>
+                    <li key={g.key} className="flex items-start transition-colors hover:bg-raised">
+                      {g.href ? (
+                        <Link href={g.href} className={row} onClick={() => { setOpen(false); read(); }}>{body}</Link>
                       ) : (
                         <button type="button" className={row} onClick={read}>{body}</button>
                       )}
                       <Button
                         type="button"
                         loading={busy}
-                        aria-label={`Clear notification: ${n.message}`}
+                        aria-label={`Clear notifications: ${about}`}
                         title="Clear"
                         className="mr-3 mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger-soft hover:text-danger"
-                        onClick={() => clear([n.id])}
+                        onClick={() => clear(g.notices.map((n) => n.id))}
                       >
                         <Trash2 aria-hidden size={16} strokeWidth={1.75} />
                       </Button>

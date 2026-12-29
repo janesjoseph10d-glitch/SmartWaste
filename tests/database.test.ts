@@ -15,6 +15,7 @@ import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getSummary, wardSummary } from "@/lib/services/analytics-service";
 import { wardReportCsv, wardReportPdf } from "@/lib/services/export-service";
 import { reportWhere, reportWhereSql } from "@/lib/services/filters";
+import { unreadCount } from "@/lib/services/notification-service";
 import { assignReport, generateReference, listWorkerTasks, reopenReport, reviewReport } from "@/lib/services/report-service";
 import { changeStamp } from "@/lib/services/update-service";
 import type { Filters } from "@/lib/validation";
@@ -126,6 +127,17 @@ describe.skipIf(!local)("with a database", () => {
       expect(await changeStamp(user)).not.toBe(before);
       await prisma.notification.delete({ where: { id: n.id } });
       expect(await changeStamp(user)).toBe(before);
+    }
+  });
+
+  it("counts a report's unread notifications as one", async () => {
+    const before = await unreadCount(citizen.id);
+    const { id: reportId } = await prisma.report.findFirstOrThrow({ where: { notifications: { none: { userId: citizen.id, readAt: null } } }, select: { id: true } });
+    const made = await Promise.all([reportId, reportId, null, null].map((r) => prisma.notification.create({ data: { userId: citizen.id, reportId: r, message: "test" } })));
+    try {
+      expect(await unreadCount(citizen.id)).toBe(before + 3);
+    } finally {
+      await prisma.notification.deleteMany({ where: { id: { in: made.map((n) => n.id) } } });
     }
   });
 

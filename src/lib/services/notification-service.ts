@@ -35,8 +35,10 @@ export async function listNotificationsWithLinks(user: { id: number; role: strin
   return items.map((n) => ({ ...n, href: hrefFor(n.reportId) }));
 }
 
+/** What the bell counts: reports with something unread, plus unread messages about no report. */
 export async function unreadCount(userId: number) {
-  return prisma.notification.count({ where: { userId, readAt: null } });
+  const byReport = await prisma.notification.groupBy({ by: ["reportId"], where: { userId, readAt: null }, _count: true });
+  return byReport.reduce((sum, g) => sum + (g.reportId == null ? g._count : 1), 0);
 }
 
 export async function markRead(userId: number, ids: number[] | "all") {

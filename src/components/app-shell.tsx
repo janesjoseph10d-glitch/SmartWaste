@@ -54,7 +54,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
   const roleLabel = user.role === "ADMIN" ? "Corporation admin" : user.role === "WORKER" ? "Sanitation worker" : "Citizen";
   const firstName = user.name.split(/\s+/)[0] ?? user.name;
 
-  const bell = <NotificationBell unread={unread} />;
+  const bell = <NotificationBell unread={unread} stamp={stamp} />;
 
   // Greeting with avatar, as in the reference design ("Hello, johndeo").
   const greeting = (
