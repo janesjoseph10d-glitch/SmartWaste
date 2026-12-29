@@ -18,10 +18,18 @@ function projectUrl(env: Env): string | undefined {
   }
 }
 
+/** Scheme and host of a pasted address; people also paste it without https:// or with a path behind it. */
+function siteOf(address: string | undefined): string | undefined {
+  const text = address?.trim().replace(/^["']|["']$/g, "");
+  if (!text) return undefined;
+  const full = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+  return URL.canParse(full) ? new URL(full).origin : undefined;
+}
+
 /** The bucket's settings, or null when Supabase Storage is not set up here. */
 export function bucketConfig(env: Env = process.env): Bucket | null {
-  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, "") || projectUrl(env);
-  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const url = siteOf(env.SUPABASE_URL) ?? projectUrl(env);
+  const key = env.SUPABASE_SERVICE_ROLE_KEY?.replace(/\s+/g, "").replace(/^(["'])(.*)\1$/, "$2");
   return url && key ? { url, key, name: env.SUPABASE_STORAGE_BUCKET?.trim() || "report-photos" } : null;
 }
 
@@ -30,26 +38,33 @@ export function bucketKeyMissing(env: Env = process.env): boolean {
   return !env.SUPABASE_SERVICE_ROLE_KEY?.trim() && !!(env.SUPABASE_URL?.trim() || projectUrl(env));
 }
 
-const unavailable = () => new AppError(503, "Photo storage cannot be reached right now. Please try again in a few minutes.", undefined, "STORAGE_UNAVAILABLE");
+const unavailable = (reason: string) => new AppError(503, "Photo storage cannot be reached right now. Please try again in a few minutes.", { reason }, "STORAGE_UNAVAILABLE");
 
-async function call(b: Bucket, path: string, init: RequestInit = {}): Promise<Response> {
+async function call(b: Bucket, path: string, init: RequestInit = {}, timeoutMs = 20_000): Promise<Response> {
+  // Anything else cannot be sent in a header. A key copied while the dashboard still hides it has dots in it.
+  if (!/^[\x21-\x7e]+$/.test(b.key)) {
+    console.error("[storage] SUPABASE_SERVICE_ROLE_KEY has characters no key has. Copy it again with the dashboard's copy button.");
+    throw unavailable("key-malformed");
+  }
   try {
     return await fetch(`${b.url}/storage/v1/${path}`, {
       ...init,
       headers: { apikey: b.key, authorization: `Bearer ${b.key}`, ...init.headers },
       cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
     console.error("[storage] request failed:", e instanceof Error ? e.message : e);
-    throw unavailable();
+    throw unavailable(e instanceof Error && e.name === "TimeoutError" ? "timeout" : "unreachable");
   }
 }
 
-/** Supabase answers 400 or 404 for something that is not there, with the reason in the body. */
+/** Supabase answers 400 for most problems, with the real reason in the body. */
 async function refuse(res: Response, doing: string): Promise<never> {
-  console.error(`[storage] ${doing} refused: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
-  throw unavailable();
+  const body = await res.text().catch(() => "");
+  console.error(`[storage] ${doing} refused: HTTP ${res.status} ${body.slice(0, 200)}`);
+  if (res.status === 401 || /"40[13]"|AccessDenied|api key|JWS|JWT|signature/i.test(body)) throw unavailable("key-refused");
+  throw unavailable(/bucket not found/i.test(body) ? "bucket-missing" : `http-${res.status}`);
 }
 
 const objectPath = (b: Bucket, key: string) => `object/${encodeURIComponent(b.name)}/${encodeURIComponent(key)}`;
@@ -67,10 +82,26 @@ export async function putObject(b: Bucket, key: string, data: Buffer, contentTyp
 
 /** The stored bytes, or null when there is no such object. */
 export async function getObject(b: Bucket, key: string): Promise<Buffer | null> {
-  const res = await call(b, objectPath(b, key));
-  if (res.ok) return Buffer.from(await res.arrayBuffer());
-  if (/not.?found/i.test(await res.clone().text())) return null;
-  return refuse(res, "download");
+  // The "authenticated" address: the short one ignores a bad key and says that the bucket does not exist.
+  const path = `object/authenticated/${encodeURIComponent(b.name)}/${encodeURIComponent(key)}`;
+  const get = async () => {
+    const res = await call(b, path, {}, 10_000);
+    if (res.ok) {
+      const bytes = await res.arrayBuffer().catch(() => null);
+      if (!bytes) throw unavailable("interrupted");
+      return Buffer.from(bytes);
+    }
+    if (/object not found|not_found|NoSuchKey/i.test(await res.clone().text())) return null;
+    return refuse(res, "download");
+  };
+  try {
+    return await get();
+  } catch (e) {
+    // Reading twice is harmless, and a hiccup is over in a moment. A refused key stays refused.
+    if (e instanceof AppError && /^key-/.test((e.details as { reason: string }).reason)) throw e;
+    await new Promise((r) => setTimeout(r, 300));
+    return get();
+  }
 }
 
 export async function deleteObject(b: Bucket, key: string): Promise<void> {

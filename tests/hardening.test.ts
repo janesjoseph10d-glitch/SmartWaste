@@ -130,10 +130,25 @@ describe("Supabase Storage", () => {
     expect(calls.map((c) => c.method + c.url.split("/v1/")[1])).toEqual(["POSTobject/photos/k.jpg", "POSTbucket", "POSTobject/photos/k.jpg"]);
   });
   it("tells a missing photo from a failure", async () => {
-    serve(answer(400, { error: "not_found", message: "Object not found" }), answer(403, { message: "Invalid key" }), answer(200, "bytes"));
+    serve(answer(400, { error: "not_found", message: "Object not found" }), answer(400, { statusCode: "403", message: "Invalid Compact JWS" }), answer(200, "bytes"));
     expect(await getObject(b, "k.jpg")).toBeNull();
-    await expect(getObject(b, "k.jpg")).rejects.toMatchObject({ status: 503 });
+    await expect(getObject(b, "k.jpg")).rejects.toMatchObject({ status: 503, details: { reason: "key-refused" } });
     expect((await getObject(b, "k.jpg"))?.toString()).toBe("bytes");
+  });
+  it("reads again after a hiccup, and says why when it keeps failing", async () => {
+    serve(answer(544, { message: "timed out" }), answer(200, "bytes"));
+    expect((await getObject(b, "k.jpg"))?.toString()).toBe("bytes");
+    expect(calls[0]?.url).toBe("https://x.supabase.co/storage/v1/object/authenticated/photos/k.jpg");
+    serve(answer(500), answer(400, { message: "Bucket not found" }));
+    await expect(getObject(b, "k.jpg")).rejects.toMatchObject({ details: { reason: "bucket-missing" } });
+  });
+  it("copes with settings that were pasted untidily", async () => {
+    const conf = (SUPABASE_URL: string, SUPABASE_SERVICE_ROLE_KEY = "k") => bucketConfig({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY });
+    expect(conf("x.supabase.co/rest/v1/")?.url).toBe("https://x.supabase.co");
+    expect(conf('"https://x.supabase.co"', ' "sb_secret_a\nb" ')).toMatchObject({ url: "https://x.supabase.co", key: "sb_secret_ab" });
+    serve();
+    await expect(getObject({ ...b, key: "sb_secret_••••" }, "k.jpg")).rejects.toMatchObject({ details: { reason: "key-malformed" } });
+    expect(calls).toEqual([]);
   });
   it("does not mind deleting twice", async () => {
     serve(answer(400, { message: "Object not found" }));
