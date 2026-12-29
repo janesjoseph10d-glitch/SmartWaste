@@ -52,6 +52,11 @@ export type StoredImage = { fileKey: string; mimeType: string; width: number; he
  */
 export async function storeImage(file: File, label = "Photo", { square }: { square?: number } = {}): Promise<StoredImage> {
   const remote = bucket();
+  if (!remote && bucketKeyMissing()) {
+    // The report would go to the online database and its photo to this computer: broken for everyone else.
+    console.error("[storage] the database is online but SUPABASE_SERVICE_ROLE_KEY is not set in .env, so the photo was not accepted.");
+    throw new AppError(503, "Photos cannot be saved here: this copy of the site is not connected to online storage. Please use the live site.", undefined, "NOT_CONFIGURED");
+  }
   if (!(file instanceof File) || file.size === 0) throw badRequest(`${label} is required.`);
   if (file.size > maxUploadBytes())
     throw badRequest(`${label} is too large. Maximum size is ${maxUploadMb()} MB.`);

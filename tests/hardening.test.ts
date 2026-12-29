@@ -167,6 +167,7 @@ describe("Supabase Storage", () => {
     vi.stubEnv("SUPABASE_URL", "");
     vi.stubEnv("DATABASE_URL", "postgresql://postgres.abc123:p@aws-0-eu-west-1.pooler.supabase.com:6543/postgres");
     await expect(readImage(key)).rejects.toMatchObject({ status: 503, code: "NOT_CONFIGURED" });
+    await expect(storeImage(new File(["x"], "a.jpg"), "photo")).rejects.toMatchObject({ status: 503, code: "NOT_CONFIGURED" });
     vi.stubEnv("DATABASE_URL", "postgresql://postgres:p@127.0.0.1:5432/sww");
     expect(await readImage(key)).toBeNull();
   });
