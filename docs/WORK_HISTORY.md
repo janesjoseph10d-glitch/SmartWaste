@@ -10,7 +10,7 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 106 unit tests and 9 database tests passing (29 Dec, session 21). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 107 unit tests and 9 database tests passing (29 Dec, session 22). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
@@ -441,6 +441,15 @@ Asked: "make the floating cards glass, glassmorphism, in admin side".
 - **Where:** the `.on-dark.desk` rules in `src/theme/gradients.css`, with denser versions in `src/theme/glass.css` for reduced transparency and for browsers that cannot blur.
 - **Checked** in headless Chrome on a local copy of the sample database: ten admin pages at desktop size, phone size, and phone size with reduced transparency. The lowest text contrast is 4.6:1 and nothing overflows. Types, lint (1 known warning), 115 tests including the 9 database tests, and the build pass. Not checked: Safari, Firefox and a real phone.
 
+### Session 22 — 29 Dec 2026: broken report photos
+
+Asked: "images are broken. when clicked it show pretty print error" (Chrome's view of the raw error reply).
+
+- **Photos are safe:** the three photos of the report from 28 Dec, 11:20 pm, are in the Supabase bucket.
+- **Found:** `SUPABASE_SERVICE_ROLE_KEY` is empty in `.env` on this computer. A copy of the site running here reads the online database but looks for the photos in the local folder, so they show as missing. Fix: paste the same key as in Vercel into `.env` and restart. Not confirmed yet which copy the broken page was on.
+- **Clearer failures:** a photo that cannot be shown is now a tile with the reason and a Try again button, instead of a broken icon that links to raw JSON. List thumbnails become an icon, profile pictures the initials (`src/components/photo.tsx`). The server now says that online storage is not connected, instead of "missing".
+- **Checked:** types, lint (1 known warning), 116 tests including the 9 database tests, the build, and 8 browser checks on a local database without the key. Not checked: photos on the live site, which needs an admin sign-in.
+
 ## How to run
 
 ```bash
@@ -470,6 +479,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 - On Vercel, reset emails need the `SMTP_*` settings. Until then the site says that they are not set up.
 - Pages and saves are slow while the database is in Ireland (see the status table).
+- Without `SUPABASE_SERVICE_ROLE_KEY` in `.env`, a copy of the site on this PC cannot show photos uploaded on the live site, and photos added on this PC do not show on the live site.
 - Photos uploaded before the bucket is set up are only on this PC. `npm run storage:copy` copies them.
 - The wards are samples, not the corporation's official list.
 - The AI classifier is a demo heuristic, not a trained model; no accuracy is claimed.

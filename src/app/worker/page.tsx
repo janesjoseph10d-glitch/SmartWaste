@@ -1,6 +1,7 @@
 import { AlertTriangle, CircleCheck, ClipboardList, Clock } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, fmtDate, PriorityBadge, StatusChip } from "@/components/ui";
+import { Thumb } from "@/components/photo";
 import { PillTabs } from "@/components/pill-tabs";
 import { StatCard } from "@/components/stat-card";
 import { requirePageUser } from "@/lib/auth/current-user";
@@ -50,8 +51,7 @@ export default async function WorkerTasks({ searchParams }: { searchParams: Prom
               <li key={t.id}>
                 <Link href={`/worker/tasks/${t.id}`} className="card lift flex gap-3 p-(--row)">
                   {t.report.thumbUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={t.report.thumbUrl} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20" loading="lazy" />
+                    <Thumb src={t.report.thumbUrl} />
                   ) : <div className="h-16 w-16 shrink-0 rounded-xl bg-raised sm:h-20 sm:w-20" />}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">

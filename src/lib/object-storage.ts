@@ -25,6 +25,11 @@ export function bucketConfig(env: Env = process.env): Bucket | null {
   return url && key ? { url, key, name: env.SUPABASE_STORAGE_BUCKET?.trim() || "report-photos" } : null;
 }
 
+/** The database is on Supabase but the key to its photo storage is not here: photos exist that this copy cannot read. */
+export function bucketKeyMissing(env: Env = process.env): boolean {
+  return !env.SUPABASE_SERVICE_ROLE_KEY?.trim() && !!(env.SUPABASE_URL?.trim() || projectUrl(env));
+}
+
 const unavailable = () => new AppError(503, "Photo storage cannot be reached right now. Please try again in a few minutes.", undefined, "STORAGE_UNAVAILABLE");
 
 async function call(b: Bucket, path: string, init: RequestInit = {}): Promise<Response> {

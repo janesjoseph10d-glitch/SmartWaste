@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, ImageOff } from "lucide-react";
 import type { listReports } from "@/lib/services/report-service";
+import { Thumb } from "./photo";
 import { fmtDate, StatusChip } from "./ui";
 
 type Items = Awaited<ReturnType<typeof listReports>>["items"];
@@ -36,8 +37,7 @@ export function ReportCards({ items }: { items: Items }) {
         <li key={r.id}>
           <Link href={`/citizen/reports/${r.id}`} className="card lift group flex items-center gap-3 p-(--row)">
             {r.thumbUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.thumbUrl} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-20 sm:w-20" loading="lazy" />
+              <Thumb src={r.thumbUrl} />
             ) : (
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-raised text-muted sm:h-20 sm:w-20">
                 <ImageOff aria-hidden size={18} strokeWidth={1.5} />

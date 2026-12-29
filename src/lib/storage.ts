@@ -5,7 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { maxUploadMb } from "@/lib/config";
 import { AppError, badRequest } from "@/lib/errors";
-import { bucketConfig, deleteObject, getObject, putObject } from "@/lib/object-storage";
+import { bucketConfig, bucketKeyMissing, deleteObject, getObject, putObject } from "@/lib/object-storage";
 
 // Private image storage (SRS §9.2). Photos live in a private Supabase Storage bucket and are only
 // served through /api/v1/files/[key] after an authorisation check. Without the bucket's settings they
@@ -101,7 +101,13 @@ function safePath(fileKey: string) {
 export async function readImage(fileKey: string): Promise<Buffer | null> {
   const file = safePath(fileKey);
   const remote = bucket();
-  return remote ? getObject(remote, fileKey) : readFile(file).catch(() => null);
+  if (remote) return getObject(remote, fileKey);
+  const data = await readFile(file).catch(() => null);
+  if (!data && bucketKeyMissing()) {
+    console.error("[storage] this photo is not in STORAGE_DIR. It is probably in Supabase Storage: set SUPABASE_SERVICE_ROLE_KEY in .env and restart.");
+    throw new AppError(503, "This photo is in online storage, which this copy of the site is not connected to.", undefined, "NOT_CONFIGURED");
+  }
+  return data;
 }
 
 export async function deleteImage(fileKey: string) {

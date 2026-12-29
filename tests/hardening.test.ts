@@ -144,6 +144,17 @@ describe("Supabase Storage", () => {
     vi.stubEnv("SUPABASE_URL", "");
     await expect(storeImage(new File(["x"], "a.jpg"), "photo")).rejects.toMatchObject({ status: 503 });
   });
+  it("says that the key is missing, not the photo, when the database is online", async () => {
+    const key = `abc-${"0".repeat(32)}.jpg`;
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("STORAGE_DIR", "storage/none");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("SUPABASE_URL", "");
+    vi.stubEnv("DATABASE_URL", "postgresql://postgres.abc123:p@aws-0-eu-west-1.pooler.supabase.com:6543/postgres");
+    await expect(readImage(key)).rejects.toMatchObject({ status: 503, code: "NOT_CONFIGURED" });
+    vi.stubEnv("DATABASE_URL", "postgresql://postgres:p@127.0.0.1:5432/sww");
+    expect(await readImage(key)).toBeNull();
+  });
   it("still refuses files that are not photos, whatever they claim", async () => {
     vi.stubEnv("SUPABASE_URL", b.url);
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", b.key);

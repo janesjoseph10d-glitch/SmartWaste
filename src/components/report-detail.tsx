@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ShapedReport } from "@/lib/services/report-service";
 import { STATUS_LABELS, type ReportStatus } from "@/lib/constants";
+import { ReportPhoto } from "./photo";
 import { fmtDate, StatusChip } from "./ui";
 
 const IMAGE_LABEL: Record<string, string> = { REPORT: "Reported", COMPLETION: "After cleanup" };
@@ -11,10 +12,7 @@ export function ReportPhotos({ images }: { images: ShapedReport["images"] }) {
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {images.map((img, i) => (
         <li key={img.id} className="overflow-hidden rounded-xl border border-border bg-raised">
-          <a href={img.url} target="_blank" rel="noreferrer" className="group block overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.url} alt={`${IMAGE_LABEL[img.imageType] ?? "Photo"} photo ${i + 1}`} className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-          </a>
+          <ReportPhoto src={img.url} alt={`${IMAGE_LABEL[img.imageType] ?? "Photo"} photo ${i + 1}`} />
           <p className={`px-3 py-2 text-xs ${img.imageType === "COMPLETION" ? "font-medium text-brand-ink" : "text-muted"}`}>
             {IMAGE_LABEL[img.imageType] ?? img.imageType} · {fmtDate(img.createdAt)}
           </p>
