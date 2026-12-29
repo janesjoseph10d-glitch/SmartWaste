@@ -2,6 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionTtlSeconds } from "@/lib/auth/session";
 import { fitWithin, isPhoto, photoBudget } from "@/lib/client/photos";
+import { passwordStrength } from "@/lib/client/password-strength";
 import { databaseProblem, maxUploadMb, positiveNumber } from "@/lib/config";
 import { appBaseUrl, resetDelivery } from "@/lib/email";
 import { bucketConfig, deleteObject, getObject, putObject } from "@/lib/object-storage";
@@ -201,4 +202,8 @@ describe("text in the PDF", () => {
     expect((await pdf.save()).length).toBeGreaterThan(1000);
   }, 20_000);
   it("does not cut a letter from its vowel sign", () => expect(fitText("കൊകൊകൊ", 4, width)).toBe("കൊ…"));
+});
+
+describe("bars under a password", () => {
+  it.each([["", 0], ["abc", 0], ["abcd", 1], ["abcdefgh", 2], ["abcdefg1", 3], ["aaaaaaaaaaa1", 3], ["Sunset-Loft-24", 4]])("%s lights %i", (password, bars) => expect(passwordStrength(password)).toBe(bars));
 });

@@ -3,6 +3,7 @@
 import { useLinkStatus } from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
+import { Tick } from "./tick";
 
 /** Turning circle. While it is inside a button or link, that element's own icon is hidden (globals.css). */
 export function Spinner({ size = 16 }: { size?: number }) {
@@ -48,17 +49,21 @@ export function Button({ loading = false, always = false, disabled, onClick, chi
 }
 
 /**
- * Submit button of the sign-in and register forms: a pill that says "Nope" and shakes each time
- * `failures` goes up. The face moves inside the button, so the area to press stays still.
+ * Submit button of the sign-in and register forms. While it works it closes to a circle with a spinner; when it is
+ * `done` the circle turns green with a tick. When `failures` goes up it opens again, says "Nope" and shakes;
+ * `sent` tells a refused try from one that the page's own checks turned down, where it never closed.
+ * The face moves inside the button, so the area to press stays still.
  * "Nope" is for the eye only; the form's own messages say what went wrong.
  */
-export function NopeButton({ failures, loading, children }: { failures: number; loading: boolean; children: ReactNode }) {
+export function NopeButton({ failures, sent, loading, done, children }: { failures: number; sent: boolean; loading: boolean; done: boolean; children: ReactNode }) {
+  const state = done ? "is-done" : loading ? "is-busy" : failures ? `is-nope ${sent ? "was-sent" : ""}` : "";
   return (
-    <button className={`btn-nope ${failures && !loading ? "is-nope" : ""}`} disabled={loading} aria-busy={loading || undefined}>
+    <button className={`btn-nope ${state}`} disabled={loading || done} aria-busy={loading || undefined}>
       {/* The key restarts the animation when one failure follows another. */}
       <span key={failures} className="btn-nope-face">
-        <span className="btn-nope-label">{loading && <Spinner />}{children}</span>
+        <span className="btn-nope-label">{children}</span>
         <span aria-hidden className="btn-nope-no">Nope</span>
+        {done ? <span className="btn-nope-mark"><Tick /></span> : loading && <span className="btn-nope-mark"><Spinner size={22} /></span>}
       </span>
     </button>
   );

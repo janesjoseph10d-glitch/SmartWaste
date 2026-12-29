@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import { clientIp, handle, ok, parseJson } from "@/lib/api";
-import { homeFor } from "@/lib/auth/current-user";
+import { avatarUrl, homeFor } from "@/lib/auth/current-user";
 import { SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/auth/session";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { authenticate } from "@/lib/services/auth-service";
+import { unreadCount } from "@/lib/services/notification-service";
 import { loginSchema } from "@/lib/validation";
 
 // POST /api/v1/auth/login (FR-02). Rate-limited per IP and per email (SRS §9.1).
@@ -17,5 +18,7 @@ export const POST = handle(async (req: Request) => {
   await resetRateLimit(emailKey);
   const token = await signSession({ uid: user.id, role: user.role, name: user.name, stamp: user.stamp });
   (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions());
-  return ok({ id: user.id, name: user.name, role: user.role, redirectTo: homeFor(user.role) });
+  // For the greeting only, so it never stands in the way of signing in.
+  const unread = await unreadCount(user.id).catch(() => 0);
+  return ok({ id: user.id, name: user.name, role: user.role, avatarUrl: avatarUrl(user.avatarKey), unread, redirectTo: homeFor(user.role) });
 });

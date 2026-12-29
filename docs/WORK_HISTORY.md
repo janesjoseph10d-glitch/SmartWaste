@@ -10,7 +10,7 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route re-checks role and ownership |
 | Database | PostgreSQL on Supabase (Ireland region) through Prisma, one migration, row level security on all tables. When it was set up on 28 Dec it held 10 sample wards, 4 categories, 6 settings and one admin account, with no reports or workers. The old SQLite file is kept as a backup only |
-| Tests | 109 unit tests and 9 database tests passing (29 Dec, session 23). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Tests | 116 unit tests and 9 database tests passing (29 Dec, session 24). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Workflow test on Supabase (sessions 12 and 13) | 36 of 36 checks passing on 28 Dec: sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on PostgreSQL (session 13) | On a local PostgreSQL database, 28 Dec: 171 of 171 API, access and page checks, 73 of 73 PostgreSQL checks, 48 button and 28 sign-in checks in a browser, and 29 screens at phone, tablet and desktop size with no overflow, contrast or console problems |
 | Speed | Better since session 13, still limited by the distance to the database: most pages 1–4 s, report pages 2–3.5 s (were 9–11 s), assigning a worker about 5 s (was 9 s), measured in development mode |
@@ -19,7 +19,7 @@ Source requirements: `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`.
 | Motion | Moving leaves and pollen behind the glass, an opening animation, light that follows the pointer, a stretching header, scroll reveals, map pin drop, progress steps and more in `src/theme/motion.css`; off for reduced motion (sessions 7, 11 and 15) |
 | Visual design | Clear glass over a dark leaf canopy on every page (session 15; admin pages since session 18, with frosted cards since session 21). A framed-glass version was tried and taken back in session 19. Floating tab bar, Manrope + Inter (session 6); 8/16/24 px spacing scale (session 9) |
 | Lint / type-check | 0 errors (1 intentional lint warning) / clean |
-| Production build | Passing on 29 Dec (session 21) |
+| Production build | Passing on 29 Dec (session 24) |
 | Git | All work pushed to GitHub on 29 Dec, `master` branch: https://github.com/janesjoseph10d-glitch/SmartWaste (public) |
 
 ## Timeline
@@ -459,6 +459,17 @@ Asked: "make sure to upload photos to live, and fix this", with a picture of "Ph
 - **Uploads always go online:** a copy on this PC that uses the online database without the storage key now refuses photos with a clear message, instead of saving them only here.
 - **Pasted settings:** quotes, spaces and extra paths in the storage settings are tidied up.
 - **Checked:** types, lint (1 known warning), 118 tests including the 9 database tests, and the build. Not checked: a new upload on the live site, which needs a sign-in.
+
+### Session 24 — 29 Dec 2026: new login, after a video
+
+Asked: "make the login like this, but keep the color", with a 16-second screen recording.
+
+- **Like the video:** logo on the card, "Welcome back", labels inside the fields that move up, an eye that shows the password, four bars that fill while typing, a button that closes to a spinner and then a green tick, and a card that turns over to "Hi (name)" with confetti. The colours, the glass and the leaves are the site's own.
+- **Different on purpose:** no Google, Apple or Passkey buttons, because the site has no such sign-in; "Create a citizen account" is there instead. The greeting shows the real name, picture and number of new notifications. It opens the person's pages by itself after about 1.5 seconds; the two buttons go straight to a page.
+- **Kept:** a refused login still says "Nope" and shakes; the new-account page is still called "Sign in". It and the two password pages have the same card and fields.
+- **Reduced motion:** no turning, no confetti, the same steps.
+- **Where:** `auth-card.tsx`, `auth-forms.tsx`, `NopeButton` in `button.tsx`, `src/theme/auth.css`. The login API also returns the picture address and the number of unread notifications.
+- **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, and 49 checks in headless Chrome on a local database (desktop, phone, reduced motion, new account). Not checked: Safari, Firefox and a real phone.
 
 ## How to run
 

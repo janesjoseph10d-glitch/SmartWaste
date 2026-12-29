@@ -1,0 +1,221 @@
+/*
+ * Sign-in pages: fields with a label that moves up, a meter under the password, a button that closes to a
+ * circle, and a card that turns over. The colours are the site's own. The markup is in auth-card.tsx,
+ * auth-forms.tsx and NopeButton in button.tsx.
+ */
+@layer components {
+  .auth-logo {
+    display: block;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    filter: drop-shadow(0 8px 16px rgba(2, 12, 5, 0.5));
+  }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .auth-divider::before,
+  .auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 3px 0;
+  }
+  .meter span {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(236, 250, 224, 0.2);
+  }
+  .meter span::after {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--series-1);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--ease);
+  }
+  .meter .is-on::after {
+    transform: none;
+  }
+
+  /* The button closes to a circle while it works, and the circle turns green when it is done. */
+  .btn-nope-face {
+    /* As wide as the face, not as the words, or the spinner would sit beside the middle of the circle. */
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    margin-inline: auto;
+    transition: width 340ms cubic-bezier(0.4, 0, 0.2, 1), transform 160ms var(--ease), filter 150ms;
+  }
+  .btn-nope-label {
+    transition: opacity 120ms;
+  }
+  .btn-nope:is(.is-busy, .is-done) .btn-nope-face {
+    width: 52px;
+  }
+  .btn-nope:is(.is-busy, .is-done) .btn-nope-label {
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .btn-nope.is-done .btn-nope-face {
+    background: linear-gradient(180deg, #2fbf71, #16864a);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(47, 191, 113, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-nope-face .btn-nope-mark {
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+  }
+
+  .flip-stage {
+    perspective: 1300px;
+  }
+  .welcome-badge {
+    position: absolute;
+    right: -2px;
+    bottom: 2px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 3px solid #f7fbf3;
+    border-radius: 999px;
+    background: #16864a;
+    color: #ffffff;
+  }
+  .confetti {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    pointer-events: none;
+  }
+  .confetti span {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 8px;
+    height: 13px;
+    border-radius: 3px;
+    background: #d9f99d;
+    opacity: 0;
+  }
+  .confetti .confetti-1 { background: #f7fbf3; }
+  .confetti .confetti-2 { background: #84cc16; }
+  .confetti .confetti-3 { background: #34c997; }
+  .confetti .confetti-4 { background: #14532d; }
+}
+
+/* Outside the layer: .input is a utility, and those win over anything in a layer below them. */
+.float {
+  position: relative;
+}
+/* 16px: iPhones zoom into anything smaller. */
+.float .input {
+  height: 60px;
+  padding: 24px 16px 8px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.float .input:focus {
+  background: rgba(255, 255, 255, 0.13);
+}
+.float label {
+  position: absolute;
+  top: 19px;
+  left: 17px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 180ms var(--ease), color 180ms;
+}
+.float .input:is(:focus, :not(:placeholder-shown), :autofill) ~ label {
+  transform: translateY(-10px) scale(0.76);
+}
+.float .input:focus ~ label {
+  color: var(--brand);
+}
+.float:has(.float-eye) .input {
+  padding-right: 56px;
+}
+.float-eye {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--secondary);
+  transition: background-color 150ms;
+}
+/* Edge draws an eye of its own. */
+.float .input::-ms-reveal {
+  display: none;
+}
+@media (hover: hover) {
+  .float-eye:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip-edge {
+    animation: flip-away 260ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+  }
+  .flip-back {
+    animation: flip-in 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .confetti {
+    display: block;
+  }
+  .confetti span {
+    animation: confetti 1500ms cubic-bezier(0.12, 0.8, 0.3, 1) 220ms;
+  }
+  /* After the words have gone. */
+  .is-busy .btn-nope-mark {
+    animation: pop 200ms var(--ease) 140ms backwards;
+  }
+  .btn-nope.is-done .btn-nope-face {
+    animation: done-pop 380ms var(--ease);
+  }
+  /* Back from the circle after a refused try, then "Nope". */
+  .btn-nope.is-nope.was-sent .btn-nope-face {
+    animation: reopen 260ms var(--ease), nope-shake 1s ease-in-out 200ms;
+  }
+}
+@keyframes flip-away {
+  to { transform: rotateY(-90deg); }
+}
+@keyframes flip-in {
+  from { transform: rotateY(90deg); }
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.5); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) rotate(var(--turn)); }
+}
+@keyframes done-pop {
+  40% { scale: 1.12; }
+}
+@keyframes reopen {
+  from { width: 52px; }
+}

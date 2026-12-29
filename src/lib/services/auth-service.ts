@@ -38,7 +38,7 @@ export async function authenticate(email: string, password: string) {
   if (!user || !valid) throw unauthorized("Incorrect email or password.");
   if (!user.isActive) throw unauthorized("This account has been deactivated. Contact the corporation office.");
   await audit(user.id, "auth.login", "user", user.id);
-  return { id: user.id, name: user.name, role: user.role as Role, stamp: passwordStamp(user.passwordHash) };
+  return { id: user.id, name: user.name, role: user.role as Role, avatarKey: user.avatarKey, stamp: passwordStamp(user.passwordHash) };
 }
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");

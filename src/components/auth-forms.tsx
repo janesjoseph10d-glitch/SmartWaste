@@ -1,20 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useWelcome, type SignedIn } from "@/components/auth-card";
 import { FormMessage } from "@/components/form-message";
 import { Alert } from "@/components/ui";
 import { api, ApiError } from "@/lib/client/api";
+import { passwordStrength } from "@/lib/client/password-strength";
 import { Button, LinkSpinner, NopeButton } from "@/components/button";
 
 type Fields = Record<string, string>;
+type Login = Omit<SignedIn, "to"> & { redirectTo: string };
 
-function Field({ id, label, type = "text", error, hint, ...rest }: { id: string; label: string; error?: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+/** Field whose label sits inside it and moves up when there is something to read. Passwords get an eye to show them. */
+function Field({ id, label, type = "text", error, hint, meter, onChange, ...rest }: { id: string; label: string; error?: string; hint?: string; meter?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const input = useRef<HTMLInputElement>(null);
+  const [shown, setShown] = useState(false);
+  const [strength, setStrength] = useState(0);
+  const secret = type === "password";
+  function reveal() {
+    setShown(!shown);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      input.current?.animate([{ filter: "blur(7px)", opacity: 0.25 }, { filter: "blur(0)", opacity: 1 }], { duration: 320, easing: "ease-out" });
+  }
   return (
     <div>
-      <label htmlFor={id} className="label">{label}</label>
-      <input id={id} name={id} type={type} className="input" aria-invalid={!!error} aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined} {...rest} />
+      <div className="float">
+        {/* The blank placeholder lets the styles tell an empty field from a filled one. */}
+        <input ref={input} id={id} name={id} type={secret && shown ? "text" : type} placeholder=" " className="input" aria-invalid={!!error} aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
+          {...(secret && { autoCapitalize: "none", autoCorrect: "off", spellCheck: false })}
+          onChange={(e) => {
+            if (meter) setStrength(passwordStrength(e.target.value));
+            onChange?.(e);
+          }}
+          {...rest}
+        />
+        <label htmlFor={id}>{label}</label>
+        {secret && (
+          // Pressing it leaves the cursor in the field.
+          <button type="button" className="float-eye" aria-label={`Show ${label.toLowerCase()}`} aria-pressed={shown} aria-controls={id} onMouseDown={(e) => e.preventDefault()} onClick={reveal}>
+            {shown ? <Eye aria-hidden size={20} strokeWidth={1.75} /> : <EyeOff aria-hidden size={20} strokeWidth={1.75} />}
+          </button>
+        )}
+      </div>
+      {meter && <div aria-hidden className="meter">{[1, 2, 3, 4].map((n) => <span key={n} className={strength >= n ? "is-on" : ""} />)}</div>}
       {error ? <p id={`${id}-err`} className="field-error">{error}</p> : hint ? <p id={`${id}-hint`} className="hint">{hint}</p> : null}
     </div>
   );
@@ -25,19 +56,22 @@ function useSubmit() {
   const [busy, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Fields>({});
-  // Failed tries since the last one that was sent; NopeButton shakes each time it goes up.
+  // NopeButton shakes each time this goes up. `sent`: the server refused it, not the page's own checks.
   const [failures, setFailures] = useState(0);
+  const [sent, setSent] = useState(false);
+  const [done, setDone] = useState(false);
   function run(fn: () => Promise<void>) {
     startTransition(() => attempt(fn));
   }
   async function attempt(fn: () => Promise<void>) {
     setError(null);
     setFields({});
-    setFailures(0);
     try {
       await fn();
+      setDone(true);
     } catch (e) {
-      setFailures(1);
+      setSent(true);
+      setFailures((n) => n + 1);
       if (e instanceof ApiError) {
         setError(e.message);
         setFields(e.fields);
@@ -48,15 +82,16 @@ function useSubmit() {
   function reject(found: Fields) {
     setError(null);
     setFields(found);
+    setSent(false);
     setFailures((n) => n + 1);
   }
-  return { busy, error, fields, failures, run, reject };
+  return { busy, error, fields, run, reject, button: { failures, sent, loading: busy, done } };
 }
 
 export function LoginForm() {
-  const router = useRouter();
+  const welcome = useWelcome();
   const next = useSearchParams().get("next");
-  const { busy, error, fields, failures, run } = useSubmit();
+  const { busy, error, fields, run, button } = useSubmit();
   return (
     <form
       noValidate method="post"
@@ -65,32 +100,31 @@ export function LoginForm() {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         run(async () => {
-          const res = await api<{ redirectTo: string }>("/api/v1/auth/login", {
+          const res = await api<Login>("/api/v1/auth/login", {
             method: "POST",
             json: { email: fd.get("email"), password: fd.get("password") },
           });
           const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
           // Honour ?next= only for pages this role can open: its own portal, or the shared account pages.
           const allowed = safeNext && (safeNext.startsWith(res.redirectTo) || safeNext.split("?")[0] === "/profile");
-          router.push(allowed ? safeNext : res.redirectTo);
-          router.refresh();
+          welcome({ ...res, to: allowed ? safeNext : res.redirectTo });
         });
       }}
     >
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <Field id="email" label="Email" type="email" autoComplete="email" required error={fields.email} />
-      <Field id="password" label="Password" type="password" autoComplete="current-password" required error={fields.password} />
+      <Field id="password" label="Password" type="password" autoComplete="current-password" required error={fields.password} meter />
       <div className="flex justify-end">
         <Link href="/forgot-password" className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
       </div>
-      <NopeButton failures={failures} loading={busy}>{busy ? "Logging in…" : "Log in"}</NopeButton>
+      <NopeButton {...button}>{button.done ? "Logged in" : busy ? "Logging in…" : "Log in"}</NopeButton>
     </form>
   );
 }
 
 export function RegisterForm() {
-  const router = useRouter();
-  const { busy, error, fields, failures, run, reject } = useSubmit();
+  const welcome = useWelcome();
+  const { busy, error, fields, run, reject, button } = useSubmit();
   return (
     <form
       noValidate method="post"
@@ -110,9 +144,8 @@ export function RegisterForm() {
         if (Object.keys(clientErrors).length) return reject(clientErrors);
         run(async () => {
           await api("/api/v1/auth/register", { method: "POST", json: { name: v.name, email: v.email, phone: v.phone, password: v.password } });
-          await api("/api/v1/auth/login", { method: "POST", json: { email: v.email, password: v.password } });
-          router.push("/citizen");
-          router.refresh();
+          const res = await api<Login>("/api/v1/auth/login", { method: "POST", json: { email: v.email, password: v.password } });
+          welcome({ ...res, to: res.redirectTo, isNew: true });
         });
       }}
     >
@@ -120,7 +153,7 @@ export function RegisterForm() {
       <Field id="name" label="Full name" autoComplete="name" required error={fields.name} />
       <Field id="email" label="Email" type="email" autoComplete="email" required error={fields.email} />
       <Field id="phone" label="Phone (optional)" type="tel" autoComplete="tel" error={fields.phone} hint="Only visible to corporation staff." />
-      <Field id="password" label="Password" type="password" autoComplete="new-password" required error={fields.password} hint="At least 8 characters, with a letter and a number." />
+      <Field id="password" label="Password" type="password" autoComplete="new-password" required error={fields.password} hint="At least 8 characters, with a letter and a number." meter />
       <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password" required error={fields.confirm} />
       <div>
         <label className="flex items-start gap-2 text-sm">
@@ -129,7 +162,7 @@ export function RegisterForm() {
         </label>
         {fields.consent && <p className="field-error">{fields.consent}</p>}
       </div>
-      <NopeButton failures={failures} loading={busy}>{busy ? "Signing in…" : "Sign in"}</NopeButton>
+      <NopeButton {...button}>{button.done ? "Signed in" : busy ? "Signing in…" : "Sign in"}</NopeButton>
     </form>
   );
 }
@@ -192,7 +225,7 @@ export function ResetForm() {
       }}
     >
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <Field id="password" label="New password" type="password" autoComplete="new-password" required error={fields.password} hint="At least 8 characters, with a letter and a number." />
+      <Field id="password" label="New password" type="password" autoComplete="new-password" required error={fields.password} hint="At least 8 characters, with a letter and a number." meter />
       <Field id="confirm" label="Confirm new password" type="password" autoComplete="new-password" required error={fields.confirm} />
       <Button className="btn-primary w-full py-3" loading={busy}>{busy ? "Saving…" : "Set new password"}</Button>
       <p className="text-center text-sm text-muted">

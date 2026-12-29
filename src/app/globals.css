@@ -9,6 +9,7 @@
 @import "../theme/type.css";
 @import "../theme/glass.css";
 @import "../theme/motion.css";
+@import "../theme/auth.css";
 
 html {
   -webkit-text-size-adjust: 100%;
