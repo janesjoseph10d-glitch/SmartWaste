@@ -503,6 +503,18 @@ Asked, with a screen recording: "when you scroll up: hide the nav bar on top or 
 - **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, and 45 checks with real scrolling in headless Chrome (start, citizen and admin pages, desktop, phone, reduced motion). Not checked: Safari, Firefox and a real phone.
 - **Noticed:** the recording shows the light admin design that was replaced on 28 Dec at 23:54 (`ba5fb5e`), so it was made on an older Vercel address or in a tab left open since then.
 
+### Session 28 — 29 Dec 2026: PageSpeed 100
+
+Asked: "PageSpeed Insights score 100 in all core areas". Accessibility, Best Practices and SEO already were; Performance was 70 on phones and 90 on computers for the start page, 95 for log-in, 93 for privacy.
+
+- **Cause:** the first drawing of the page. The sunlight (a computed gradient under a mask) and the street map on the example card took about 0.2 s each, and leaves, glass and light all moved while the page was still loading.
+- **Pictures instead of drawing:** `scripts/draw-art.mjs` makes `light-tall`, `light-wide` and `ward-map` in `public/art`. They look the same. Run it again to change them.
+- **First page of a visit:** its contents are there at once, without an entrance. Two seconds after loading, the leaves, the light and the pollen start one after another (`canopy-motion.tsx`). Entrances and parting leaves play on every page after that.
+- **Smaller:** 96 and 160 px logo files for the small logos; the leaf and the map are announced early; `robots.txt` added, because the check for it once timed out.
+- **Result:** Lighthouse on the live site, phone settings, no graphics chip: start page (twice), log-in and privacy all 100/100/100/100.
+- **How it was measured:** Lighthouse on this computer, not Google's own service: its free daily quota was used up and its website refuses automated browsers. Scores move by a few points between runs. With a graphics chip in battery saving, the same pages scored 68 to 87, because the first drawing waits for the chip. Compare runs only under the same conditions.
+- **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, old and new start page side by side, the order in which things start moving. Pages behind the log-in were not scored.
+
 ## How to run
 
 ```bash
