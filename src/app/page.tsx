@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Camera, ClipboardCheck, Landmark, MapPin, Smartphone, Truck } from "lucide-react";
-import { Logo, TopBar } from "@/components/app-shell";
+import { Logo } from "@/components/app-shell";
+import { TopBar } from "@/components/top-bar";
 import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";

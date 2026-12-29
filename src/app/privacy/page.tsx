@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Logo, TopBar } from "@/components/app-shell";
+import { Logo } from "@/components/app-shell";
+import { TopBar } from "@/components/top-bar";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
 

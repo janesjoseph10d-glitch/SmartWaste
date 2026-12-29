@@ -492,6 +492,17 @@ Asked, with a picture of the "In Progress" label: "change the eyebrow pill into 
 - **Checked:** types, lint, 125 tests including the 9 database tests, the build, and the start, admin, citizen and worker pages in headless Chrome at desktop and phone size (text 7.4:1 or better, icons 5:1 or better). The test data has no Rejected or Reopened report, so those two were not seen on a page.
 - **Known:** on a 390 px phone, "Under Review" and "In Progress" still shorten the reference number in the citizen's list. The full number is on the report page.
 
+### Session 27 — 29 Dec 2026: the top bar hides while scrolling
+
+Asked, with a screen recording: "when you scroll up: hide the nav bar on top or blend the floating cards in the back of the nav bar". Cards were cut off in a hard line at the bar's lower edge. Both were done.
+
+- **Hides:** the bar slides away while the reader moves down a page and comes back after a small move up, at the top of the page and on every new page. It stays while the menu or the notifications are open, and when it is reached with the keyboard.
+- **Blends:** the line under the bar is gone. Its glass runs on for 28 px and thins out, so cards melt into it.
+- **Admin on a computer:** the side links move up into the free space and back.
+- **Where:** `src/components/top-bar.tsx` (moved out of `app-shell.tsx`) and `.top-bar` in `src/theme/glass.css`. Every page with the bar has it. With reduced motion it hides without sliding.
+- **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, and 45 checks with real scrolling in headless Chrome (start, citizen and admin pages, desktop, phone, reduced motion). Not checked: Safari, Firefox and a real phone.
+- **Noticed:** the recording shows the light admin design that was replaced on 28 Dec at 23:54 (`ba5fb5e`), so it was made on an older Vercel address or in a tab left open since then.
+
 ## How to run
 
 ```bash

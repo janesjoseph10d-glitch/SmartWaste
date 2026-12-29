@@ -7,6 +7,7 @@ import { Avatar } from "./avatar";
 import { Canvas } from "./canopy";
 import { NotificationBell } from "./notification-bell";
 import { AdminMenu, GlassNav, LiveRefresh, LogoutButton, PageEnter, PwaRegister, SideNav, TabBar, type NavItem } from "./shell-client";
+import { TopBar } from "./top-bar";
 
 const NAV: Record<string, NavItem[]> = {
   CITIZEN: [
@@ -44,11 +45,6 @@ export function Logo({ compact = false, onBrand = false, tight = false }: { comp
       </span>
     </Link>
   );
-}
-
-/** Header on the top edge. When the page is pulled past its top the bar stretches down with it: see .top-bar. */
-export function TopBar({ children }: { children: ReactNode }) {
-  return <header className="brand-band top-bar sticky top-0 z-40 pt-[env(safe-area-inset-top)]">{children}</header>;
 }
 
 export async function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
@@ -92,7 +88,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
         </TopBar>
         <div className="flex flex-1">
           <aside className="hidden w-64 shrink-0 border-r border-border bg-[rgba(9,28,14,0.62)] lg:block">
-            <nav aria-label="Admin sections" className="sticky top-16 p-3">
+            <nav aria-label="Admin sections" className="side-links sticky top-16 p-3">
               <p className="px-3 pb-1 pt-2 text-xs font-bold text-muted">{roleLabel}</p>
               <SideNav name="side" items={nav} />
             </nav>

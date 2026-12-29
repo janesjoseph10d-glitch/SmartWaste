@@ -139,8 +139,28 @@
    * the screen. So the top edge never leaves the screen's edge and the bar looks as if it stretches.
    * The fill runs left to right only: one that ran downwards would shift with the extra height.
    */
+  .top-bar {
+    --melt: 28px;
+    border-bottom: 0;
+    transition: translate 320ms var(--ease);
+  }
+  /* The glass runs on below the bar and thins out, so cards melt into it instead of being cut off at a line. */
   .top-bar::before {
-    top: -70vh;
+    inset: -70vh 0 calc(var(--melt) * -1);
+    pointer-events: none;
+    mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, 0.35) calc(var(--melt) * 0.45), #000 calc(var(--melt) * 1.25));
+  }
+  /* Slid away while the reader moves down the page (top-bar.tsx). At rest there is no translate at all: with one,
+   * the bar would become the containing block for the admin menu's fixed-position sheet. */
+  .top-bar[data-away] {
+    translate: 0 calc(-100% - var(--melt));
+  }
+  /* The admin's side links move up into the space the bar leaves. */
+  .side-links {
+    transition: translate 320ms var(--ease);
+  }
+  .top-bar[data-away] ~ div .side-links {
+    translate: 0 -4rem;
   }
   /* Links in a channel in the glass with one droplet in it: header, filter tabs. The droplet moves by useDroplet. */
   .glass-nav {
