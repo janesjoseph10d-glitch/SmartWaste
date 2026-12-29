@@ -1,7 +1,7 @@
-import { Navigation } from "lucide-react";
 import { notFound } from "next/navigation";
+import { DirectionsLink } from "@/components/directions-link";
 import { SingleLocationMap } from "@/components/map";
-import { Facts, mapsLink, ReportPhotos, Section, Timeline } from "@/components/report-detail";
+import { Facts, ReportPhotos, Section, Timeline } from "@/components/report-detail";
 import { TaskActions } from "@/components/task-actions";
 import { Alert, fmtDate, PageHeader, PriorityBadge, RefNo, StatusChip } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
@@ -46,7 +46,7 @@ export default async function WorkerTaskPage({ params }: { params: Promise<{ id:
           </div>
         )}
         <div className="space-y-(--gap) lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <Section title="Location" actions={<a className="btn-mint btn-sm" href={mapsLink(r.latitude, r.longitude)} target="_blank" rel="noreferrer"><Navigation aria-hidden size={14} strokeWidth={1.75} />Directions</a>}>
+          <Section title="Location" actions={<DirectionsLink lat={r.latitude} lng={r.longitude} />}>
             <SingleLocationMap lat={r.latitude} lng={r.longitude} />
             <p className="hint">{r.addressText ?? "No landmark given"} <span className="font-mono">({r.latitude.toFixed(6)}, {r.longitude.toFixed(6)})</span></p>
           </Section>

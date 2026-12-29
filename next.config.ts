@@ -5,7 +5,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Geolocation and camera are used by the report form on this origin only.
+  // Used on this origin only: geolocation by the report form and the worker's Directions button, camera by the report form.
   { key: "Permissions-Policy", value: "geolocation=(self), camera=(self), microphone=()" },
 ];
 

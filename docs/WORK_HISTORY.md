@@ -424,6 +424,15 @@ Asked: "make it all glass morphism. do that for all pages", then "match this pho
 
 **Where things stand:** the live site has the session 18 design. Photo uploads work there. Reset emails still wait for the `SMTP_*` settings in Vercel.
 
+### Session 20 — 29 Dec 2026: OpenStreetMap instead of Google Maps
+
+Asked: "use open map instead of google map".
+
+- **Already on OpenStreetMap:** every map inside the app. Only two links still opened Google Maps.
+- **Open in maps** (admin report page) now opens openstreetmap.org with a marker on the place.
+- **Directions** (worker task page) now opens OpenStreetMap driving directions. OpenStreetMap does not fill in the start by itself, so the button reads the worker's position first. If that is refused or fails, only the destination is filled in. OpenStreetMap shows the route as a list and a line; it has no spoken navigation.
+- **Checked:** types, lint (1 known warning), 106 unit tests and the build pass; the 9 database tests were skipped. The button was tried on its own in headless Chrome with position allowed, refused, missing and slow, and with new tabs blocked. Not checked: a real phone.
+
 ## How to run
 
 ```bash

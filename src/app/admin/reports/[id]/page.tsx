@@ -4,12 +4,13 @@ import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AiPanel, AssignPanel, EditFields, ReopenPanel, ReviewPanel } from "@/components/admin/report-actions";
 import { SingleLocationMap } from "@/components/map";
-import { Facts, mapsLink, ReportPhotos, Section, Timeline } from "@/components/report-detail";
+import { Facts, ReportPhotos, Section, Timeline } from "@/components/report-detail";
 import { Alert, fmtDate, PageHeader, PriorityBadge, RefNo, SampleTag, StatusChip } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
 import { SEVERITY_LABELS, type SeverityBand } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { osmPlaceLink } from "@/lib/geo/osm-links";
 import { findPossibleDuplicates, getReportForUser } from "@/lib/services/report-service";
 import { nextStatuses } from "@/lib/services/status-rules";
 import { getSettings } from "@/lib/settings";
@@ -79,7 +80,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
       <div className="grid gap-(--gap) xl:grid-cols-[1.25fr_1fr]">
         <div className="space-y-(--gap)">
           <Section title="Photos"><ReportPhotos images={r.images} /></Section>
-          <Section title="Location" actions={<a className="btn-secondary btn-sm" href={mapsLink(r.latitude, r.longitude)} target="_blank" rel="noreferrer"><ExternalLink aria-hidden size={14} strokeWidth={1.75} />Open in maps</a>}>
+          <Section title="Location" actions={<a className="btn-secondary btn-sm" href={osmPlaceLink({ lat: r.latitude, lng: r.longitude })} target="_blank" rel="noreferrer"><ExternalLink aria-hidden size={14} strokeWidth={1.75} />Open in maps</a>}>
             <SingleLocationMap lat={r.latitude} lng={r.longitude} />
             <p className="hint font-mono">
               {r.latitude.toFixed(6)}, {r.longitude.toFixed(6)} · {r.locationSource === "GPS" ? `GPS${r.locationAccuracy ? ` ±${Math.round(r.locationAccuracy)} m` : ""}` : "Map pin"}

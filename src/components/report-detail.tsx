@@ -74,7 +74,3 @@ export function Section({ title, children, actions }: { title: string; children:
     </section>
   );
 }
-
-export function mapsLink(lat: number, lng: number) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-}
