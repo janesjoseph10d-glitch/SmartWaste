@@ -471,6 +471,16 @@ Asked: "make the login like this, but keep the color", with a 16-second screen r
 - **Where:** `auth-card.tsx`, `auth-forms.tsx`, `NopeButton` in `button.tsx`, `src/theme/auth.css`. The login API also returns the picture address and the number of unread notifications.
 - **Checked:** types, lint (1 known warning), 125 tests including the 9 database tests, the build, and 49 checks in headless Chrome on a local database (desktop, phone, reduced motion, new account). Not checked: Safari, Firefox and a real phone.
 
+### Session 25 — 29 Dec 2026: keeping the free Supabase project awake
+
+Asked: "to avoid Supabase suspension set up a cron job on this computer, it should trigger by itself after the system is turned off and rebooted".
+
+- **Why:** Supabase pauses a free project after a week with too few database requests. Its guide says that a few a day are typically enough, not that they are a guarantee.
+- **What:** `scripts/keep-awake.ps1` opens the live site's status page, which reads the database, three times per run. It holds no password or key.
+- **When:** a Windows scheduled task, "Smart Waste Watch - keep Supabase awake", runs it one minute after logging in to Windows and every 4 hours while the computer is on. Missed runs are made up for.
+- **Look or remove:** run the script with `-Status` or `-Uninstall`. Run `-Install` again if the project folder moves. The log is `%LOCALAPPDATA%\SmartWasteWatch\keep-awake.log`.
+- **Limit:** it cannot run while the computer is off, or before someone logs in. If the computer stays off for about a week, the project can still be paused.
+
 ## How to run
 
 ```bash
