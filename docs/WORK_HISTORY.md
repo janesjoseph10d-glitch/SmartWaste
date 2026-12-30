@@ -33,7 +33,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Manrope headings and Inter text (session 6); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
+| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Plus Jakarta Sans titles, DM Sans text and a Bebas Neue headline (session 32); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
 | Maps | MapLibre with OpenFreeMap streets: place search, directions, three styles and full screen (session 31). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 146 tests pass, database tests included (session 31). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 31), with one intentional lint warning |
+| Automated tests | 146 tests pass, database tests included (session 32). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 32), with one intentional lint warning |
 | PageSpeed | Start, log-in and privacy pages: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO (session 28). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
@@ -84,7 +84,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 ### Work
 
 11. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
-12. Give the status its own line in "My reports" on phones, so that it no longer shortens the reference number.
+12. Give the status its own line in "My reports" on the smallest phones, so that it no longer shortens the reference number.
 13. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, and a demo walkthrough with screenshots.
 
 ---
@@ -107,7 +107,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 - Notifications are in-app only. Live updates use 15-second polling, not push.
 - The API lets a citizen edit a report before review and correct the AI category, but the citizen pages have no controls for either yet.
 - Admins cannot change another user's profile picture.
-- On a 390 px phone, "Under Review" and "In Progress" shorten the reference number in "My reports". The full number is on the report page.
+- On phones narrower than 390 px the status shortens the reference number in "My reports". The full number is on the report page.
 
 - Map tiles, place search and directions come from free public services without a guarantee. If one is down, the map says so and reports still work.
 - Directions are limited to one request a second for the whole site, and travel times do not know the traffic.
@@ -209,7 +209,8 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [28](#session-28-pagespeed-100) | 29 Dec | PageSpeed 97–100 | `fb90bdf` `fc546ac` |
 | [29](#session-29-one-notification-entry-per-report) | 29 Dec | One notification entry per report, even tab bar | `0085805` |
 | [30](#session-30-liquid-glass-cards) | 30 Dec | Cards like slabs of liquid glass | `917234e` |
-| [31](#session-31-interactive-maps) | 30 Dec | MapLibre maps with search, directions and styles | The commit after `917234e` |
+| [31](#session-31-interactive-maps) | 30 Dec | MapLibre maps with search, directions and styles | `8b12632` |
+| [32](#session-32-new-typography) | 30 Dec | New fonts and text sizes from a table | `5fea342` |
 
 ---
 
@@ -700,3 +701,16 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Packages:** `maplibre-gl` added; `leaflet`, `react-leaflet` and `@types/leaflet` removed. No new database tables.
 - **Where:** `src/components/map/`, `src/theme/map.css`, `src/lib/services/geo-service.ts`, `src/app/api/v1/geo/`, `scripts/copy-map-worker.mjs`.
 - **Checked:** types, lint, 146 tests (14 new), build, and 37 checks in headless Chrome at desktop and phone size with the real map services: search, own location allowed and refused, routes, styles, full screen, moving pins, and messages when a service fails. **Not checked:** the live site, a real phone, Safari and Firefox.
+
+### Session 32: new typography
+
+*30 Dec 2026.* Asked, with a table of fonts, sizes and weights for phones (written for a restaurant app): "use this typography in our" app.
+
+- **Fonts:** Plus Jakarta Sans for titles and names, DM Sans for everything else, Bebas Neue for the start page's headline only. They replace Manrope and Inter.
+- **Sizes on phones:** headline 40 px; report number and sign-in titles 32; page titles 28; logo 22; section headings 20; name on a card 20; small card titles 18; names in lists and on the map 16; text and fields 16; buttons 14 to 16; labels and supporting text 14; notes and badges 12 to 13; tab bar 11.2.
+- **From restaurants to reports:** the "restaurant page" is the report page. The "restaurant name on a card" is the kind of waste, so "My reports" and "My tasks" now show it large, with the ward on a line of its own.
+- **Wider screens:** the same sizes, except a larger headline (60 and 76 px), section headings of 22 px and fields of 15 px.
+- **Also better:** fields are 16 px on phones, so iPhones should no longer zoom in on them, and reference numbers in "My reports" fit on a 390 px phone.
+- **Smallest phones:** below 375 px the logo is 18 px, and the report number shrinks to fit the width.
+- **Where:** `src/theme/type.css` lists all sizes; the fonts are loaded in `src/app/layout.tsx` and `src/app/page.tsx`.
+- **Checked:** types, lint, 146 tests, build, 18 pages at 360, 390 and 1360 px (sizes measured, nothing wider than the screen), the 14 checks of session 30 and 29 map checks. PageSpeed on this computer: 97 and 98 for the start page, 97 for log-in, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
