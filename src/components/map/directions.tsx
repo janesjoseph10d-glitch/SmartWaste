@@ -116,7 +116,7 @@ function RouteLine({ route, dashed }: { route: Route | null; dashed: boolean }) 
       const layout = { "line-cap": "round", "line-join": "round" } as const;
       const before = map.getLayer("spots") ? "spots" : undefined; // markers stay on top
       map.addLayer({ id: "route-edge", type: "line", source: "route", layout, paint: { "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.95 } }, before);
-      map.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#0b8f5a", "line-width": 5.5 } }, before);
+      map.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#0a5c3a", "line-width": 5.5 } }, before);
     }
     map.getSource<GeoJSONSource>("route")!.setData(route ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route.line } } : { type: "FeatureCollection", features: [] });
     map.setPaintProperty("route", "line-dasharray", dashed ? [0.4, 1.7] : undefined);

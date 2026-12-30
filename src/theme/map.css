@@ -10,7 +10,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-tile);
-  background: #dfe8df;
+  background: #d2ebcd;
   color: var(--foreground);
 }
 .map-frame[data-style="dark"] {
@@ -106,6 +106,7 @@
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 7px;
 }
+.map-swatch-green { background: linear-gradient(135deg, #a2d69d 45%, #6dbfae 45%); }
 .map-swatch-liberty { background: linear-gradient(135deg, #cfe6b8 45%, #a4d2ee 45%); }
 .map-swatch-positron { background: linear-gradient(135deg, #f4f4f2 45%, #d3dadc 45%); }
 .map-swatch-dark { background: linear-gradient(135deg, #1b1b1d 45%, #3a3a3f 45%); }

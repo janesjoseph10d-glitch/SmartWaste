@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useM
 import { Spinner } from "@/components/button";
 import { currentPosition, type Position } from "@/lib/client/position";
 import { osmPlaceLink } from "@/lib/geo/osm-links";
-import { MAP_STYLES, savedStyle, saveStyle, styleUrl, type MapStyleId } from "./styles";
+import { MAP_STYLES, savedStyle, saveStyle, styleChange, styleUrl, type MapStyleId } from "./styles";
 
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs"); // put there by scripts/copy-map-worker.mjs
 
@@ -71,6 +71,7 @@ export function MapFrame({ label, height, center, zoom, scrollsPage = false, onC
     const m = new MapLibreMap({
       container: box.current,
       style: styleUrl(start.style),
+      transformStyle: styleChange(start.style),
       center: start.center,
       zoom: start.zoom,
       maxZoom: 19,
@@ -118,7 +119,7 @@ export function MapFrame({ label, height, center, zoom, scrollsPage = false, onC
     saveStyle(id);
     setStyleLoading(true);
     setFailed(false);
-    live.current?.setStyle(styleUrl(id), { diff: false });
+    live.current?.setStyle(styleUrl(id), { diff: false, transformStyle: styleChange(id) });
   }
 
   /* ---- own position ---- */

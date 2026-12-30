@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { StyleSpecification } from "maplibre-gl";
+import { inGreen } from "@/components/map/styles";
 import { parsePlaces } from "@/lib/geo/places";
 import { formatDistance, formatDuration, parseRoute } from "@/lib/geo/routes";
 import { placeSearchSchema, reportPatchSchema, routeSchema, wardPatchSchema, wardSchema } from "@/lib/validation";
@@ -70,5 +72,19 @@ describe("coordinates sent to the server", () => {
       expect(wardSchema.safeParse({ ...ward, ...centre }).success).toBe(false);
       expect(wardPatchSchema.safeParse(centre).success).toBe(false);
     }
+  });
+});
+
+describe("the green map", () => {
+  const paintOf = (id: string, paint: object) => (inGreen({ version: 8, sources: {}, layers: [{ id, type: "line", source: "s", paint }] } as unknown as StyleSpecification).layers[0] as { paint: Record<string, unknown> }).paint;
+  it("gives roads, water and names their own colours and keeps the rest of the layer", () => {
+    expect(paintOf("road_motorway", { "line-color": "#fc8", "line-width": 3 })).toEqual({ "line-color": "#d3ea7c", "line-width": 3 });
+    expect(paintOf("road_motorway_casing", { "line-color": "#e9ac77" })).toEqual({ "line-color": "#69a873" });
+    expect(paintOf("road_service_track", { "line-color": "#fff" })).toEqual({ "line-color": "#fbfff8" });
+    expect(paintOf("water", { "fill-color": "blue" })).toEqual({ "fill-color": "#6dbfae" });
+    expect(paintOf("water_name_point_label", { "text-color": "blue", "text-halo-color": "#fff" })["text-color"]).toBe("#173b26");
+  });
+  it("leaves a layer it does not know as it is", () => {
+    expect(paintOf("something_new", { "line-color": "red" })).toEqual({ "line-color": "red" });
   });
 });
