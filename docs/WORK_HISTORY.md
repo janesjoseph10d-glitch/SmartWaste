@@ -33,7 +33,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Plus Jakarta Sans titles, DM Sans text and a Bebas Neue headline (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
+| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
 | Maps | MapLibre with OpenFreeMap streets: place search, directions, four styles and full screen (session 31), green by default (session 33). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 148 tests pass, database tests included (session 34). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 34), with one intentional lint warning |
+| Automated tests | 148 tests pass, database tests included (session 35). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 35), with one intentional lint warning |
 | PageSpeed | Start, log-in and privacy pages: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO (session 28). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
@@ -211,6 +211,7 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [32](#session-32-new-typography) | 30 Dec | New fonts and text sizes from a table | `5fea342` |
 | [33](#session-33-green-map) | 30 Dec | Maps in the site's greens | `94336f5` |
 | [34](#session-34-larger-text-on-phones) | 30 Dec | Larger text on phones | `f8a0109` |
+| [35](#session-35-a-typeface-like-batica-sans) | 30 Dec | Titles and buttons in Parkinsans | `b9e8d19` |
 
 ---
 
@@ -733,3 +734,13 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Made to fit:** in "My reports" and "My tasks" the number and the status each have a line, so the number is never cut off, and an address may use two lines. The logo is always on two lines on phones, and date and choice fields stay at 16 px.
 - **Known:** on a 360 px phone, long names on a card can still be shortened, and the three ward buttons take two rows.
 - **Checked:** types, lint, 148 tests, build, 18 pages at 360, 390 and 1360 px, the 14 checks of session 30 and 30 map checks. PageSpeed on this computer: 98 for the start and log-in pages, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
+
+### Session 35: a typeface like Batica Sans
+
+*30 Dec 2026.* Asked, with a picture of the typeface Batica Sans: "use this font".
+
+- **Not Batica Sans itself:** it is a paid typeface by Yukita Creative. The free download is for personal use only, and a website and a public repository would hand the file on to everyone.
+- **Instead:** Parkinsans, a free typeface with the same marks: a round one-storey "a", a "y" like a "u" with a tail, wide and bold. It was chosen by comparing the picture with the bold sans-serifs on Google Fonts.
+- **Where it is used:** headline, titles, names, big numbers, logo and buttons, in place of Plus Jakarta Sans and Bebas Neue. Text that is read, and small buttons, stay in DM Sans.
+- **With a web licence for Batica Sans:** put its files in `src/app/fonts` and load them in `src/app/layout.tsx` under the same name (`--font-titles`). Nothing else has to change, but check that the wider or narrower letters still fit.
+- **Checked:** types, lint, 148 tests, build, 18 pages at 360 and 390 px, the same pages at 1360 px before three last small-phone fixes, 30 map checks and the 14 checks of session 30 (one, the version for Safari, failed once with five browsers running and passed three times by itself). PageSpeed on this computer: 95 for the start page, 97 for log-in, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
