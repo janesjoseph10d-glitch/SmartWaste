@@ -34,7 +34,7 @@ export default async function CitizenDashboard() {
       <section className="panel-brand relative overflow-hidden pad">
         <div className="relative">
         <h1 className="page-title">Welcome back</h1>
-        <p className="mt-1.5 max-w-[17rem] text-sm leading-5 text-muted sm:max-w-md">Spotted waste in a public place? Add a photo and a pin, and follow it until it is cleaned up.</p>
+        <p className="mt-1.5 max-w-[19rem] text-base leading-6 text-muted sm:max-w-md">Spotted waste in a public place? Add a photo and a pin, and follow it until it is cleaned up.</p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Link href="/citizen/reports/new" className="btn-cta w-full sm:w-auto"><LinkSpinner /><Camera aria-hidden size={22} strokeWidth={2.25} />Report waste</Link>
           <Link href="/citizen/reports" className="btn-secondary w-full sm:w-auto"><LinkSpinner /><List aria-hidden size={18} strokeWidth={1.75} />My reports</Link>

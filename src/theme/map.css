@@ -245,7 +245,7 @@
   justify-content: center;
   gap: 6px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   transition: background-color 150ms, scale 150ms;
 }
@@ -345,7 +345,7 @@
   border-radius: 10px;
   background: #0d2012;
   color: #f7fbf3;
-  font: 600 12px/16px var(--font-inter), sans-serif;
+  font: 600 13px/18px var(--font-dm-sans), sans-serif;
   box-shadow: 0 6px 18px rgba(2, 12, 5, 0.35);
   pointer-events: none;
 }

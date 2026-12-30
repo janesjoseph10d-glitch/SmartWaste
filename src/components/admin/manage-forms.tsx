@@ -83,7 +83,7 @@ export function UserRowActions({ user, wards, isSelf }: { user: { id: number; is
         {user.role !== "CITIZEN" && (
           <>
             <label htmlFor={`ward-${user.id}`} className="sr-only">Ward</label>
-            <select id={`ward-${user.id}`} className="input py-1.5 text-xs sm:w-36" defaultValue={user.wardId ?? ""} disabled={busy} onChange={(e) => patch({ wardId: e.target.value ? Number(e.target.value) : null })}>
+            <select id={`ward-${user.id}`} className="input py-1.5 text-base sm:text-sm sm:w-36" defaultValue={user.wardId ?? ""} disabled={busy} onChange={(e) => patch({ wardId: e.target.value ? Number(e.target.value) : null })}>
               <option value="">No ward</option>
               {wards.map((w) => <option key={w.id} value={w.id}>{w.wardCode}</option>)}
             </select>
@@ -94,7 +94,7 @@ export function UserRowActions({ user, wards, isSelf }: { user: { id: number; is
         ) : (
           <form method="post" className="flex gap-1" onSubmit={(e) => { e.preventDefault(); patch({ password: pw }).then((ok) => ok && setPw(null)); }}>
             <label htmlFor={`pw-${user.id}`} className="sr-only">New password</label>
-            <input id={`pw-${user.id}`} className="input w-36 py-1.5 text-xs" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" autoFocus />
+            <input id={`pw-${user.id}`} className="input w-36 py-1.5 text-base sm:text-sm" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" autoFocus />
             <Button className="btn-primary btn-sm" loading={busy}>Set</Button>
             <button type="button" className="btn-secondary btn-sm" onClick={() => setPw(null)}>Cancel</button>
           </form>
@@ -197,7 +197,7 @@ export function EntityRowActions({ kind, id, name, isActive, centre }: { kind: "
         {editing ? (
           <form method="post" className="flex gap-1" onSubmit={(e) => { e.preventDefault(); patch({ [nameKey]: value }).then((ok) => ok && setEditing(false)); }}>
             <label htmlFor={`rn-${kind}-${id}`} className="sr-only">Name</label>
-            <input id={`rn-${kind}-${id}`} className="input w-40 py-1.5 text-xs" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
+            <input id={`rn-${kind}-${id}`} className="input w-40 py-1.5 text-base sm:text-sm" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
             <Button className="btn-primary btn-sm" loading={busy}>Save</Button>
             <button type="button" className="btn-secondary btn-sm" onClick={() => { setEditing(false); setValue(name); }}>Cancel</button>
           </form>

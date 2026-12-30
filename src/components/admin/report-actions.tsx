@@ -60,7 +60,7 @@ export function ReviewPanel({ reportId, allowed, priorities, currentPriority, re
       {messages}
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Decision">
         {opts.map((d) => (
-          <label key={d} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold ${decision === d ? (d === "REJECTED" ? "border-danger bg-danger-soft text-danger" : "border-brand bg-brand-soft text-brand") : "border-border hover:bg-raised"}`}>
+          <label key={d} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${decision === d ? (d === "REJECTED" ? "border-danger bg-danger-soft text-danger" : "border-brand bg-brand-soft text-brand") : "border-border hover:bg-raised"}`}>
             <input type="radio" name="decision" value={d} checked={decision === d} onChange={() => setDecision(d)} className="sr-only" />
             {LABEL[d]}
           </label>

@@ -14,7 +14,7 @@ export function StatCard({ label, value, icon: Icon, href, highlight = false }: 
       </span>
       <span>
         <CountUp value={value} className="block font-display text-[28px] font-bold leading-none text-foreground sm:text-[32px]" />
-        <span className="mt-1.5 block text-xs font-medium leading-[15px] text-foreground">{label}</span>
+        <span className="mt-1.5 block text-[13px] font-medium leading-4 text-foreground">{label}</span>
       </span>
     </>
   );

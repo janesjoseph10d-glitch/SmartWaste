@@ -39,14 +39,14 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-sans text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-sans text-[15px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
 }
 @utility btn-primary {
   @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108;
 }
 /* The one thing a page is for: btn-primary, larger and lit from within. At most one per page. Breathes in motion.css. */
 @utility btn-cta {
-  @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-[17px] font-bold;
+  @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-base font-semibold;
   background-image: linear-gradient(180deg, #fbffe9 0%, #dcf7a6 52%, #c0ee74 100%);
   color: #10290f;
   box-shadow: 0 0 0 4px rgba(217, 249, 157, 0.2), 0 10px 34px rgba(190, 242, 100, 0.42), inset 0 1px 0 #ffffff;
@@ -74,10 +74,10 @@
   @apply btn bg-error text-white hover:brightness-95;
 }
 @utility btn-sm {
-  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 text-xs shadow-none;
+  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 text-sm shadow-none max-[374px]:px-2.5;
 }
 @utility input {
-  @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-[15px] text-foreground transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger sm:text-sm;
+  @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-base text-foreground transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger sm:text-[15px];
 }
 
 @layer components {
@@ -99,7 +99,7 @@
     background: var(--emerald) var(--gradient-button);
     color: var(--button-ink);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     box-shadow: var(--shadow-button);
     transition: transform 160ms var(--ease), filter 150ms;
   }

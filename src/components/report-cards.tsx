@@ -19,8 +19,8 @@ export function ReportTimeline({ items }: { items: Items }) {
     <ol className="relative space-y-6 pl-5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-0.5 before:rounded-full before:bg-border-strong">
       {days.map((d) => (
         <li key={d.day}>
-          <h2 className="relative mb-3 text-xs font-semibold text-foreground">
-            <span aria-hidden className="absolute -left-5 top-0.5 h-3 w-3 rounded-full bg-eco ring-4 ring-eco/25" />
+          <h2 className="relative mb-3 text-sm font-semibold text-foreground">
+            <span aria-hidden className="absolute -left-5 top-1 h-3 w-3 rounded-full bg-eco ring-4 ring-eco/25" />
             {d.day}
           </h2>
           <ReportCards items={d.items} />
@@ -49,11 +49,9 @@ export function ReportCards({ items }: { items: Items }) {
                 <span className="min-w-0 truncate font-mono text-xs font-medium tabular-nums text-foreground">{r.referenceNo}</span>
                 <StatusChip status={r.status} />
               </div>
-              <p className="mt-1.5 truncate text-sm font-medium text-foreground">
-                {r.category ?? "Category not set"}
-                {r.ward ? <span className="font-normal text-muted"> · {r.ward}</span> : null}
-              </p>
-              <p className="mt-0.5 truncate text-xs text-muted">
+              <p className="card-name mt-1 truncate">{r.category ?? "Category not set"}</p>
+              {r.ward && <p className="mt-0.5 truncate text-sm text-muted">{r.ward}</p>}
+              <p className="mt-0.5 truncate text-sm text-muted">
                 {/* Date first: when space runs out, the address is what gets shortened. */}
                 <span className="tabular-nums">{fmtDate(r.createdAt)}</span>
                 <span aria-hidden> · </span>

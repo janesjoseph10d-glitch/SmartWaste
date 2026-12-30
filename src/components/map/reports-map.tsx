@@ -47,7 +47,6 @@ export function ReportsMap({ points, clusters = [], height = "h-[560px]", label 
       ) : (report || place) && (
         <Details
           title={name!}
-          mono={!!report}
           chip={report && <StatusChip status={report.status} />}
           onClose={() => show(null)}
           actions={
@@ -61,7 +60,7 @@ export function ReportsMap({ points, clusters = [], height = "h-[560px]", label 
             <>
               <p className="font-medium">{report.category ?? "Not sure"}</p>
               {report.address && <p className="text-muted">{report.address}</p>}
-              {report.clustered === false && <p className="text-xs text-muted">Not in any cluster</p>}
+              {report.clustered === false && <p className="text-[13px] text-muted">Not in any cluster</p>}
             </>
           ) : <p className="text-muted">{place!.detail}</p>}
         </Details>
@@ -76,12 +75,12 @@ function Search({ onPick, onClear }: { onPick: (p: Place) => void; onClear: () =
 }
 
 /** Card with what is known about the chosen marker: beside the map's edge on a wide map, a sheet from below on a narrow one. */
-function Details({ title, mono, chip, actions, onClose, children }: { title: string; mono: boolean; chip?: ReactNode; actions: ReactNode; onClose: () => void; children: ReactNode }) {
+function Details({ title, chip, actions, onClose, children }: { title: string; chip?: ReactNode; actions: ReactNode; onClose: () => void; children: ReactNode }) {
   return (
     <section key={title} aria-label={title} className="map-glass map-panel text-sm" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className={mono ? "font-mono text-[15px] font-semibold" : "font-display text-[17px] font-semibold"}>{title}</h3>
+          <h3 className="font-display text-base leading-6 font-bold tabular-nums">{title}</h3>
           {chip}
         </div>
         <button type="button" className="map-round" aria-label="Close details" onClick={onClose}><X aria-hidden size={18} strokeWidth={2} /></button>

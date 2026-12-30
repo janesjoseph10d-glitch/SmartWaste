@@ -43,7 +43,7 @@ export function Toast({ title, children, duration = 7000, onClose }: { title: st
           <CheckCircle2 size={22} strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[15px] font-bold text-foreground">{title}</p>
+          <p className="font-display text-base font-bold text-foreground">{title}</p>
           {children && <div className="mt-0.5 text-sm text-secondary">{children}</div>}
         </div>
         <button type="button" onClick={() => setLeaving(true)} className="-m-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-foreground" aria-label="Close notification">

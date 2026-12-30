@@ -66,8 +66,9 @@ export function PriorityBadge({ priority }: { priority: string }) {
 /** Signature: the reference number as a small mono ticket stub with a pin mark. */
 export function RefNo({ value, large = false }: { value: string; large?: boolean }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap font-mono font-medium tabular-nums text-foreground ${large ? "gap-2 text-[21px] font-semibold tracking-[-0.01em] sm:text-2xl" : "gap-1 text-xs"}`}>
-      <MapPin aria-hidden size={large ? 20 : 13} strokeWidth={1.75} className="shrink-0 text-brand" />
+    // On a phone the number needs the whole width: the pin is left out, and it shrinks a little on the smallest ones.
+    <span className={`inline-flex items-center whitespace-nowrap tabular-nums text-foreground ${large ? "hero-title gap-2 max-sm:text-[clamp(26px,8.2vw,32px)]" : "gap-1 font-mono text-[13px] font-medium"}`}>
+      <MapPin aria-hidden size={large ? 26 : 13} strokeWidth={large ? 2 : 1.75} className={`shrink-0 text-brand ${large ? "max-sm:hidden" : ""}`} />
       {value}
     </span>
   );
@@ -75,7 +76,7 @@ export function RefNo({ value, large = false }: { value: string; large?: boolean
 
 export function SampleTag() {
   return (
-    <span className="inline-flex h-5 items-center rounded-md bg-warning-soft px-1.5 text-[11px] font-medium text-warning-ink" title="Demonstration data, not a real report">
+    <span className="inline-flex h-5 items-center rounded-md bg-warning-soft px-1.5 text-xs font-medium text-warning-ink" title="Demonstration data, not a real report">
       Sample
     </span>
   );
@@ -85,8 +86,8 @@ export function EmptyState({ title, children, action }: { title: string; childre
   return (
     <div className="card flex flex-col items-center gap-2 px-4 py-8 sm:py-10 text-center">
       <Leaf aria-hidden size={48} strokeWidth={1.25} className="sway text-brand" />
-      <p className="mt-2 font-display text-[17px] font-semibold text-foreground">{title}</p>
-      {children && <div className="max-w-md text-sm text-muted">{children}</div>}
+      <p className="card-title mt-2">{title}</p>
+      {children && <div className="max-w-md text-base text-muted">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );
@@ -104,7 +105,7 @@ export function PageHeader({ title, subtitle, actions, back }: { title: ReactNod
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h1 className="page-title">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-sm leading-5 text-pretty text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-1.5 text-base leading-6 text-pretty text-muted">{subtitle}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2 max-sm:[&>.btn-primary]:w-full max-sm:has-[>.btn-primary]:w-full">{actions}</div>}
       </div>

@@ -73,7 +73,7 @@ export function Directions({ to: target, onTo, onClose }: { to: Spot; onTo: (to:
   return (
     <section aria-label="Directions" className="map-glass map-panel">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[17px] font-semibold">Directions</h3>
+        <h3 className="card-title">Directions</h3>
         <button type="button" className="map-round" aria-label="Close directions" onClick={onClose}><X aria-hidden size={18} strokeWidth={2} /></button>
       </div>
       <div className="mt-3 flex items-center gap-2">
@@ -100,7 +100,7 @@ export function Directions({ to: target, onTo, onClose }: { to: Spot; onTo: (to:
         ) : (
           <p>No way found between these places. Try another start or way of travelling.</p>
         )}
-        {done?.route && <p className="mt-2 text-xs text-muted">Estimated without live traffic.</p>}
+        {done?.route && <p className="mt-2 text-[13px] text-muted">Estimated without live traffic.</p>}
       </div>
       <RouteLine route={done?.route ?? null} dashed={mode === "foot"} />
     </section>

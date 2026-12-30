@@ -220,11 +220,11 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             <circle className="tick-ring" cx="48" cy="48" r="41" pathLength={1} stroke="var(--eco)" strokeWidth="3" transform="rotate(-90 48 48)" />
             <path className="tick-mark" d="M33 49l10.5 10.5L64 38.5" pathLength={1} stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <h2 className="mt-4 text-[26px] font-bold leading-tight">Report submitted</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Staff will review it shortly. You will get a notification each time its status changes.</p>
+          <h2 className="page-title mt-4">Report submitted</h2>
+          <p className="mx-auto mt-2 max-w-sm text-base text-muted">Staff will review it shortly. You will get a notification each time its status changes.</p>
           <div className="mt-4 rounded-[var(--radius-tile)] border border-border bg-surface px-4 py-3">
             <p className="text-xs text-muted">Your reference number</p>
-            <p className="mt-1 select-all font-mono text-[21px] font-semibold text-foreground">{done.referenceNo}</p>
+            <p className="mt-1 select-all font-display text-xl font-semibold tabular-nums text-foreground">{done.referenceNo}</p>
           </div>
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
             <Link href={`/citizen/reports/${done.id}`} className="btn-primary min-h-12"><LinkSpinner />Track report</Link>
@@ -377,7 +377,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
           })}
         </div>
 
-        <h3 className="mt-6 text-sm font-semibold text-foreground">Approximate size <span className="font-normal text-muted">(optional, a visual estimate)</span></h3>
+        <h3 className="mt-6 font-sans text-sm font-semibold text-foreground">Approximate size <span className="font-normal text-muted">(optional, a visual estimate)</span></h3>
         <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Approximate size">
           {SEVERITY_BANDS.map((s) => (
             <label key={s} className={`cursor-pointer rounded-[14px] border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${severity === s ? "border-brand bg-brand-soft" : "border-border-strong hover:bg-raised"}`}>

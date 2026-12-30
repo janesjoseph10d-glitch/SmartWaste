@@ -8,7 +8,7 @@ export const metadata = { title: "Wards & categories" };
 const reports = (n = 0) => `${n} report${n === 1 ? "" : "s"}`;
 
 function Inactive() {
-  return <span className="ml-2 inline-flex h-5 items-center rounded bg-raised px-1.5 align-middle text-[11px] font-medium text-secondary">Inactive</span>;
+  return <span className="ml-2 inline-flex h-5 items-center rounded bg-raised px-1.5 align-middle text-xs font-medium text-secondary">Inactive</span>;
 }
 
 export default async function WardsPage() {
@@ -32,8 +32,8 @@ export default async function WardsPage() {
             {wards.map((w) => (
               <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
                 <div>
-                  <p className="text-sm"><span className="font-mono text-xs text-muted">{w.wardCode}</span> <strong>{w.wardName}</strong>{!w.isActive && <Inactive />}</p>
-                  <p className="text-xs text-muted">{reports(wc.get(w.id))}{w.centerLat != null && w.centerLng != null ? ` · centre ${w.centerLat.toFixed(4)}, ${w.centerLng.toFixed(4)}` : " · no centre point"}</p>
+                  <p className="font-display font-bold"><span className="font-mono text-[13px] font-normal text-muted">{w.wardCode}</span> {w.wardName}{!w.isActive && <Inactive />}</p>
+                  <p className="text-sm text-muted">{reports(wc.get(w.id))}{w.centerLat != null && w.centerLng != null ? ` · centre ${w.centerLat.toFixed(4)}, ${w.centerLng.toFixed(4)}` : " · no centre point"}</p>
                 </div>
                 <EntityRowActions kind="wards" id={w.id} name={w.wardName} isActive={w.isActive} centre={w.centerLat != null && w.centerLng != null ? { lat: w.centerLat, lng: w.centerLng } : null} />
               </li>
@@ -50,8 +50,8 @@ export default async function WardsPage() {
             {categories.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pad-x py-3">
                 <div>
-                  <p className="text-sm font-semibold">{c.name}{!c.isActive && <Inactive />}</p>
-                  <p className="text-xs text-muted">{c.description ?? "No description"} · {reports(cc.get(c.id))}</p>
+                  <p className="font-display font-bold">{c.name}{!c.isActive && <Inactive />}</p>
+                  <p className="text-sm text-muted">{c.description ?? "No description"} · {reports(cc.get(c.id))}</p>
                 </div>
                 <EntityRowActions kind="categories" id={c.id} name={c.name} isActive={c.isActive} />
               </li>

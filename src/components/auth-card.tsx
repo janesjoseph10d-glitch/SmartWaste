@@ -58,8 +58,8 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logo-160.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="52px" alt="" width={52} height={52} />
               </Link>
-              <h1 className="mt-5 font-display text-[28px] leading-tight font-bold tracking-[-0.02em] text-foreground">{title}</h1>
-              {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+              <h1 className="hero-title mt-5">{title}</h1>
+              {subtitle && <p className="mt-1.5 text-base text-muted">{subtitle}</p>}
               <div className="mt-6">{children}</div>
             </WelcomeContext>
           )}
@@ -115,10 +115,10 @@ function Welcome({ who }: { who: SignedIn }) {
         <Avatar name={who.name} url={who.avatarUrl} className={`h-24 w-24 ${who.avatarUrl ? "" : "overflow-visible"} border-[3px] border-white/85 text-3xl shadow-[0_14px_34px_rgba(2,12,5,0.45)]`} />
         <span aria-hidden className="welcome-badge"><Tick /></span>
       </span>
-      <h1 ref={heading} tabIndex={-1} className="mt-5 max-w-full font-display text-[28px] leading-tight font-bold tracking-[-0.02em] break-words text-foreground outline-none">
+      <h1 ref={heading} tabIndex={-1} className="hero-title mt-5 max-w-full break-words outline-none">
         Hi {who.name.split(/\s+/)[0]}
       </h1>
-      <p className="mt-1.5 text-sm text-muted">{who.isNew ? "Your account is ready." : `You're in. ${news}`}</p>
+      <p className="mt-1.5 text-base text-muted">{who.isNew ? "Your account is ready." : `You're in. ${news}`}</p>
       {/* Someone about to press one of these is not sent elsewhere under their finger. */}
       <div className="mt-6 flex flex-wrap justify-center gap-2" onPointerEnter={stay} onPointerLeave={() => !leaving && wait()} onFocus={stay}>
         {SHORTCUTS[who.role].map((s) => (

@@ -35,7 +35,7 @@ export default async function WorkerTasks({ searchParams }: { searchParams: Prom
     <>
       <section className="panel-brand mb-(--gap) pad">
         <h1 className="page-title">My tasks</h1>
-        <p className="mt-1.5 text-sm text-muted">{open.length} open task{open.length === 1 ? "" : "s"} assigned to you.</p>
+        <p className="mt-1.5 text-base text-muted">{open.length} open task{open.length === 1 ? "" : "s"} assigned to you.</p>
         <ul className="stagger mt-4 grid grid-cols-3 gap-2 sm:gap-3">
           {stats.map((s) => <li key={s.label}><StatCard {...s} /></li>)}
         </ul>
@@ -58,13 +58,14 @@ export default async function WorkerTasks({ searchParams }: { searchParams: Prom
                       <span className="min-w-0 truncate font-mono text-xs font-semibold">{t.report.referenceNo}</span>
                       <StatusChip status={t.taskStatus} />
                     </div>
-                    <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm">
+                    <p className="card-name mt-1 truncate">{t.report.category}</p>
+                    <p className="mt-0.5 flex min-w-0 items-center gap-2 text-sm">
                       <PriorityBadge priority={t.report.priority} />
-                      <span className="min-w-0 truncate font-medium">{t.report.category}{t.report.ward ? <span className="font-normal text-muted"> · {t.report.ward}</span> : null}</span>
+                      {t.report.ward && <span className="min-w-0 truncate text-muted">{t.report.ward}</span>}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-muted">{t.report.addressText ?? `${t.report.latitude.toFixed(5)}, ${t.report.longitude.toFixed(5)}`}</p>
+                    <p className="mt-0.5 truncate text-sm text-muted">{t.report.addressText ?? `${t.report.latitude.toFixed(5)}, ${t.report.longitude.toFixed(5)}`}</p>
                     {t.dueAt && (
-                      <p className={`mt-1 text-xs ${overdue ? "font-semibold text-danger" : "text-muted"}`}>
+                      <p className={`mt-1 text-[13px] ${overdue ? "font-semibold text-danger" : "text-muted"}`}>
                         {overdue && <AlertTriangle aria-hidden size={13} strokeWidth={2} className="mr-1 inline -mt-0.5" />}{overdue ? "Overdue · " : "Due "}{fmtDate(t.dueAt)}
                       </p>
                     )}

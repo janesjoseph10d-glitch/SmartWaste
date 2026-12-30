@@ -115,11 +115,11 @@ export function PlaceSearch({ label, placeholder = "Search a place or address", 
       {list && (
         <div className="map-glass map-results">
           <ul id={`${id}-list`} role="listbox" aria-label={label}>
-            {mine && <li {...option(0)}><LocateFixed aria-hidden size={18} strokeWidth={1.75} /><span className="font-semibold">My location</span></li>}
+            {mine && <li {...option(0)}><LocateFixed aria-hidden size={18} strokeWidth={1.75} /><span className="font-display text-base font-bold">My location</span></li>}
             {places.map((p, i) => (
               <li key={p.id} {...option(i + (mine ? 1 : 0))}>
                 <MapPin aria-hidden size={18} strokeWidth={1.75} />
-                <span className="min-w-0"><span className="block truncate font-semibold">{p.name}</span><span className="block truncate text-xs text-muted">{p.detail}</span></span>
+                <span className="min-w-0"><span className="block truncate font-display text-base font-bold">{p.name}</span><span className="block truncate text-sm text-muted">{p.detail}</span></span>
               </li>
             ))}
           </ul>

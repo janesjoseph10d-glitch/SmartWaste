@@ -36,12 +36,12 @@ export function Timeline({ items }: { items: ShapedReport["timeline"] }) {
           />
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip status={h.newStatus} />
-            <time className="text-xs text-muted" dateTime={h.changedAt}>{fmtDate(h.changedAt)}</time>
+            <time className="text-[13px] text-muted" dateTime={h.changedAt}>{fmtDate(h.changedAt)}</time>
           </div>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-sm text-muted">
             {h.oldStatus ? `From ${STATUS_LABELS[h.oldStatus as ReportStatus] ?? h.oldStatus} · ` : ""}by {h.actor.name}
           </p>
-          {h.note && <p className="mt-2 rounded-xl bg-raised px-3 py-2.5 text-sm">{h.note}</p>}
+          {h.note && <p className="mt-2 rounded-xl bg-raised px-3 py-2.5 text-base">{h.note}</p>}
         </li>
       ))}
     </ol>
@@ -50,10 +50,10 @@ export function Timeline({ items }: { items: ShapedReport["timeline"] }) {
 
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-3 gap-y-3 text-sm sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)] sm:gap-x-4">
+    <dl className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-baseline gap-x-3 gap-y-3 text-base sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)] sm:gap-x-4">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-muted">{k}</dt>
+          <dt className="text-sm text-muted">{k}</dt>
           <dd className="min-w-0 break-words">{v ?? <span className="text-muted">Not given</span>}</dd>
         </div>
       ))}

@@ -6,6 +6,10 @@ import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
 import { StatusChip } from "@/components/ui";
+import { Bebas_Neue } from "next/font/google";
+
+// Only here, so that no other page has to load it.
+const bebas = Bebas_Neue({ weight: "400", subsets: ["latin"] });
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
@@ -24,7 +28,7 @@ export default async function LandingPage() {
       <Canvas opening />
       <TopBar>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Logo onBrand tight />
+          <Logo onBrand />
           <nav aria-label="Account" className="flex items-center gap-1 sm:gap-2">
             {user ? (
               <Link href={homeFor(user.role)} className="btn-secondary"><LinkSpinner />Open dashboard</Link>
@@ -42,18 +46,18 @@ export default async function LandingPage() {
         <section>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
             <div className="stagger">
-              <h1 className="text-[34px] font-bold leading-[1.12] text-foreground sm:text-5xl lg:text-[56px]">
+              <h1 className={`${bebas.className} text-[40px] leading-none text-balance text-foreground sm:text-[60px] lg:text-[76px]`}>
                 Report waste on Kochi’s streets with a photo and a pin
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-8 text-secondary">
+              <p className="mt-5 max-w-xl text-base leading-7 text-secondary sm:text-lg sm:leading-8">
                 Each report is reviewed by corporation staff, assigned to a sanitation worker and closed only with an after-cleanup photo.
                 You can follow every step.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-6 text-[15px]"><LinkSpinner />
+                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-6 text-base"><LinkSpinner />
                   {user ? "Open dashboard" : "Report waste"}
                 </Link>
-                <a href="#how" className="btn-secondary min-h-12 px-6 text-[15px]">How it works</a>
+                <a href="#how" className="btn-secondary min-h-12 px-6 text-base">How it works</a>
               </div>
             </div>
             <ReportTicket />
@@ -61,7 +65,7 @@ export default async function LandingPage() {
         </section>
 
         <section id="how" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:px-6 md:py-24">
-          <h2 className="reveal text-2xl font-semibold tracking-[-0.01em] sm:text-[28px]">How it works</h2>
+          <h2 className="reveal text-[22px] font-semibold tracking-[-0.01em] sm:text-[28px]">How it works</h2>
           <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
             {steps.map((s, i) => {
               const Icon = s.icon;
@@ -73,11 +77,11 @@ export default async function LandingPage() {
                     </span>
                     {i < steps.length - 1 && <span aria-hidden className="line-draw hidden h-px flex-1 bg-border-strong md:block" />}
                   </div>
-                  <h3 className="mt-4 font-semibold">
+                  <h3 className="card-title mt-4">
                     <span className="sr-only">Step {i + 1}: </span>
                     {s.t}
                   </h3>
-                  <p className="mt-1.5 max-w-xs text-[15px] leading-6 text-secondary">{s.d}</p>
+                  <p className="mt-1.5 max-w-xs text-base leading-6 text-secondary">{s.d}</p>
                 </li>
               );
             })}
@@ -91,8 +95,8 @@ export default async function LandingPage() {
               return (
                 <div key={r.t} className="reveal">
                   <Icon aria-hidden size={18} strokeWidth={1.75} className="text-brand" />
-                  <h3 className="mt-3 font-semibold">For {r.t.charAt(0).toLowerCase() + r.t.slice(1)}</h3>
-                  <p className="mt-1.5 text-[15px] leading-6 text-secondary">{r.d}</p>
+                  <h3 className="card-title mt-3">For {r.t.charAt(0).toLowerCase() + r.t.slice(1)}</h3>
+                  <p className="mt-1.5 text-base leading-6 text-secondary">{r.d}</p>
                 </div>
               );
             })}
@@ -142,7 +146,7 @@ function ReportTicket() {
           </p>
           <StatusChip status="IN_PROGRESS" />
         </div>
-        <p className="mt-3 text-[15px] font-semibold">Plastic · Medium (a handcart load)</p>
+        <p className="card-title mt-3">Plastic · Medium (a handcart load)</p>
         <p className="text-sm text-muted">Near Vyttila bus stop, opposite the pharmacy</p>
         <ol className="mt-5 space-y-3 border-t border-border pb-1 pt-5">
           {timeline.map((x, i) => (

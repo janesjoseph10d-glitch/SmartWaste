@@ -11,7 +11,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <Canvas />
       <div className="card enter pad w-full max-w-md text-center" role="alert">
         <h1 className="page-title">This page could not load</h1>
-        <p className="mt-2 text-sm text-muted">Nothing you saved is lost. Check your connection and try again.</p>
+        <p className="mt-2 text-base text-muted">Nothing you saved is lost. Check your connection and try again.</p>
         <button type="button" className="btn-primary mt-4" onClick={() => retry()}>Try again</button>
       </div>
     </main>

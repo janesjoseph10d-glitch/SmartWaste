@@ -45,13 +45,13 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <div className="flex min-w-0 gap-3">
                   <Avatar name={u.name} url={avatarUrl(u.avatarKey)} tone="bg-brand-soft text-brand" />
                   <div className="min-w-0">
-                    <p className="font-semibold">
+                    <p className="font-display font-bold">
                       {u.name}
-                      {!u.isActive && <span className="ml-2 inline-flex h-5 items-center rounded bg-raised px-1.5 align-middle text-[11px] font-medium text-secondary">Inactive</span>}
+                      {!u.isActive && <span className="ml-2 inline-flex h-5 items-center rounded bg-raised px-1.5 align-middle text-xs font-medium text-secondary">Inactive</span>}
                       {u.id === me.id && <span className="ml-2 text-xs text-muted">(you)</span>}
                     </p>
-                    <p className="text-xs text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ""}</p>
-                    <p className="text-xs text-muted">
+                    <p className="text-sm break-words text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ""}</p>
+                    <p className="text-sm break-words text-muted">
                       {u.ward ? `${u.ward.wardCode} ${u.ward.wardName}` : "No ward"} · joined {fmtDate(u.createdAt, false)}
                       {role === "WORKER" && <> · <strong className="text-foreground">{openBy.get(u.id) ?? 0}</strong> open, {doneBy.get(u.id) ?? 0} completed</>}
                     </p>

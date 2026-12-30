@@ -150,7 +150,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
             const Icon = ICONS[item.icon] ?? List;
             return (
               <li key={item.href}>
-                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-xs leading-4 text-foreground max-[359px]:text-[10.5px] ${on ? "font-semibold" : "font-medium"}`}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-[11.2px] leading-4 font-semibold text-foreground max-[359px]:text-[10.5px]`}>
                   <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-button-ink" : "text-secondary"}`}>
                     <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
                   </span>
@@ -215,7 +215,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
         className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden rounded-r-[24px] border-r border-border bg-(image:--card-solid) transition-transform duration-300 ease-out ${open ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full"}`}
       >
         <div className="brand-band relative z-0 flex h-16 items-center justify-between px-4">
-          <span className="font-display text-[17px] font-semibold">Menu</span>
+          <span className="card-title">Menu</span>
           <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white hover:bg-white/20" aria-label="Close menu" onClick={() => setOpen(false)}>
             <X aria-hidden size={20} strokeWidth={1.75} />
           </button>

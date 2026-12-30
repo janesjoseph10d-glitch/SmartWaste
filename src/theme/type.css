@@ -1,44 +1,67 @@
 /*
- * Type.kt — Manrope for headings, Inter for everything else.
- * Screen title 26 · section 21 · card heading 17 · body 14 · supporting and navigation 12.
+ * Type. Plus Jakarta Sans for titles and names, DM Sans for everything else, Bebas Neue for the start page's
+ * headline only (loaded in app/page.tsx).
+ *
+ * Headline 40 · report and sign-in title 32/800 · page title 28/600 · logo 22/800 · section 20-22/600 ·
+ * name on a card 20/600 · small card title 18/600 · name in a map list 16/700 · body 16/400 · buttons 14-16/600 ·
+ * labels 14/500 · supporting text 14/400 · small notes and badges 12-13 · tab bar 11.2/600.
+ * In classes: text-base is body, text-sm supporting text, text-xs badges.
  */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Reference numbers and coordinates: Inter with fixed-width digits, not a third typeface. */
-  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono--font-feature-settings: "tnum", "zero";
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Reference numbers and coordinates: DM Sans with fixed-width digits, not a typeface of their own. */
+  --font-mono: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono--font-feature-settings: "tnum";
 }
 :root {
-  --section-size: 21px;
+  --section-size: 20px;
+}
+@media (min-width: 640px) {
+  :root {
+    --section-size: 22px;
+  }
 }
 @layer components {
   .card,
   .panel-brand {
-    --section-size: 17px;
+    --section-size: 18px;
   }
 }
 body {
-  font-size: 14px;
+  font-size: 16px;
 }
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 @utility page-title {
-  @apply font-display text-[26px] leading-tight font-bold tracking-[-0.015em] text-foreground;
+  @apply font-display text-[28px] leading-[1.2] font-semibold tracking-[-0.015em] text-foreground;
 }
-/* 21px on the canvas, 17px as a card heading. */
+/* Reports and signing in: the pages that are about one thing. */
+@utility hero-title {
+  @apply font-display text-[32px] leading-[1.15] font-extrabold tracking-[-0.02em] text-foreground;
+}
+/* 20 to 22px on the canvas, 18px as a card heading. */
 @utility section-title {
   @apply font-display text-[length:var(--section-size)] leading-snug font-semibold tracking-[-0.01em] text-foreground;
+}
+/* What a card in a list is about. */
+@utility card-name {
+  @apply font-display text-xl leading-[26px] font-semibold tracking-[-0.01em] text-foreground;
+}
+@utility card-title {
+  @apply font-display text-lg leading-6 font-semibold tracking-[-0.01em] text-foreground;
 }
 @utility label {
   @apply mb-2 block text-sm font-medium text-foreground;
 }
 @utility field-error {
-  @apply mt-1 text-xs font-medium text-danger;
+  @apply mt-1 text-[13px] leading-[18px] font-medium text-danger;
 }
 @utility hint {
-  @apply mt-1 text-xs leading-[18px] text-muted;
+  @apply mt-1 text-[13px] leading-[18px] text-muted;
 }

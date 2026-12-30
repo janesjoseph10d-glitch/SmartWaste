@@ -44,11 +44,11 @@ export default async function AdminReports({ searchParams }: { searchParams: Pro
                 </span>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-secondary">
                   <PriorityBadge priority={r.priority} />
-                  <span>{r.category ?? "Not sure"}</span>
+                  <span className="font-medium text-foreground">{r.category ?? "Not sure"}</span>
                   <span className="text-muted">{r.ward ?? "Unmapped"}</span>
                   {r.isSample && <SampleTag />}
                 </span>
-                <span className="block text-xs text-muted tabular-nums">{fmtDate(r.createdAt)}</span>
+                <span className="block text-[13px] text-muted tabular-nums">{fmtDate(r.createdAt)}</span>
               </Link>
             </li>
           ))}
