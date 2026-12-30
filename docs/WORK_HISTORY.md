@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 30 Dec 2026, session 30
+- **Last updated:** 30 Dec 2026, session 35
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–30)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–35)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -42,7 +42,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Item | State |
 | --- | --- |
-| Live site | On Vercel in Dublin, updated by every push to `master`. Pages, registration and log-in work, also on an Android phone (session 15). **Reset emails do not work yet**, see [Still to do](#2-still-to-do) |
+| Live site | On Vercel in Dublin, updated by every push to `master`. Pages, registration and log-in work, also on an Android phone (session 15). On 30 Dec the public pages opened, and the status page reported the database and photo storage as working. **Reset emails do not work yet**, see [Still to do](#2-still-to-do) |
 | Database | PostgreSQL on Supabase (Ireland) through Prisma, two migrations, row level security on all tables. It started on 28 Dec with 10 sample wards, 4 categories, 6 settings and one admin account. The old SQLite file is only a backup |
 | Photos | In a private Supabase Storage bucket. Uploads from the live site work since 28 Dec (session 18), and the live site can read them since 29 Dec (session 23) |
 | Keeping Supabase awake | A scheduled task on this computer and four daily jobs on Vercel read the database, so that the free project is not paused (session 25). Not a guarantee: only the paid plan is never paused |
@@ -54,7 +54,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Automated tests | 148 tests pass, database tests included (session 35). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
 | Types, lint, production build | Pass (session 35), with one intentional lint warning |
-| PageSpeed | Start, log-in and privacy pages: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO (session 28). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
+| PageSpeed | Performance 95 for the start page and 97 for log-in, 100 for Accessibility, Best Practices and SEO (session 35). The privacy page was last measured in session 28 (97–100). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
+| Pages and maps in headless Chrome | 18 pages at phone and desktop size, 30 map checks and 14 checks of the glass cards pass (session 35), on a test database on this computer |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
 
@@ -74,17 +75,19 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 5. **Database region:** move to a Supabase project in Mumbai while the database is nearly empty, then measure the speed and repeat the workflow test.
 6. **MySQL:** check whether the project guide requires it for the final submission. The app uses PostgreSQL.
 7. **Prisma 8:** decide on the upgrade, and try it on a separate copy first.
+8. **Typeface:** keep the free Parkinsans, or buy a web licence for Batica Sans (session 35). Its files must then stay out of the public repository.
 
 ### Checks
 
-8. Try the app on a real iPhone and Android phone, especially the in-app camera, the new maps, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
-9. Check that the keep-awake task has run after a restart of this computer.
-10. Confirm the PageSpeed scores on Google's own site.
+9. Try the app on a real iPhone and Android phone, especially the in-app camera, the new maps, the larger text, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
+10. Sign in on the live site and try the maps there: search, directions, the worker's map and "Correct the location". Since session 31 they have only been tested on this computer.
+11. Check that the keep-awake task has run after a restart of this computer (no restart since 28 Dec), and that the four daily jobs have run in Vercel.
+12. Confirm the PageSpeed scores on Google's own site.
 
 ### Work
 
-11. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
-12. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, and a demo walkthrough with screenshots.
+13. Repeat the full API and browser test from session 13 on the new design, and move those scripts into the repository as automated tests.
+14. Write the remaining SRS deliverables: API documentation, deployment guide and security checklist, and a demo walkthrough with screenshots.
 
 ---
 
@@ -106,12 +109,12 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 - Notifications are in-app only. Live updates use 15-second polling, not push.
 - The API lets a citizen edit a report before review and correct the AI category, but the citizen pages have no controls for either yet.
 - Admins cannot change another user's profile picture.
-
 - Map tiles, place search and directions come from free public services without a guarantee. If one is down, the map says so and reports still work.
 - Directions are limited to one request a second for the whole site, and travel times do not know the traffic.
 
 ### Phones and sharing
 
+- On phones 360 px wide, long names on a card can be shortened, and the three buttons for each ward take two rows (sessions 34 and 35).
 - GPS and the in-app camera need https: use `npm run dev:mobile` (self-signed, so phones warn once) or a public tunnel link. Over plain http the camera falls back to the phone's camera app.
 - Public tunnel links are temporary and need this PC to stay on.
 
@@ -742,5 +745,6 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Not Batica Sans itself:** it is a paid typeface by Yukita Creative. The free download is for personal use only, and a website and a public repository would hand the file on to everyone.
 - **Instead:** Parkinsans, a free typeface with the same marks: a round one-storey "a", a "y" like a "u" with a tail, wide and bold. It was chosen by comparing the picture with the bold sans-serifs on Google Fonts.
 - **Where it is used:** headline, titles, names, big numbers, logo and buttons, in place of Plus Jakarta Sans and Bebas Neue. Text that is read, and small buttons, stay in DM Sans.
+- **Sizes:** as in session 34, except the start page headline: about 39 px on phones (was 48) and 58 on computers (was 76), because the letters are much wider.
 - **With a web licence for Batica Sans:** put its files in `src/app/fonts` and load them in `src/app/layout.tsx` under the same name (`--font-titles`). Nothing else has to change, but check that the wider or narrower letters still fit.
 - **Checked:** types, lint, 148 tests, build, 18 pages at 360 and 390 px, the same pages at 1360 px before three last small-phone fixes, 30 map checks and the 14 checks of session 30 (one, the version for Safari, failed once with five browsers running and passed three times by itself). PageSpeed on this computer: 95 for the start page, 97 for log-in, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
