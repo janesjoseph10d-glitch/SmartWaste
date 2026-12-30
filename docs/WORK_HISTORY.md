@@ -35,7 +35,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
 | Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Plus Jakarta Sans titles, DM Sans text and a Bebas Neue headline (session 32); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
-| Maps | MapLibre with OpenFreeMap streets: place search, directions, three styles and full screen (session 31). Free, without keys |
+| Maps | MapLibre with OpenFreeMap streets: place search, directions, four styles and full screen (session 31), green by default (session 33). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
 
 ### Hosting and data
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 146 tests pass, database tests included (session 32). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 32), with one intentional lint warning |
+| Automated tests | 148 tests pass, database tests included (session 33). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 33), with one intentional lint warning |
 | PageSpeed | Start, log-in and privacy pages: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO (session 28). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
@@ -211,6 +211,7 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [30](#session-30-liquid-glass-cards) | 30 Dec | Cards like slabs of liquid glass | `917234e` |
 | [31](#session-31-interactive-maps) | 30 Dec | MapLibre maps with search, directions and styles | `8b12632` |
 | [32](#session-32-new-typography) | 30 Dec | New fonts and text sizes from a table | `5fea342` |
+| [33](#session-33-green-map) | 30 Dec | Maps in the site's greens | `94336f5` |
 
 ---
 
@@ -714,3 +715,12 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Smallest phones:** below 375 px the logo is 18 px, and the report number shrinks to fit the width.
 - **Where:** `src/theme/type.css` lists all sizes; the fonts are loaded in `src/app/layout.tsx` and `src/app/page.tsx`.
 - **Checked:** types, lint, 146 tests, build, 18 pages at 360, 390 and 1360 px (sizes measured, nothing wider than the screen), the 14 checks of session 30 and 29 map checks. PageSpeed on this computer: 97 and 98 for the start page, 97 for log-in, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
+
+### Session 33: green map
+
+*30 Dec 2026.* Asked: "change the map color to green".
+
+- **Now:** every map opens in green: light green land, darker parks and woods, green-blue water and yellow-green main roads. Icons such as hospitals keep their colours. The directions line is a darker green, so that it stands out.
+- **Choice:** "Green" is the first style in the map's style button. Streets, Light and Dark are still there. A style chosen earlier is forgotten once, so that everyone sees the green map first.
+- **How:** it is the free Streets style of OpenFreeMap, recoloured in the browser (`inGreen` in `src/components/map/styles.ts`).
+- **Checked:** types, lint, 148 tests (2 new), build, and 30 map checks in headless Chrome at desktop and phone size. **Not checked:** a real phone, Safari and Firefox.
