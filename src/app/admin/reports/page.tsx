@@ -48,7 +48,7 @@ export default async function AdminReports({ searchParams }: { searchParams: Pro
                   <span className="text-muted">{r.ward ?? "Unmapped"}</span>
                   {r.isSample && <SampleTag />}
                 </span>
-                <span className="block text-[13px] text-muted tabular-nums">{fmtDate(r.createdAt)}</span>
+                <span className="block text-note text-muted tabular-nums">{fmtDate(r.createdAt)}</span>
               </Link>
             </li>
           ))}

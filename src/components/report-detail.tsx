@@ -36,7 +36,7 @@ export function Timeline({ items }: { items: ShapedReport["timeline"] }) {
           />
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip status={h.newStatus} />
-            <time className="text-[13px] text-muted" dateTime={h.changedAt}>{fmtDate(h.changedAt)}</time>
+            <time className="text-note text-muted" dateTime={h.changedAt}>{fmtDate(h.changedAt)}</time>
           </div>
           <p className="mt-1 text-sm text-muted">
             {h.oldStatus ? `From ${STATUS_LABELS[h.oldStatus as ReportStatus] ?? h.oldStatus} · ` : ""}by {h.actor.name}

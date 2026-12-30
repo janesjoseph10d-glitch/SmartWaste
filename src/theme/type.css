@@ -2,11 +2,23 @@
  * Type. Plus Jakarta Sans for titles and names, DM Sans for everything else, Bebas Neue for the start page's
  * headline only (loaded in app/page.tsx).
  *
- * Headline 40 · report and sign-in title 32/800 · page title 28/600 · logo 22/800 · section 20-22/600 ·
+ * On computers and tablets: headline 60-76 · report and sign-in title 32/800 · page title 28/600 · logo 22/800 · section 20-22/600 ·
  * name on a card 20/600 · small card title 18/600 · name in a map list 16/700 · body 16/400 · buttons 14-16/600 ·
  * labels 14/500 · supporting text 14/400 · small notes and badges 12-13 · tab bar 11.2/600.
- * In classes: text-base is body, text-sm supporting text, text-xs badges.
+ * In classes: text-base is body, text-sm supporting text, text-note small notes, text-xs badges.
+ *
+ * Phones have a scale of their own, about an eighth larger: see the media query below. A size written straight into a
+ * page would miss it, so use these names.
  */
+@theme {
+  --text-note: 13px;
+  --text-note--line-height: 1.4;
+  --text-tab: 11.2px;
+  --text-action: 15px;
+  --text-field: 15px;
+  --text-page: 28px;
+  --text-hero: 32px;
+}
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
@@ -15,21 +27,38 @@
   --font-mono--font-feature-settings: "tnum";
 }
 :root {
-  --section-size: 20px;
-}
-@media (min-width: 640px) {
-  :root {
-    --section-size: 22px;
-  }
+  --section-size: 22px;
 }
 @layer components {
   .card,
   .panel-brand {
-    --section-size: 18px;
+    --section-size: var(--text-lg);
+  }
+}
+@media (width < 40rem) {
+  :root {
+    --text-xs: 14px;
+    --text-note: 15px;
+    --text-sm: 16px;
+    --text-action: 17px;
+    --text-base: 18px;
+    --text-field: 18px;
+    --text-lg: 20px;
+    --text-xl: 23px;
+    --text-page: 31px;
+    --text-hero: 36px;
+    --text-tab: 13px;
+    --section-size: 23px;
+  }
+}
+@media (width < 23.4375rem) {
+  :root {
+    --text-tab: 12px;
+    --text-note: 14px;
   }
 }
 body {
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 @layer base {
   h1,
@@ -39,11 +68,11 @@ body {
   }
 }
 @utility page-title {
-  @apply font-display text-[28px] leading-[1.2] font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-display text-page leading-[1.2] font-semibold tracking-[-0.015em] text-foreground;
 }
 /* Reports and signing in: the pages that are about one thing. */
 @utility hero-title {
-  @apply font-display text-[32px] leading-[1.15] font-extrabold tracking-[-0.02em] text-foreground;
+  @apply font-display text-hero leading-[1.15] font-extrabold tracking-[-0.02em] text-foreground;
 }
 /* 20 to 22px on the canvas, 18px as a card heading. */
 @utility section-title {
@@ -51,17 +80,17 @@ body {
 }
 /* What a card in a list is about. */
 @utility card-name {
-  @apply font-display text-xl leading-[26px] font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-display text-xl leading-[1.3] font-semibold tracking-[-0.01em] text-foreground;
 }
 @utility card-title {
-  @apply font-display text-lg leading-6 font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-display text-lg leading-[1.33] font-semibold tracking-[-0.01em] text-foreground;
 }
 @utility label {
   @apply mb-2 block text-sm font-medium text-foreground;
 }
 @utility field-error {
-  @apply mt-1 text-[13px] leading-[18px] font-medium text-danger;
+  @apply mt-1 text-note font-medium text-danger;
 }
 @utility hint {
-  @apply mt-1 text-[13px] leading-[18px] text-muted;
+  @apply mt-1 text-note text-muted;
 }

@@ -73,6 +73,18 @@ select.input {
   background-repeat: no-repeat;
   text-overflow: ellipsis;
 }
+/* These often share a row on a phone, where larger text would be cut off. 16px: iPhones zoom into anything smaller. */
+@media (width < 40rem) {
+  :is(select, input[type="date"]).input {
+    font-size: 16px;
+  }
+}
+@media (width < 23.4375rem) {
+  input[type="date"].input {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
 /* First and last table columns line up with the card's inset. */
 .card :is(th, td):first-child {
   padding-left: var(--pad);

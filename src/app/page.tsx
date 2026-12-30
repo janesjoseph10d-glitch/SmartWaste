@@ -34,8 +34,8 @@ export default async function LandingPage() {
               <Link href={homeFor(user.role)} className="btn-secondary"><LinkSpinner />Open dashboard</Link>
             ) : (
               <>
-                <Link href="/login" className="btn px-3 text-white hover:bg-white/15 sm:px-5"><LinkSpinner />Log in</Link>
-                <Link href="/register" className="btn-secondary px-3.5 sm:px-5"><LinkSpinner />Sign in</Link>
+                <Link href="/login" className="btn px-2 text-white hover:bg-white/15 max-sm:text-sm sm:px-5"><LinkSpinner />Log in</Link>
+                <Link href="/register" className="btn-secondary px-3 max-sm:text-sm sm:px-5"><LinkSpinner />Sign in</Link>
               </>
             )}
           </nav>
@@ -46,18 +46,18 @@ export default async function LandingPage() {
         <section>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
             <div className="stagger">
-              <h1 className={`${bebas.className} text-[40px] leading-none text-balance text-foreground sm:text-[60px] lg:text-[76px]`}>
+              <h1 className={`${bebas.className} text-[clamp(42px,12.3vw,52px)] leading-none text-balance text-foreground sm:text-[60px] lg:text-[76px]`}>
                 Report waste on Kochi’s streets with a photo and a pin
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-secondary sm:text-lg sm:leading-8">
+              <p className="mt-5 max-w-xl text-base leading-[1.65] text-secondary sm:text-lg">
                 Each report is reviewed by corporation staff, assigned to a sanitation worker and closed only with an after-cleanup photo.
                 You can follow every step.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-6 text-base"><LinkSpinner />
+                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-5 text-base sm:px-6"><LinkSpinner />
                   {user ? "Open dashboard" : "Report waste"}
                 </Link>
-                <a href="#how" className="btn-secondary min-h-12 px-6 text-base">How it works</a>
+                <a href="#how" className="btn-secondary min-h-12 px-5 text-base sm:px-6">How it works</a>
               </div>
             </div>
             <ReportTicket />
@@ -65,7 +65,7 @@ export default async function LandingPage() {
         </section>
 
         <section id="how" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:px-6 md:py-24">
-          <h2 className="reveal text-[22px] font-semibold tracking-[-0.01em] sm:text-[28px]">How it works</h2>
+          <h2 className="reveal text-[26px] font-semibold tracking-[-0.01em] sm:text-[28px]">How it works</h2>
           <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
             {steps.map((s, i) => {
               const Icon = s.icon;
@@ -81,7 +81,7 @@ export default async function LandingPage() {
                     <span className="sr-only">Step {i + 1}: </span>
                     {s.t}
                   </h3>
-                  <p className="mt-1.5 max-w-xs text-base leading-6 text-secondary">{s.d}</p>
+                  <p className="mt-1.5 max-w-xs text-base leading-[1.5] text-secondary">{s.d}</p>
                 </li>
               );
             })}
@@ -96,7 +96,7 @@ export default async function LandingPage() {
                 <div key={r.t} className="reveal">
                   <Icon aria-hidden size={18} strokeWidth={1.75} className="text-brand" />
                   <h3 className="card-title mt-3">For {r.t.charAt(0).toLowerCase() + r.t.slice(1)}</h3>
-                  <p className="mt-1.5 text-base leading-6 text-secondary">{r.d}</p>
+                  <p className="mt-1.5 text-base leading-[1.5] text-secondary">{r.d}</p>
                 </div>
               );
             })}
@@ -104,7 +104,7 @@ export default async function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <p className="max-w-3xl text-sm leading-6 text-secondary">
+          <p className="max-w-3xl text-sm leading-[1.6] text-secondary">
             <span className="font-medium text-foreground">About AI suggestions.</span> Photos may be analysed to suggest a waste category.
             Suggestions are advisory, show a confidence level and are always reviewed by staff. Size is a visual estimate, not a measurement.
           </p>

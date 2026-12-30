@@ -307,7 +307,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
         </div>
         {(gps === "denied" || gps === "unavailable" || gps === "insecure") && (
           // Keyed by request so each click re-plays the entrance and the user sees it responded.
-          <div key={tries} className="enter mt-3 rounded-[var(--radius-button)] border border-amber/40 bg-warning-soft px-3 py-3 text-xs leading-5 text-warning-ink" role="alert">
+          <div key={tries} className="enter mt-3 rounded-[var(--radius-button)] border border-amber/40 bg-warning-soft px-3 py-3 text-note leading-[1.5] text-warning-ink" role="alert">
             {gps === "denied" ? (
               <>
                 <p className="font-semibold">Location is blocked for this site</p>
@@ -363,8 +363,8 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
                   <Icon size={19} strokeWidth={1.9} />
                 </span>
                 <span className="min-w-0 pr-5">
-                  <span className="block text-sm font-semibold leading-5 text-foreground">{name}</span>
-                  {desc && <span className="mt-0.5 block text-xs leading-[17px] text-muted">{desc}</span>}
+                  <span className="block text-sm font-semibold leading-[1.35] text-foreground">{name}</span>
+                  {desc && <span className="mt-0.5 block text-note text-muted">{desc}</span>}
                 </span>
                 <span
                   aria-hidden

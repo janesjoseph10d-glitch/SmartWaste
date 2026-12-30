@@ -13,8 +13,8 @@ export function StatCard({ label, value, icon: Icon, href, highlight = false }: 
         <Icon size={16} strokeWidth={2} />
       </span>
       <span>
-        <CountUp value={value} className="block font-display text-[28px] font-bold leading-none text-foreground sm:text-[32px]" />
-        <span className="mt-1.5 block text-[13px] font-medium leading-4 text-foreground">{label}</span>
+        <CountUp value={value} className="block font-display text-[31px] font-bold leading-none text-foreground sm:text-[32px]" />
+        <span className="mt-1.5 block text-note font-medium leading-[1.25] text-foreground">{label}</span>
       </span>
     </>
   );

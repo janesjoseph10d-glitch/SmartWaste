@@ -117,7 +117,7 @@ export function NotificationBell({ unread, stamp }: { unread: number; stamp: str
       >
         <Bell key={`bell-${unread}`} aria-hidden size={18} strokeWidth={2} className={unread > 0 ? "bell-ring" : undefined} />
         {unread > 0 && (
-          <span key={`badge-${unread}`} className="badge-pop absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-lime px-1 text-center text-xs font-bold leading-[18px] text-night ring-2 ring-forest tabular-nums">
+          <span key={`badge-${unread}`} className="badge-pop absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-lime px-1 text-center text-xs font-bold leading-5 text-night ring-2 ring-forest tabular-nums">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -165,14 +165,14 @@ export function NotificationBell({ unread, stamp }: { unread: number; stamp: str
                     <>
                       <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${isUnread ? "bg-brand-fill" : "bg-transparent"}`} />
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-muted">
+                        <span className="flex flex-wrap items-baseline gap-x-2 text-note text-muted">
                           {isUnread && <span className="sr-only">Unread: </span>}
                           {g.referenceNo && <span className="font-mono font-medium text-foreground">{g.referenceNo}</span>}
                           <time dateTime={latest.createdAt}>{fmtDate(latest.createdAt)}</time>
                         </span>
-                        <span className={`mt-1 block text-base leading-[22px] ${isUnread ? "font-semibold" : ""}`}>{withoutReference(latest.message, g.referenceNo)}</span>
+                        <span className={`mt-1 block text-base leading-[1.4] ${isUnread ? "font-semibold" : ""}`}>{withoutReference(latest.message, g.referenceNo)}</span>
                         {earlier.length > 0 && (
-                          <span className="mt-2 block space-y-1 border-l border-border-strong pl-3 text-[13px] text-muted">
+                          <span className="mt-2 block space-y-1 border-l border-border-strong pl-3 text-note text-muted">
                             <span className="sr-only">Earlier: </span>
                             {earlier.slice(0, EARLIER).map((n) => (
                               <span key={n.id} className="flex items-baseline justify-between gap-3">

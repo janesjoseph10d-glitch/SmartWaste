@@ -35,7 +35,7 @@ export function ReportCards({ items }: { items: Items }) {
     <ul className="stagger grid grid-cols-1 gap-2">
       {items.map((r) => (
         <li key={r.id}>
-          <Link href={`/citizen/reports/${r.id}`} className="card lift group flex items-center gap-3 p-(--row)">
+          <Link href={`/citizen/reports/${r.id}`} className="card lift group flex items-center gap-3 p-(--row) max-sm:items-start">
             {r.thumbUrl ? (
               <Thumb src={r.thumbUrl} />
             ) : (
@@ -44,14 +44,14 @@ export function ReportCards({ items }: { items: Items }) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              {/* Reference and status share one line at every width, so cards keep the same shape. */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate font-mono text-xs font-medium tabular-nums text-foreground">{r.referenceNo}</span>
+              {/* Number and status share a line, except on phones, where the number would be cut off. */}
+              <div className="flex items-center justify-between gap-x-2 max-sm:flex-col max-sm:items-start">
+                <span className="min-w-0 truncate font-mono text-note font-medium tabular-nums text-foreground">{r.referenceNo}</span>
                 <StatusChip status={r.status} />
               </div>
               <p className="card-name mt-1 truncate">{r.category ?? "Category not set"}</p>
               {r.ward && <p className="mt-0.5 truncate text-sm text-muted">{r.ward}</p>}
-              <p className="mt-0.5 truncate text-sm text-muted">
+              <p className="mt-0.5 text-sm text-muted max-sm:line-clamp-2 sm:truncate">
                 {/* Date first: when space runs out, the address is what gets shortened. */}
                 <span className="tabular-nums">{fmtDate(r.createdAt)}</span>
                 <span aria-hidden> · </span>

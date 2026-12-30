@@ -150,7 +150,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
             const Icon = ICONS[item.icon] ?? List;
             return (
               <li key={item.href}>
-                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-[11.2px] leading-4 font-semibold text-foreground max-[359px]:text-[10.5px]`}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-tab leading-4 font-semibold text-foreground`}>
                   <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-button-ink" : "text-secondary"}`}>
                     <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
                   </span>

@@ -29,7 +29,7 @@ export function statusLabel(status: string) {
 export function StatusChip({ status }: { status: string }) {
   const { icon: Icon, cls } = STATUS_MARK[status] ?? STATUS_MARK.SUBMITTED;
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold sm:gap-1.5 sm:text-[13px] ${cls}`}>
+    <span className={`inline-flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap text-note font-semibold sm:gap-1.5 ${cls}`}>
       <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-(--mark,currentColor)" />
       {statusLabel(status)}
     </span>
@@ -67,7 +67,7 @@ export function PriorityBadge({ priority }: { priority: string }) {
 export function RefNo({ value, large = false }: { value: string; large?: boolean }) {
   return (
     // On a phone the number needs the whole width: the pin is left out, and it shrinks a little on the smallest ones.
-    <span className={`inline-flex items-center whitespace-nowrap tabular-nums text-foreground ${large ? "hero-title gap-2 max-sm:text-[clamp(26px,8.2vw,32px)]" : "gap-1 font-mono text-[13px] font-medium"}`}>
+    <span className={`inline-flex items-center whitespace-nowrap tabular-nums text-foreground ${large ? "hero-title gap-2 max-sm:text-[clamp(26px,8.2vw,36px)]" : "gap-1 font-mono text-note font-medium"}`}>
       <MapPin aria-hidden size={large ? 26 : 13} strokeWidth={large ? 2 : 1.75} className={`shrink-0 text-brand ${large ? "max-sm:hidden" : ""}`} />
       {value}
     </span>
@@ -76,7 +76,7 @@ export function RefNo({ value, large = false }: { value: string; large?: boolean
 
 export function SampleTag() {
   return (
-    <span className="inline-flex h-5 items-center rounded-md bg-warning-soft px-1.5 text-xs font-medium text-warning-ink" title="Demonstration data, not a real report">
+    <span className="inline-flex min-h-5 items-center rounded-md bg-warning-soft px-1.5 text-xs font-medium text-warning-ink" title="Demonstration data, not a real report">
       Sample
     </span>
   );
@@ -105,7 +105,7 @@ export function PageHeader({ title, subtitle, actions, back }: { title: ReactNod
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h1 className="page-title">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-base leading-6 text-pretty text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-1.5 text-base leading-[1.45] text-pretty text-muted">{subtitle}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2 max-sm:[&>.btn-primary]:w-full max-sm:has-[>.btn-primary]:w-full">{actions}</div>}
       </div>
@@ -145,7 +145,7 @@ export function Alert({ kind = "info", children }: { kind?: "info" | "error" | "
     warning: { style: "bg-warning-soft text-warning-ink border-amber/40", Icon: AlertTriangle },
   }[kind];
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={`pop-in flex gap-2 rounded-2xl border px-4 py-3 text-sm leading-5 ${style}`}>
+    <div role={kind === "error" ? "alert" : "status"} className={`pop-in flex gap-2 rounded-2xl border px-4 py-3 text-sm leading-[1.45] ${style}`}>
       <Icon aria-hidden size={18} strokeWidth={1.75} className="mt-px shrink-0" />
       <div className="min-w-0">{children}</div>
     </div>

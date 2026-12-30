@@ -43,7 +43,7 @@ export function TrendChart({ data, label }: { data: { date: string; count: numbe
     <figure>
       <figcaption className="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <span>
-          <span className="font-display text-[28px] font-bold leading-none tabular-nums">{total}</span>
+          <span className="font-display text-[31px] sm:text-[28px] font-bold leading-none tabular-nums">{total}</span>
           <span className="ml-1.5 text-sm text-muted">report{total === 1 ? "" : "s"} in {data.length} day{data.length === 1 ? "" : "s"}</span>
         </span>
         <span className="text-sm text-muted">

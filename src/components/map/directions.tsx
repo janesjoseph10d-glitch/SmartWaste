@@ -94,13 +94,13 @@ export function Directions({ to: target, onTo, onClose }: { to: Spot; onTo: (to:
         ) : !done ? (
           <p className="flex items-center gap-2 text-muted"><Spinner size={16} />Finding the way…</p>
         ) : done.route ? (
-          <p className="flex items-baseline gap-2"><RouteIcon aria-hidden size={18} strokeWidth={2} className="self-center text-brand" /><strong className="font-display text-[22px] leading-none">{formatDuration(done.route.durationS)}</strong><span className="text-secondary">{formatDistance(done.route.distanceM)}</span></p>
+          <p className="flex items-baseline gap-2"><RouteIcon aria-hidden size={18} strokeWidth={2} className="self-center text-brand" /><strong className="font-display text-2xl leading-none">{formatDuration(done.route.durationS)}</strong><span className="text-secondary">{formatDistance(done.route.distanceM)}</span></p>
         ) : done.error ? (
           <p>{done.error} <button type="button" className="font-semibold text-brand underline" onClick={() => setTries((n) => n + 1)}>Try again</button></p>
         ) : (
           <p>No way found between these places. Try another start or way of travelling.</p>
         )}
-        {done?.route && <p className="mt-2 text-[13px] text-muted">Estimated without live traffic.</p>}
+        {done?.route && <p className="mt-2 text-note text-muted">Estimated without live traffic.</p>}
       </div>
       <RouteLine route={done?.route ?? null} dashed={mode === "foot"} />
     </section>

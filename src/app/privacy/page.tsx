@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       </TopBar>
       <main id="main" className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="page-title">Privacy notice</h1>
-        <div className="card mt-6 space-y-6 p-5 text-base leading-7 sm:p-6">
+        <div className="card mt-6 space-y-6 p-5 text-base leading-[1.65] sm:p-6">
           <section>
             <h2 className="section-title">What we collect and why</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5">

@@ -66,8 +66,8 @@ export default async function AdminMap({ searchParams }: { searchParams: Promise
                 {run.clusters.map((c, i) => (
                   <li key={c.id} className="rounded-xl border border-border p-4 text-sm">
                     <p className="font-semibold">Cluster {i + 1} · {c.reportCount} reports</p>
-                    <p className="text-[13px] text-muted">Mostly {c.summary.dominantCategory} · radius ≈ {c.radiusM} m</p>
-                    <p className="text-[13px] text-muted">{fmtDate(c.summary.firstReport, false)} – {fmtDate(c.summary.lastReport, false)}</p>
+                    <p className="text-note text-muted">Mostly {c.summary.dominantCategory} · radius ≈ {c.radiusM} m</p>
+                    <p className="text-note text-muted">{fmtDate(c.summary.firstReport, false)} – {fmtDate(c.summary.lastReport, false)}</p>
                     <p className="mt-1 font-mono text-xs">{c.centroidLat.toFixed(5)}, {c.centroidLng.toFixed(5)}</p>
                   </li>
                 ))}

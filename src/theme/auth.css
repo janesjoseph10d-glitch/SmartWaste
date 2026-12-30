@@ -16,7 +16,7 @@
     align-items: center;
     gap: 12px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--text-note);
   }
   .auth-divider::before,
   .auth-divider::after {
@@ -130,7 +130,7 @@
   height: 60px;
   padding: 24px 16px 8px;
   border-radius: 16px;
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 .float .input:focus {
   background: rgba(255, 255, 255, 0.13);
@@ -140,7 +140,7 @@
   top: 19px;
   left: 17px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 22px;
   pointer-events: none;
   transform-origin: 0 0;

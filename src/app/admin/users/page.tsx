@@ -47,7 +47,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <div className="min-w-0">
                     <p className="font-display font-bold">
                       {u.name}
-                      {!u.isActive && <span className="ml-2 inline-flex h-5 items-center rounded bg-raised px-1.5 align-middle text-xs font-medium text-secondary">Inactive</span>}
+                      {!u.isActive && <span className="ml-2 inline-flex min-h-5 items-center rounded bg-raised px-1.5 align-middle text-xs font-medium text-secondary">Inactive</span>}
                       {u.id === me.id && <span className="ml-2 text-xs text-muted">(you)</span>}
                     </p>
                     <p className="text-sm break-words text-muted">{u.email}{u.phone ? ` · ${u.phone}` : ""}</p>

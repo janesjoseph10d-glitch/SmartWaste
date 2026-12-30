@@ -85,7 +85,7 @@
   top: 0;
   right: 48px;
   display: grid;
-  width: 132px;
+  width: 148px;
   padding: 4px;
   border-radius: 14px;
   animation: map-in 200ms var(--ease);
@@ -97,7 +97,7 @@
   gap: 10px;
   padding-inline: 8px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .map-swatch {
@@ -157,7 +157,7 @@
   flex: 1;
   height: 100%;
   background: none;
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 .map-field input:focus-visible {
   outline: none; /* the whole field is marked instead */
@@ -206,8 +206,8 @@
   gap: 10px;
   padding: 6px 10px;
   border-radius: 12px;
-  font-size: 14px;
-  line-height: 19px;
+  font-size: var(--text-sm);
+  line-height: 1.36;
   cursor: pointer;
 }
 .map-option > svg {
@@ -246,7 +246,7 @@
   justify-content: center;
   gap: 6px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   transition: background-color 150ms, scale 150ms;
 }
@@ -263,8 +263,8 @@
   border-radius: 14px;
   background: rgba(62, 40, 6, 0.94);
   color: #ffe9bd;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-note);
+  line-height: 1.4;
   animation: map-in 240ms var(--ease);
 }
 /* Above the sheet on a narrow map: at the bottom it would cover what the sheet says. */
@@ -346,7 +346,7 @@
   border-radius: 10px;
   background: #0d2012;
   color: #f7fbf3;
-  font: 600 13px/18px var(--font-dm-sans), sans-serif;
+  font: 600 var(--text-note)/1.4 var(--font-dm-sans), sans-serif;
   box-shadow: 0 6px 18px rgba(2, 12, 5, 0.35);
   pointer-events: none;
 }
@@ -356,8 +356,8 @@
 .map-tip.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #0d2012; }
 .map-frame .maplibregl-ctrl-attrib {
   color: #1d2b21;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 12px;
+  line-height: 17px;
 }
 .map-frame .maplibregl-ctrl-attrib a {
   color: #1d2b21;

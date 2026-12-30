@@ -60,7 +60,7 @@ export function ReportsMap({ points, clusters = [], height = "h-[560px]", label 
             <>
               <p className="font-medium">{report.category ?? "Not sure"}</p>
               {report.address && <p className="text-muted">{report.address}</p>}
-              {report.clustered === false && <p className="text-[13px] text-muted">Not in any cluster</p>}
+              {report.clustered === false && <p className="text-note text-muted">Not in any cluster</p>}
             </>
           ) : <p className="text-muted">{place!.detail}</p>}
         </Details>
@@ -80,7 +80,7 @@ function Details({ title, chip, actions, onClose, children }: { title: string; c
     <section key={title} aria-label={title} className="map-glass map-panel text-sm" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-base leading-6 font-bold tabular-nums">{title}</h3>
+          <h3 className="font-display text-base leading-[1.4] font-bold tabular-nums">{title}</h3>
           {chip}
         </div>
         <button type="button" className="map-round" aria-label="Close details" onClick={onClose}><X aria-hidden size={18} strokeWidth={2} /></button>

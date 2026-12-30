@@ -54,8 +54,8 @@ export default async function WorkerTasks({ searchParams }: { searchParams: Prom
                     <Thumb src={t.report.thumbUrl} />
                   ) : <div className="h-16 w-16 shrink-0 rounded-xl bg-raised sm:h-20 sm:w-20" />}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="min-w-0 truncate font-mono text-xs font-semibold">{t.report.referenceNo}</span>
+                    <div className="flex items-center justify-between gap-x-2 max-sm:flex-col max-sm:items-start">
+                      <span className="min-w-0 truncate font-mono text-note font-semibold">{t.report.referenceNo}</span>
                       <StatusChip status={t.taskStatus} />
                     </div>
                     <p className="card-name mt-1 truncate">{t.report.category}</p>
@@ -63,9 +63,9 @@ export default async function WorkerTasks({ searchParams }: { searchParams: Prom
                       <PriorityBadge priority={t.report.priority} />
                       {t.report.ward && <span className="min-w-0 truncate text-muted">{t.report.ward}</span>}
                     </p>
-                    <p className="mt-0.5 truncate text-sm text-muted">{t.report.addressText ?? `${t.report.latitude.toFixed(5)}, ${t.report.longitude.toFixed(5)}`}</p>
+                    <p className="mt-0.5 text-sm text-muted max-sm:line-clamp-2 sm:truncate">{t.report.addressText ?? `${t.report.latitude.toFixed(5)}, ${t.report.longitude.toFixed(5)}`}</p>
                     {t.dueAt && (
-                      <p className={`mt-1 text-[13px] ${overdue ? "font-semibold text-danger" : "text-muted"}`}>
+                      <p className={`mt-1 text-note ${overdue ? "font-semibold text-danger" : "text-muted"}`}>
                         {overdue && <AlertTriangle aria-hidden size={13} strokeWidth={2} className="mr-1 inline -mt-0.5" />}{overdue ? "Overdue · " : "Due "}{fmtDate(t.dueAt)}
                       </p>
                     )}

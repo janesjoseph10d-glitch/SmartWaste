@@ -250,7 +250,7 @@ function CameraView({
                   role="radio"
                   aria-checked={on}
                   onClick={() => pickZoom(z)}
-                  className={`flex items-center justify-center rounded-full text-[12px] font-semibold tabular-nums transition-all ${on ? "h-9 w-9 bg-eco text-night" : "h-7 w-7 bg-white/15 text-white/90"}`}
+                  className={`flex items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-all ${on ? "h-9 w-9 bg-eco text-night" : "h-7 w-7 bg-white/15 text-white/90"}`}
                 >
                   {z}{on ? "×" : ""}
                 </button>
