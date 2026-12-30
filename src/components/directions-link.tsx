@@ -41,7 +41,7 @@ export function DirectionsLink({ lat, lng }: { lat: number; lng: number }) {
     <a className="btn-mint btn-sm" href={osmDirectionsLink(to)} target="_blank" rel="noreferrer" aria-busy={locating || undefined} onClick={onClick}>
       {locating && <Spinner size={14} />}
       <Navigation aria-hidden size={14} strokeWidth={1.75} />
-      Directions
+      Open in OpenStreetMap
     </a>
   );
 }

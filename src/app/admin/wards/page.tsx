@@ -35,7 +35,7 @@ export default async function WardsPage() {
                   <p className="text-sm"><span className="font-mono text-xs text-muted">{w.wardCode}</span> <strong>{w.wardName}</strong>{!w.isActive && <Inactive />}</p>
                   <p className="text-xs text-muted">{reports(wc.get(w.id))}{w.centerLat != null && w.centerLng != null ? ` · centre ${w.centerLat.toFixed(4)}, ${w.centerLng.toFixed(4)}` : " · no centre point"}</p>
                 </div>
-                <EntityRowActions kind="wards" id={w.id} name={w.wardName} isActive={w.isActive} />
+                <EntityRowActions kind="wards" id={w.id} name={w.wardName} isActive={w.isActive} centre={w.centerLat != null && w.centerLng != null ? { lat: w.centerLat, lng: w.centerLng } : null} />
               </li>
             ))}
           </ul>

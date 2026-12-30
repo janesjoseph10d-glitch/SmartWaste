@@ -33,10 +33,10 @@ Seeded reports are marked **Sample** in the admin screens. `npm run db:reset` re
 
 - **Citizen** (`/citizen`): report waste with 1–3 photos, a GPS location or a map pin, a category and a size estimate,
   then follow the report's status timeline and get a notification at each step.
-- **Worker** (`/worker`): see assigned tasks with map, directions and priority; start a task, add notes, and
+- **Worker** (`/worker`): see assigned tasks in a list and on a map, with directions and priority; start a task, add notes, and
   complete it with an after-cleanup photo.
 - **Admin** (`/admin`): live overview, review queue (approve / reject / duplicate), assignment and reassignment,
-  reopening, duplicate hints, AI-suggestion correction, a map with DBSCAN/K-Means hotspot runs, ward analytics
+  reopening, duplicate hints, AI-suggestion correction, correcting a report's location, a map with DBSCAN/K-Means hotspot runs, ward analytics
   with CSV/PDF export, user/ward/category management, configuration and the audit log.
 
 ## Scripts
@@ -65,6 +65,14 @@ PostgreSQL on Supabase. Change `prisma/schema.prisma`, then create a migration a
 `npx prisma migrate dev` and apply it to Supabase with `npx prisma migrate deploy`. A migration that adds a table must also
 run `ALTER TABLE "name" ENABLE ROW LEVEL SECURITY;`, otherwise Supabase's public data API may expose it.
 Rate-limit counters are in the `rate_limits` table, so limits hold across server instances.
+
+## Maps
+
+MapLibre GL JS draws the maps (`src/components/map/`) from OpenFreeMap tiles with OpenStreetMap data. Place search (Photon)
+and directions (OSRM at FOSSGIS) go through `/api/v1/geo/`, for signed-in people only. None of them needs a key or costs
+money; they are run on donations and ask for fair use, so directions are limited to one request a second for the whole site.
+For heavier use set `GEOCODER_URL` and `ROUTING_URL` to servers of your own. `npm run dev` and `npm run build` first copy
+MapLibre's worker file to `public/maplibre/`; run `npm run map:worker` when starting Next.js in another way.
 
 ## Photos and email
 

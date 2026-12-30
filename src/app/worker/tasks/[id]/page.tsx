@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { DirectionsLink } from "@/components/directions-link";
-import { SingleLocationMap } from "@/components/map";
+import { ReportsMap } from "@/components/map";
 import { Facts, ReportPhotos, Section, Timeline } from "@/components/report-detail";
 import { TaskActions } from "@/components/task-actions";
 import { Alert, fmtDate, PageHeader, PriorityBadge, RefNo, StatusChip } from "@/components/ui";
@@ -47,7 +47,7 @@ export default async function WorkerTaskPage({ params }: { params: Promise<{ id:
         )}
         <div className="space-y-(--gap) lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <Section title="Location" actions={<DirectionsLink lat={r.latitude} lng={r.longitude} />}>
-            <SingleLocationMap lat={r.latitude} lng={r.longitude} />
+            <ReportsMap label="Map of the task" height="h-[540px]" openId={r.id} points={[{ id: r.id, lat: r.latitude, lng: r.longitude, ref: r.referenceNo, status: task.taskStatus, category: r.category?.name ?? null, address: r.addressText }]} />
             <p className="hint">{r.addressText ?? "No landmark given"} <span className="font-mono">({r.latitude.toFixed(6)}, {r.longitude.toFixed(6)})</span></p>
           </Section>
           <Section title="Photos"><ReportPhotos images={r.images} /></Section>

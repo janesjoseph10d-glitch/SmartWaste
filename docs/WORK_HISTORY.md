@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 29 Dec 2026, session 29
+- **Last updated:** 30 Dec 2026, session 30
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–29)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–30)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -33,8 +33,9 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Clear glass over a dark leaf canopy on every page (sessions 15 and 18), with frosted cards for admin (session 21). Manrope headings and Inter text (session 6); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
+| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Manrope headings and Inter text (session 6); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
+| Maps | MapLibre with OpenFreeMap streets: place search, directions, three styles and full screen (session 31). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
 
 ### Hosting and data
@@ -51,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 118 unit tests and 10 database tests pass (session 29). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 29), with one intentional lint warning |
+| Automated tests | 146 tests pass, database tests included (session 31). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 31), with one intentional lint warning |
 | PageSpeed | Start, log-in and privacy pages: 97–100 for Performance, 100 for Accessibility, Best Practices and SEO (session 28). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
@@ -76,7 +77,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 ### Checks
 
-8. Try the app on a real iPhone and Android phone, especially the in-app camera, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
+8. Try the app on a real iPhone and Android phone, especially the in-app camera, the new maps, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
 9. Check that the keep-awake task has run after a restart of this computer.
 10. Confirm the PageSpeed scores on Google's own site.
 
@@ -108,6 +109,9 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 - Admins cannot change another user's profile picture.
 - On a 390 px phone, "Under Review" and "In Progress" shorten the reference number in "My reports". The full number is on the report page.
 
+- Map tiles, place search and directions come from free public services without a guarantee. If one is down, the map says so and reports still work.
+- Directions are limited to one request a second for the whole site, and travel times do not know the traffic.
+
 ### Phones and sharing
 
 - GPS and the in-app camera need https: use `npm run dev:mobile` (self-signed, so phones warn once) or a public tunnel link. Over plain http the camera falls back to the phone's camera app.
@@ -119,7 +123,9 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 - One lint warning stays by design: a full-page redirect to log-in when a session expires.
 - During the 27 Dec button test, one browser message (React #412) appeared once with no visible effect. It did not come back in 16 more tries.
 - Not tested directly: the late-GPS pin fix, the clearing map warning, and the order of possible duplicates (session 8).
-- Safari and Firefox have not been tested.
+- Safari and Firefox have not been tested. They cannot bend the background behind the rim of a card; their cards are clear, with the same light on the rim (session 30).
+- Maps need WebGL 2. A browser without it gets a message and a link to OpenStreetMap instead (session 31).
+- The Streets style of OpenFreeMap leaves some harmless warnings about missing icons in the browser console.
 
 ---
 
@@ -202,6 +208,8 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [27](#session-27-the-top-bar-hides-while-scrolling) | 29 Dec | Top bar hides and blends | `ffbc862` |
 | [28](#session-28-pagespeed-100) | 29 Dec | PageSpeed 97–100 | `fb90bdf` `fc546ac` |
 | [29](#session-29-one-notification-entry-per-report) | 29 Dec | One notification entry per report, even tab bar | `0085805` |
+| [30](#session-30-liquid-glass-cards) | 30 Dec | Cards like slabs of liquid glass | `917234e` |
+| [31](#session-31-interactive-maps) | 30 Dec | MapLibre maps with search, directions and styles | The commit after `917234e` |
 
 ---
 
@@ -665,3 +673,30 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Where:** `src/lib/client/notification-groups.ts`, `notification-bell.tsx`, `unreadCount` in `notification-service.ts`, `TabBar` in `shell-client.tsx`.
 - **This file:** put in a new order, with the current state and open work first, an overview of all sessions, and the same layout for every entry.
 - **Checked:** types, lint, 128 tests (3 new), build, and 13 checks in headless Chrome at desktop and phone size on a local database. **Not checked:** a real phone and Safari.
+
+### Session 30: liquid glass cards
+
+*30 Dec 2026.* Asked, with a video of a glass interface: "make the cards look like this. liquid glass".
+
+- **Before:** flat, strongly blurred panes with a thin line around them. The frosted admin cards of session 21 are replaced too.
+- **Now:** clear slabs with a thick, rounded rim. The leaves can be seen through the middle and bend at the rim, and light catches the top left and bottom right corners.
+- **How:** the bend is worked out from the refraction of real glass (index 1.5) and drawn once per card size, in a worker beside the page. Until it is ready, and in browsers too old for it, a card has a plain rim.
+- **Exceptions:** rows in lists and cards taller than 1600 px have the lit rim but do not bend. Tables have a slimmer rim, so that its light stays off the headings. Pop-ups (notifications, messages) stay solid.
+- **Speed:** 60 frames a second while scrolling the admin overview and the citizen page, as before. With a full-size bend picture it was 34 on the admin overview, so the picture is half size.
+- **Where:** `src/lib/client/lens.ts`, `lens-worker.ts`, `src/components/liquid-glass.tsx`, `src/theme/gradients.css`.
+- **Checked:** types, lint, 132 tests (4 new), build, 14 checks in headless Chrome (page changes, resizing, log-in, wide tables, the version for Safari), text contrast on 12 pages at desktop and phone size, also with less transparency. PageSpeed on this computer without a graphics chip: 94 and 97 for the start page and 97 for log-in; the live site before this change scored 89 in the same round. **Not checked:** Safari, Firefox and a real phone.
+
+### Session 31: interactive maps
+
+*30 Dec 2026.* Asked, with a written specification: a professional interactive map with MapLibre GL JS, OpenFreeMap and OpenStreetMap, with search, directions, map styles and full screen.
+
+- **Every map is new:** MapLibre replaces Leaflet. Buttons for zoom, own location, all locations, style (Streets, Light, Dark; remembered) and full screen, which on iPhones fills the window instead.
+- **Search:** suggestions while typing, by mouse, touch or keyboard, in the report form too. Results near the shown area come first.
+- **Directions:** by car, bicycle or on foot, from the phone's location or any place, with distance, time and a line on the map.
+- **Reports on the map:** a tap on a marker opens a card with status, category and address: a panel at the side on wide maps, a sheet from below on narrow ones. Hotspots look as before.
+- **New for workers:** a "Map" page with their open tasks, and directions on the task page.
+- **New for admins:** "Correct the location" on a report (the ward is set again and the move is in the audit log), and ward centres chosen on a map. Half a pair of coordinates, or one that is not on Earth, is refused.
+- **Privacy:** searches and directions go through the site's own server, for signed-in people only, so the services do not learn who asks. The map itself is fetched by the browser. The privacy notice says so.
+- **Packages:** `maplibre-gl` added; `leaflet`, `react-leaflet` and `@types/leaflet` removed. No new database tables.
+- **Where:** `src/components/map/`, `src/theme/map.css`, `src/lib/services/geo-service.ts`, `src/app/api/v1/geo/`, `scripts/copy-map-worker.mjs`.
+- **Checked:** types, lint, 146 tests (14 new), build, and 37 checks in headless Chrome at desktop and phone size with the real map services: search, own location allowed and refused, routes, styles, full screen, moving pins, and messages when a service fails. **Not checked:** the live site, a real phone, Safari and Firefox.

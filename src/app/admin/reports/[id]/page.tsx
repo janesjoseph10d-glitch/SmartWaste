@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AiPanel, AssignPanel, EditFields, ReopenPanel, ReviewPanel } from "@/components/admin/report-actions";
-import { SingleLocationMap } from "@/components/map";
+import { ReportLocation } from "@/components/admin/report-location";
 import { Facts, ReportPhotos, Section, Timeline } from "@/components/report-detail";
 import { Alert, fmtDate, PageHeader, PriorityBadge, RefNo, SampleTag, StatusChip } from "@/components/ui";
 import { requirePageUser } from "@/lib/auth/current-user";
@@ -81,7 +81,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
         <div className="space-y-(--gap)">
           <Section title="Photos"><ReportPhotos images={r.images} /></Section>
           <Section title="Location" actions={<a className="btn-secondary btn-sm" href={osmPlaceLink({ lat: r.latitude, lng: r.longitude })} target="_blank" rel="noreferrer"><ExternalLink aria-hidden size={14} strokeWidth={1.75} />Open in maps</a>}>
-            <SingleLocationMap lat={r.latitude} lng={r.longitude} />
+            <ReportLocation key={`${r.latitude},${r.longitude}`} reportId={r.id} lat={r.latitude} lng={r.longitude} />
             <p className="hint font-mono">
               {r.latitude.toFixed(6)}, {r.longitude.toFixed(6)} · {r.locationSource === "GPS" ? `GPS${r.locationAccuracy ? ` ±${Math.round(r.locationAccuracy)} m` : ""}` : "Map pin"}
             </p>

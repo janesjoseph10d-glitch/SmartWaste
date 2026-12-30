@@ -485,7 +485,7 @@ function blankAsNull<T extends { addressText?: string; description?: string }>(i
 export async function updateReportFields(
   admin: CurrentUser,
   reportId: number,
-  input: { wardId?: number | null; priority?: string; categoryId?: number | null; addressText?: string; description?: string },
+  input: { wardId?: number | null; priority?: string; categoryId?: number | null; addressText?: string; description?: string; latitude?: number; longitude?: number },
 ) {
   if (input.priority) await assertPriority(reportId, input.priority);
   return prisma.$transaction(async (tx) => {
@@ -493,9 +493,15 @@ export async function updateReportFields(
     const before = await tx.report.findFirst({ where: { id: reportId, deletedAt: null } });
     if (!before) throw notFound("Report not found.");
     await assertRefs(input, {}, tx);
-    const updated = await tx.report.update({ where: { id: reportId }, data: blankAsNull(input) });
+    let data: Prisma.ReportUncheckedUpdateInput = blankAsNull(input);
+    if (input.latitude !== undefined && input.longitude !== undefined) {
+      // The pin was moved by hand: how exact the phone's reading was no longer applies, and it may be in another ward.
+      const wardId = input.wardId !== undefined ? input.wardId : await nearestWardId(input.latitude, input.longitude, tx);
+      data = { ...data, wardId, locationSource: "MAP_PIN", locationAccuracy: null };
+    }
+    const updated = await tx.report.update({ where: { id: reportId }, data });
     const changes = Object.fromEntries(
-      Object.keys(input).map((k) => [k, { from: (before as Record<string, unknown>)[k], to: (input as Record<string, unknown>)[k] }]),
+      Object.keys(data).map((k) => [k, { from: (before as Record<string, unknown>)[k], to: (data as Record<string, unknown>)[k] }]),
     );
     await audit(admin.id, "report.update", "report", reportId, changes, tx);
     return updated;

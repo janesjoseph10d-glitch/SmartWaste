@@ -6,6 +6,7 @@ import { useAction } from "@/components/account-forms";
 import { api } from "@/lib/client/api";
 import type { Settings } from "@/lib/settings";
 import { Button } from "@/components/button";
+import { LocationPickerMap } from "@/components/map";
 
 type Ward = { id: number; wardName: string; wardCode: string };
 
@@ -111,18 +112,26 @@ export function UserRowActions({ user, wards, isSelf }: { user: { id: number; is
 
 /* ---------------- Wards & categories ---------------- */
 
+type Centre = { lat: number; lng: number };
+
 export function CreateWardForm() {
   const router = useRouter();
   const { busy, fields, run, messages } = useAction();
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+  const [picking, setPicking] = useState(false);
+  const centre: Centre | null = lat && lng && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180 ? { lat: Number(lat), lng: Number(lng) } : null;
   return (
     <form noValidate method="post" className="space-y-4" onSubmit={(e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const fd = new FormData(form);
-      const n = (k: string) => (fd.get(k) ? Number(fd.get(k)) : null);
       run(async () => {
-        await api("/api/v1/admin/wards", { method: "POST", json: { wardName: fd.get("wardName"), wardCode: fd.get("wardCode"), centerLat: n("centerLat"), centerLng: n("centerLng") } });
+        await api("/api/v1/admin/wards", { method: "POST", json: { wardName: fd.get("wardName"), wardCode: fd.get("wardCode"), centerLat: lat ? Number(lat) : null, centerLng: lng ? Number(lng) : null } });
         form.reset();
+        setLat("");
+        setLng("");
+        setPicking(false);
         router.refresh();
         return "Ward added.";
       });
@@ -131,9 +140,14 @@ export function CreateWardForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Input id="wardCode" label="Ward code" error={fields.wardCode} placeholder="e.g. W-23" />
         <Input id="wardName" label="Ward name" error={fields.wardName} />
-        <Input id="centerLat" label="Centre latitude" type="number" step="any" error={fields.centerLat} />
-        <Input id="centerLng" label="Centre longitude" type="number" step="any" error={fields.centerLng} />
+        <Input id="centerLat" label="Centre latitude" type="number" step="any" min={-90} max={90} value={lat} onChange={(e) => setLat(e.target.value)} error={fields.centerLat} />
+        <Input id="centerLng" label="Centre longitude" type="number" step="any" min={-180} max={180} value={lng} onChange={(e) => setLng(e.target.value)} error={fields.centerLng} />
       </div>
+      {picking ? (
+        <LocationPickerMap label="Map to choose the centre of the ward on" height="h-80" value={centre} onChange={(a, b) => { setLat(a.toFixed(6)); setLng(b.toFixed(6)); }} />
+      ) : (
+        <button type="button" className="btn-secondary btn-sm" onClick={() => setPicking(true)}>Choose the centre on a map</button>
+      )}
       <p className="hint">Reports are assigned to the ward with the nearest centre point.</p>
       <Button className="btn-primary" loading={busy}>Add ward</Button>
     </form>
@@ -164,18 +178,21 @@ export function CreateCategoryForm() {
 }
 
 /** Inline rename + activate/deactivate for a ward or category row. */
-export function EntityRowActions({ kind, id, name, isActive }: { kind: "wards" | "categories"; id: number; name: string; isActive: boolean }) {
+export function EntityRowActions({ kind, id, name, isActive, centre }: { kind: "wards" | "categories"; id: number; name: string; isActive: boolean; /** For wards: the centre point, or null when there is none. */ centre?: Centre | null }) {
   const router = useRouter();
   const { busy, reason, run } = useAction();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
+  const [moved, setMoved] = useState<Centre | null>(null);
+  const [moving, setMoving] = useState(false);
   const nameKey = kind === "wards" ? "wardName" : "name";
   const patch = (json: unknown) => run(async () => {
     await api(`/api/v1/admin/${kind}/${id}`, { method: "PATCH", json });
     router.refresh();
   });
+  const stopMoving = () => { setMoving(false); setMoved(null); };
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className={`flex flex-col items-end gap-1 ${moving ? "w-full" : ""}`}>
       <div className="flex flex-wrap justify-end gap-2">
         {editing ? (
           <form method="post" className="flex gap-1" onSubmit={(e) => { e.preventDefault(); patch({ [nameKey]: value }).then((ok) => ok && setEditing(false)); }}>
@@ -187,8 +204,18 @@ export function EntityRowActions({ kind, id, name, isActive }: { kind: "wards" |
         ) : (
           <button className="btn-secondary btn-sm" onClick={() => setEditing(true)}>Rename</button>
         )}
+        {centre !== undefined && !moving && <button type="button" className="btn-secondary btn-sm" onClick={() => setMoving(true)}>{centre ? "Move centre" : "Set centre"}</button>}
         <Button className="btn-secondary btn-sm" loading={busy} onClick={() => patch({ isActive: !isActive })}>{isActive ? "Deactivate" : "Activate"}</Button>
       </div>
+      {moving && (
+        <div className="mt-2 w-full">
+          <LocationPickerMap label={`Map to choose the centre of ${name} on`} height="h-80" value={moved ?? centre ?? null} onChange={(lat, lng) => setMoved({ lat, lng })} />
+          <div className="mt-2 flex justify-end gap-2">
+            <button type="button" className="btn-secondary btn-sm" onClick={stopMoving}>Cancel</button>
+            <Button type="button" className="btn-primary btn-sm" disabled={!moved} loading={busy} onClick={() => patch({ centerLat: moved!.lat, centerLng: moved!.lng }).then((ok) => ok && stopMoving())}>Save centre</Button>
+          </div>
+        </div>
+      )}
       {reason && <p className="field-error" role="alert">{reason}</p>}
     </div>
   );

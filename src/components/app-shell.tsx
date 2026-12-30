@@ -18,6 +18,7 @@ const NAV: Record<string, NavItem[]> = {
   ],
   WORKER: [
     { href: "/worker", label: "My tasks", icon: "tasks", exact: true },
+    { href: "/worker/map", label: "Map", icon: "map" },
     { href: "/profile", label: "Profile", icon: "user" },
   ],
   ADMIN: [

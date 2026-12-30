@@ -23,6 +23,7 @@ export default function PrivacyPage() {
               <li><strong>Photos</strong> you upload — as evidence of the waste and of completed cleanup.</li>
               <li><strong>Profile picture</strong> (optional) — shown only to you and corporation staff. You can remove it at any time.</li>
               <li><strong>Location</strong> (GPS or a map pin you place) — so staff can find and clean the site. The browser asks your permission before any GPS reading; you can always place a pin manually instead.</li>
+              <li><strong>Maps</strong> — your browser fetches the map from OpenFreeMap, which sees the area you look at. Place searches and directions go through our server to Photon and to FOSSGIS: they get the text or the two points, but not who you are. We do not store your directions.</li>
             </ul>
           </section>
           <section>

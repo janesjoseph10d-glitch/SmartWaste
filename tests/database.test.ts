@@ -16,7 +16,7 @@ import { getSummary, wardSummary } from "@/lib/services/analytics-service";
 import { wardReportCsv, wardReportPdf } from "@/lib/services/export-service";
 import { reportWhere, reportWhereSql } from "@/lib/services/filters";
 import { unreadCount } from "@/lib/services/notification-service";
-import { assignReport, generateReference, listWorkerTasks, reopenReport, reviewReport } from "@/lib/services/report-service";
+import { assignReport, generateReference, listWorkerTasks, reopenReport, reviewReport, updateReportFields } from "@/lib/services/report-service";
 import { changeStamp } from "@/lib/services/update-service";
 import type { Filters } from "@/lib/validation";
 
@@ -117,6 +117,16 @@ describe.skipIf(!local)("with a database", () => {
     } finally {
       await prisma.ward.delete({ where: { id: ward.id } });
     }
+  });
+
+  it("puts a moved report in the ward of its new place, and logs the move", async () => {
+    const wards = await prisma.ward.findMany({ where: { isActive: true, centerLat: { not: null }, centerLng: { not: null } } });
+    const r = await report();
+    const target = wards.find((w) => w.id !== r.wardId)!;
+    await updateReportFields(admin, r.id, { latitude: target.centerLat!, longitude: target.centerLng! });
+    expect(await prisma.report.findUniqueOrThrow({ where: { id: r.id } })).toMatchObject({ latitude: target.centerLat, longitude: target.centerLng, wardId: target.id, locationSource: "MAP_PIN", locationAccuracy: null });
+    const log = await prisma.auditLog.findFirstOrThrow({ where: { action: "report.update", entityId: String(r.id) }, orderBy: { id: "desc" } });
+    expect(JSON.stringify(log)).toContain(String(target.centerLat));
   });
 
   it("changes the stamp when there is something new, and only then", async () => {

@@ -21,13 +21,13 @@ export default async function AdminMap({ searchParams }: { searchParams: Promise
   const where = reportWhere(filters);
   if (!filters.status) where.status = { notIn: NON_ELIGIBLE_HOTSPOT_STATUSES };
   const [reports, run, settings] = await Promise.all([
-    prisma.report.findMany({ where, take: 3000, orderBy: { id: "desc" }, select: { id: true, latitude: true, longitude: true, referenceNo: true, status: true, category: { select: { name: true } } } }),
+    prisma.report.findMany({ where, take: 3000, orderBy: { id: "desc" }, select: { id: true, latitude: true, longitude: true, referenceNo: true, status: true, addressText: true, category: { select: { name: true } } } }),
     getRun(runId),
     getSettings(),
   ]);
   const clustered = new Set(run?.clusters.flatMap((c) => c.summary.reportIds) ?? []);
   const points: MapPoint[] = reports.map((r) => ({
-    id: r.id, lat: r.latitude, lng: r.longitude, ref: r.referenceNo, status: r.status, category: r.category?.name ?? null,
+    id: r.id, lat: r.latitude, lng: r.longitude, ref: r.referenceNo, status: r.status, category: r.category?.name ?? null, address: r.addressText,
     href: `/admin/reports/${r.id}`, clustered: run ? clustered.has(r.id) : undefined,
   }));
   const clusters: MapCluster[] = (run?.clusters ?? []).map((c, i) => ({
@@ -45,7 +45,7 @@ export default async function AdminMap({ searchParams }: { searchParams: Promise
       <FilterBar action="/admin/map" filters={filters} />
       <div className="grid gap-(--gap) xl:grid-cols-[1fr_340px]">
         <section className="card p-3">
-          <ReportsMap points={points} clusters={clusters} />
+          <ReportsMap points={points} clusters={clusters} height="h-[min(640px,76dvh)]" />
           <p className="hint px-2 pb-1">
             {points.length} report{points.length === 1 ? "" : "s"} shown{reports.length >= 3000 ? " (newest 3000)" : ""}.
             {run && " Green dots are in a cluster, grey dots are not. Dashed circles mark clusters."}

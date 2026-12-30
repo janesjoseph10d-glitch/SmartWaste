@@ -46,5 +46,8 @@ next-env.d.ts
 /prisma/*.db
 /prisma/*.db-journal
 
+# copied from the maplibre-gl package by scripts/copy-map-worker.mjs
+/public/maplibre/
+
 # local HTTPS dev certificates
 /certificates/

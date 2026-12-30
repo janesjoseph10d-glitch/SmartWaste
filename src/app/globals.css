@@ -10,6 +10,7 @@
 @import "../theme/glass.css";
 @import "../theme/motion.css";
 @import "../theme/auth.css";
+@import "../theme/map.css";
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -43,11 +44,6 @@ a {
   border-radius: 6px;
 }
 
-/* Leaflet: keep map below sticky headers/dialogs */
-.leaflet-container {
-  z-index: 0;
-  font: inherit;
-}
 .sww-pin {
   width: 22px;
   height: 22px;

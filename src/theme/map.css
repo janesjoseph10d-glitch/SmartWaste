@@ -1,0 +1,395 @@
+/*
+ * Maps. What floats over a map is dark glass like the site's bars, whichever style the map has, so its text
+ * stays readable on streets, on the light and on the dark map. The markup is in src/components/map.
+ * Sizes follow the map and not the screen: a map can be narrow on a wide page.
+ */
+.map-frame {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile);
+  background: #dfe8df;
+  color: var(--foreground);
+}
+.map-frame[data-style="dark"] {
+  background: #0c0c0c;
+}
+.map-frame.is-full {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+/* The library's own stylesheet makes this box relative, which would leave it without a height. */
+.map-frame > .maplibregl-map {
+  position: absolute;
+  inset: 0;
+  font: inherit;
+}
+.map-glass {
+  border: 1px solid rgba(236, 250, 224, 0.26);
+  background: rgba(13, 32, 18, 0.82);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 10px 28px rgba(2, 12, 5, 0.34), inset 0 1px 0 rgba(244, 255, 232, 0.26);
+  color: #f7fbf3;
+}
+.map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.map-loading > * {
+  pointer-events: auto;
+}
+
+/* Buttons, top right; under the search box on a narrow map. */
+.map-tools {
+  position: absolute;
+  top: calc(68px + env(safe-area-inset-top) * var(--full, 0));
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+}
+.is-full {
+  --full: 1;
+}
+.map-stack {
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.map-stack button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  transition: background-color 150ms, scale 150ms;
+}
+.map-stack button + button {
+  border-top: 1px solid rgba(236, 250, 224, 0.16);
+}
+.map-menu {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  display: grid;
+  width: 132px;
+  padding: 4px;
+  border-radius: 14px;
+  animation: map-in 200ms var(--ease);
+}
+.map-menu button {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.map-swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 7px;
+}
+.map-swatch-liberty { background: linear-gradient(135deg, #cfe6b8 45%, #a4d2ee 45%); }
+.map-swatch-positron { background: linear-gradient(135deg, #f4f4f2 45%, #d3dadc 45%); }
+.map-swatch-dark { background: linear-gradient(135deg, #1b1b1d 45%, #3a3a3f 45%); }
+.map-frame :is(.map-stack, .map-menu, .map-modes) button:active {
+  scale: 0.95;
+}
+.map-menu [aria-pressed="true"],
+.map-modes [aria-pressed="true"] {
+  background: rgba(222, 247, 196, 0.24);
+}
+@media (hover: hover) {
+  .map-frame :is(.map-stack, .map-menu, .map-modes) button:not([aria-pressed="true"]):hover,
+  .map-round:hover,
+  .map-field button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+.map-frame button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Search */
+.map-search {
+  position: absolute;
+  inset: calc(12px + env(safe-area-inset-top) * var(--full, 0)) 12px auto;
+  z-index: 3;
+}
+.map-search.is-inline {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+}
+.map-field {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px 6px;
+  border-radius: 16px;
+}
+.map-field:focus-within {
+  border-color: #d3f0b4;
+  box-shadow: 0 0 0 3px rgba(211, 240, 180, 0.28);
+}
+/* 16px: iPhones zoom into anything smaller. */
+.map-field input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  background: none;
+  font-size: 16px;
+}
+.map-field input:focus-visible {
+  outline: none; /* the whole field is marked instead */
+}
+.map-field input {
+  text-overflow: ellipsis;
+}
+.map-field input::placeholder {
+  color: #c3d5ba;
+  opacity: 1;
+}
+.map-field button,
+.map-round {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+}
+.map-round:disabled {
+  opacity: 0.45;
+}
+.is-inline .map-field {
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.is-inline .map-field:focus-within {
+  box-shadow: 0 0 0 3px rgba(211, 240, 180, 0.28);
+}
+.map-results {
+  margin-top: 6px;
+  max-height: min(300px, 60cqh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(13, 32, 18, 0.94);
+  animation: map-in 200ms var(--ease);
+}
+.map-option {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 19px;
+  cursor: pointer;
+}
+.map-option > svg {
+  flex: none;
+  color: #d3f0b4;
+}
+.map-option:is(:hover, [aria-selected="true"]) {
+  background: rgba(222, 247, 196, 0.18);
+}
+
+/* Details and directions: a sheet from below, or a panel at the side when the map is wide enough. */
+.map-panel {
+  position: absolute;
+  inset: auto 8px calc(34px + env(safe-area-inset-bottom) * var(--full, 0));
+  z-index: 3;
+  max-height: 62cqh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-radius: 20px;
+  animation: map-sheet 320ms var(--ease);
+}
+.map-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.map-modes button {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 150ms, scale 150ms;
+}
+.map-notice {
+  position: absolute;
+  inset: auto 8px 34px;
+  z-index: 5;
+  display: flex;
+  max-width: 460px;
+  align-items: center;
+  gap: 8px;
+  margin-inline: auto;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: rgba(62, 40, 6, 0.94);
+  color: #ffe9bd;
+  font-size: 13px;
+  line-height: 18px;
+  animation: map-in 240ms var(--ease);
+}
+/* Above the sheet on a narrow map: at the bottom it would cover what the sheet says. */
+.map-frame:has(.map-panel) .map-notice {
+  inset: 12px 8px auto;
+}
+.map-notice span {
+  flex: 1;
+}
+.map-notice button {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+}
+@container (min-width: 620px) {
+  .map-frame:has(.map-panel) .map-notice {
+    inset: auto 8px 34px;
+  }
+  .map-tools {
+    top: calc(12px + env(safe-area-inset-top) * var(--full, 0));
+  }
+  .map-search:not(.is-inline) {
+    right: auto;
+    width: 344px;
+  }
+  .map-panel {
+    inset: 68px auto auto 12px;
+    width: 344px;
+    max-height: calc(100cqh - 108px);
+    animation-name: map-side;
+  }
+  .map-panel[aria-label="Directions"] {
+    top: 12px;
+    max-height: calc(100cqh - 52px);
+  }
+}
+/* A short map (one location) has no room under the buttons for all of them in a column. */
+@container (max-height: 340px) {
+  .map-tools {
+    top: 12px;
+  }
+  .map-stack button {
+    height: 36px;
+  }
+  .map-search:not(.is-inline) {
+    right: 64px;
+  }
+}
+
+/* On the map itself. The pin is a 22 px square turned by 45° about its centre: its tip is 26.56 px below its top. */
+.map-pin {
+  width: 22px;
+  height: 26.56px;
+  cursor: inherit;
+}
+.map-pin.maplibregl-marker[class*="draggable"] {
+  cursor: grab;
+}
+.map-me {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: #1a73e8;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+.map-me::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: #1a73e8;
+  opacity: 0.25;
+}
+.map-tip .maplibregl-popup-content {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #0d2012;
+  color: #f7fbf3;
+  font: 600 12px/16px var(--font-inter), sans-serif;
+  box-shadow: 0 6px 18px rgba(2, 12, 5, 0.35);
+  pointer-events: none;
+}
+.map-tip.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #0d2012; }
+.map-tip.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #0d2012; }
+.map-tip.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #0d2012; }
+.map-tip.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #0d2012; }
+.map-frame .maplibregl-ctrl-attrib {
+  color: #1d2b21;
+  font-size: 11px;
+  line-height: 16px;
+}
+.map-frame .maplibregl-ctrl-attrib a {
+  color: #1d2b21;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-me::after {
+    animation: map-pulse 2.2s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-menu,
+  .map-results,
+  .map-panel,
+  .map-notice {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .map-glass {
+    background: #10271a;
+  }
+}
+@keyframes map-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+@keyframes map-sheet {
+  from { opacity: 0; transform: translateY(40px); }
+}
+@keyframes map-side {
+  from { opacity: 0; transform: translateX(-24px); }
+}
+@keyframes map-pulse {
+  from { opacity: 0.45; transform: scale(1); }
+  to { opacity: 0; transform: scale(3); }
+}

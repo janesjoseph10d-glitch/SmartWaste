@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AI_LABELS, REPORT_STATUSES, SEVERITY_BANDS } from "@/lib/constants";
 import { isCalendarDay } from "@/lib/dates";
+import { TRAVEL_MODES } from "@/lib/geo/routes";
 
 // Server-side validation schemas (client forms mirror these rules).
 
@@ -61,6 +62,22 @@ const day = z.string().refine(isCalendarDay, "Enter a valid date.");
 const latitude = z.number({ message: "Location is required." }).min(-90).max(90);
 const longitude = z.number({ message: "Location is required." }).min(-180).max(180);
 
+/** "lat,lng" in an address, as numbers. */
+const point = z
+  .string()
+  .regex(/^-?\d{1,2}(\.\d{1,15})?,-?\d{1,3}(\.\d{1,15})?$/, "Choose a valid place.")
+  .transform((v) => v.split(",").map(Number))
+  .pipe(z.tuple([latitude, longitude]))
+  .transform(([lat, lng]) => ({ lat, lng }));
+
+export const placeSearchSchema = z.object({
+  q: z.string().transform((s) => storable(s).replace(/\s+/g, " ").trim()).pipe(z.string().min(2, "Type at least 2 characters.").max(120)),
+  lat: z.coerce.number().pipe(latitude),
+  lng: z.coerce.number().pipe(longitude),
+});
+
+export const routeSchema = z.object({ from: point, to: point, mode: z.enum(TRAVEL_MODES).default("car") });
+
 /** Fields of the multipart report form (photos validated separately in storage.ts). */
 export const createReportSchema = z.object({
   latitude,
@@ -109,7 +126,9 @@ export const reportPatchSchema = z.object({
   categoryId: rowId.nullable().optional(),
   addressText: z.string().trim().max(200).optional(),
   description: z.string().trim().max(1000).optional(),
-});
+  latitude: latitude.optional(),
+  longitude: longitude.optional(),
+}).refine((v) => (v.latitude === undefined) === (v.longitude === undefined), { message: "Send both latitude and longitude.", path: ["latitude"] });
 
 export const aiCorrectionSchema = z.object({
   correctedCategory: z.enum(AI_LABELS).optional(),
@@ -192,13 +211,18 @@ export const userUpdateSchema = z.object({
   password: password.optional(),
 });
 
-export const wardSchema = z.object({
+const wardFields = z.object({
   wardName: z.string().trim().min(2, "Use at least 2 characters.").max(80),
   wardCode: z.string().trim().min(1, "Enter a ward code.").max(20).regex(/^[A-Za-z0-9-]+$/, "Letters, numbers and hyphens only."),
   centerLat: z.number().min(-90).max(90).nullable().optional(),
   centerLng: z.number().min(-180).max(180).nullable().optional(),
   isActive: z.boolean().optional(),
 });
+/** Half a centre point would leave the ward out when reports are matched to wards, without a word. */
+const wholeCentre = (v: { centerLat?: number | null; centerLng?: number | null }) => (v.centerLat == null) === (v.centerLng == null);
+const halfCentre = { message: "Enter both latitude and longitude, or neither.", path: ["centerLat"] };
+export const wardSchema = wardFields.refine(wholeCentre, halfCentre);
+export const wardPatchSchema = wardFields.partial().refine(wholeCentre, halfCentre);
 
 export const categorySchema = z.object({
   name: z.string().trim().min(2, "Use at least 2 characters.").max(40),
