@@ -18,7 +18,8 @@
   background: var(--card-solid);
 }
 @utility panel-brand {
-  @apply rounded-[var(--radius-card)] border border-white/20;
+  @apply rounded-[var(--radius-card)];
+  border: 1px solid var(--card-rim);
   background: var(--gradient-panel);
   backdrop-filter: var(--panel-blur);
   box-shadow: var(--panel-shadow, var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.22));
