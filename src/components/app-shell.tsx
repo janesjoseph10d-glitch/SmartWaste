@@ -41,7 +41,7 @@ export function Logo({ compact = false, onBrand = false }: { compact?: boolean; 
         <img src="/logo-96.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="40px" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(2,12,5,0.45)]" />
       </span>
       <span className="leading-tight">
-        <span className={`block font-display font-extrabold whitespace-nowrap text-[22px] leading-[23px] tracking-[-0.02em] max-[374px]:text-[18px] max-[374px]:leading-5`}>Smart Waste<br className="sm:hidden" /> Watch</span>
+        <span className={`block font-display font-bold whitespace-nowrap text-[22px] leading-[23px] tracking-[-0.02em] max-[374px]:text-[18px] max-[374px]:leading-5`}>Smart Waste<br className="sm:hidden" /> Watch</span>
         {!compact && <span className={`hidden text-xs sm:block ${onBrand ? "text-mint" : "text-muted"}`}>Kochi Corporation</span>}
       </span>
     </Link>

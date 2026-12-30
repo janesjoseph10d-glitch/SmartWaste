@@ -6,10 +6,6 @@ import { getCurrentUser, homeFor } from "@/lib/auth/current-user";
 import { Canvas } from "@/components/canopy";
 import { LinkSpinner } from "@/components/button";
 import { StatusChip } from "@/components/ui";
-import { Bebas_Neue } from "next/font/google";
-
-// Only here, so that no other page has to load it.
-const bebas = Bebas_Neue({ weight: "400", subsets: ["latin"] });
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
@@ -46,7 +42,7 @@ export default async function LandingPage() {
         <section>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
             <div className="stagger">
-              <h1 className={`${bebas.className} text-[clamp(42px,12.3vw,52px)] leading-none text-balance text-foreground sm:text-[60px] lg:text-[76px]`}>
+              <h1 className="text-[clamp(34px,10vw,42px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance text-foreground sm:text-[48px] lg:text-[58px]">
                 Report waste on Kochi’s streets with a photo and a pin
               </h1>
               <p className="mt-5 max-w-xl text-base leading-[1.65] text-secondary sm:text-lg">
@@ -54,10 +50,10 @@ export default async function LandingPage() {
                 You can follow every step.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-5 text-base sm:px-6"><LinkSpinner />
+                <Link href={user ? homeFor(user.role) : "/register"} className="btn-primary min-h-12 px-5 text-base max-[374px]:px-4 sm:px-6"><LinkSpinner />
                   {user ? "Open dashboard" : "Report waste"}
                 </Link>
-                <a href="#how" className="btn-secondary min-h-12 px-5 text-base sm:px-6">How it works</a>
+                <a href="#how" className="btn-secondary min-h-12 px-5 text-base max-[374px]:px-4 sm:px-6">How it works</a>
               </div>
             </div>
             <ReportTicket />
