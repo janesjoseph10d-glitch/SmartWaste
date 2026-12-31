@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 31 Dec 2026, session 37
+- **Last updated:** 31 Dec 2026, session 38
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–37)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–38)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -33,7 +33,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones, of the same glass (sessions 6 and 37) |
+| Visual design | Slabs of dark liquid glass over Kochi's waterfront at night, with lime buttons, on every page (session 38; the glass is from sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones, of the same glass (sessions 6 and 37) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
 | Maps | MapLibre with OpenFreeMap streets: place search, directions, four styles and full screen (session 31), green by default (session 33). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 149 tests pass, database tests included (session 36). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 36), with one intentional lint warning |
+| Automated tests | 149 tests pass, database tests included (session 38). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 38), with one intentional lint warning |
 | PageSpeed | Performance 95 for the start page and 97 for log-in, 100 for Accessibility, Best Practices and SEO (session 35). The privacy page was last measured in session 28 (97–100). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Pages and maps in headless Chrome | 18 pages at phone and desktop size, 30 map checks and 14 checks of the glass cards pass (session 35), on a test database on this computer |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
@@ -217,7 +217,8 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [34](#session-34-larger-text-on-phones) | 30 Dec | Larger text on phones | `f8a0109` |
 | [35](#session-35-a-typeface-like-batica-sans) | 30 Dec | Titles and buttons in Parkinsans | `b9e8d19` |
 | [36](#session-36-full-check-up) | 31 Dec | Full check-up, four small fixes | see `git log` |
-| [37](#session-37-liquid-glass-tab-bar) | 31 Dec | Liquid glass tab bar with even gaps | see `git log` |
+| [37](#session-37-liquid-glass-tab-bar) | 31 Dec | Liquid glass tab bar with even gaps | `233a128`, `aecd8a9` |
+| [38](#session-38-night-city-theme) | 31 Dec | Night city theme | see `git log` |
 
 ---
 
@@ -776,3 +777,14 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Checked:** types, lint, 137 tests (the 12 database tests were skipped), build, and the bar on a temporary page in headless Chrome at 320, 360, 390 and 500 px for all three roles, also without the lens, as in Safari. **Not checked:** the bar on the signed-in pages, a real phone, Safari and Firefox.
 - **Outage the same morning:** the live site could not reach the database after the first push. `DATABASE_URL` in Vercel held a wrong password, and a deploy uses the settings saved at that moment. This session and session 36 were undone while the cause was looked for; the old code failed as well. The address was corrected in Vercel, the site redeployed, and both sessions brought back.
 - **Remember:** `/api/v1/health` says whether the live site reaches the database and photos. Look at it after every push.
+
+### Session 38: night city theme
+
+*31 Dec 2026.* Asked, with a picture of all pages in a dark theme: "try this theme".
+
+- **Background:** Kochi's waterfront at night instead of the leaf canopy: lit towers, palms, Chinese fishing nets and their reflections in the water, with a ribbon of green light at the bottom right. Two smaller leaves stay in the corners. The pictures are original, drawn by `scripts/draw-city.mjs`, and as small as the old ones.
+- **Colours:** near-black with a blue-green tint for the glass, bright lime for buttons, links and the main bar in charts, dark text on the buttons, darker fields.
+- **Not changed:** layout, texts, typefaces, the green maps, the logo and the status colours. The picture shows a side menu for citizens and workers and "Login with Google", which this site does not have.
+- **Where:** `src/theme/colors.css`, `gradients.css`, `glass.css`, `map.css`, `auth.css` and `motion.css`, `src/components/canopy.tsx`.
+- **To go back:** undo this session's commit. The leaf pictures come back with it.
+- **Checked:** types, lint, 149 tests, build, and 27 page views at 1360 and 390 px in headless Chrome on a test database on this computer, with nothing wider than the screen. The contrast of 935 pieces of text was measured on those views: all reach 4.5:1 (large text 3:1), except four lines that were partly under the floating tab bar. **Not checked:** PageSpeed, a real phone, Safari and Firefox.

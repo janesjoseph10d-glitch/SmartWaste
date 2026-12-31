@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 /** What moves, in the order in which it starts: each is a layer of its own for the browser to draw. */
-const ALL = "a b c light pollen";
+const ALL = "a b light pollen";
 /** Milliseconds between the first page having loaded and the first leaf stirring: time to draw the page itself. */
 const QUIET = 2000;
 /** True once everything moves. Later pages of the same visit start with it. */

@@ -112,7 +112,7 @@ function Welcome({ who }: { who: SignedIn }) {
     <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
       <Confetti />
       <span className="relative">
-        <Avatar name={who.name} url={who.avatarUrl} className={`h-24 w-24 ${who.avatarUrl ? "" : "overflow-visible"} border-[3px] border-white/85 text-3xl shadow-[0_14px_34px_rgba(2,12,5,0.45)]`} />
+        <Avatar name={who.name} url={who.avatarUrl} className={`h-24 w-24 ${who.avatarUrl ? "" : "overflow-visible"} border-[3px] border-white/85 text-3xl shadow-[0_14px_34px_rgba(0,5,6,0.45)]`} />
         <span aria-hidden className="welcome-badge"><Tick /></span>
       </span>
       <h1 ref={heading} tabIndex={-1} className="hero-title mt-5 max-w-full break-words outline-none">

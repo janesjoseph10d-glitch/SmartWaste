@@ -267,15 +267,12 @@
   .pop-in {
     animation: pop-in 300ms var(--ease) backwards;
   }
-  /* The canopy. Front leaves swing about their stems, each at its own pace; light and pollen drift. */
+  /* The background. Front leaves swing about their stems, each at its own pace; the ribbon of light and the fireflies drift. */
   .front-leaf > div {
     animation: breeze 9s ease-in-out infinite alternate;
   }
   .front-leaf-b > div {
     animation-duration: 11s;
-  }
-  .front-leaf-c > div {
-    animation-duration: 7.5s;
   }
   .canopy-light {
     animation: light-drift 14s ease-in-out infinite alternate;
@@ -293,7 +290,6 @@
    */
   .canvas:not([data-awake~="a"]) .front-leaf-a > div,
   .canvas:not([data-awake~="b"]) .front-leaf-b > div,
-  .canvas:not([data-awake~="c"]) .front-leaf-c > div,
   .canvas:not([data-awake~="light"]) .canopy-light,
   .canvas:not([data-awake~="pollen"]) .pollen span {
     animation: none;
@@ -308,7 +304,6 @@
   }
   .canvas-opening .front-leaf-a { --from: -34vw 24vh; --turn: 26deg; }
   .canvas-opening .front-leaf-b { --from: 34vw -26vh; --turn: 24deg; }
-  .canvas-opening .front-leaf-c { --from: -26vw -30vh; --turn: -28deg; }
   .canvas-opening[data-part] .canopy {
     animation: settle 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
@@ -349,8 +344,8 @@
   to { transform: rotate(3.2deg) scaleY(0.97); }
 }
 @keyframes light-drift {
-  from { opacity: 0.55; transform: rotate(-3deg); }
-  to { opacity: 1; transform: rotate(4deg); }
+  from { opacity: 0.6; transform: translate(2%, 2.5%); }
+  to { opacity: 0.85; transform: none; }
 }
 @keyframes pollen {
   0%, 100% { opacity: 0; transform: translate(0, 0); }
@@ -432,7 +427,7 @@
     animation: splash-out 350ms var(--ease) 850ms forwards;
   }
   .splash img {
-    filter: drop-shadow(0 0 42px rgba(16, 185, 129, 0.35));
+    filter: drop-shadow(0 0 42px rgba(92, 224, 60, 0.35));
     animation: splash-in 600ms var(--ease) both;
   }
 }

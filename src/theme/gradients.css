@@ -1,7 +1,7 @@
 /* Gradient.kt — canvases, panels and button fills. */
 :root {
-  /* Under the leaf picture, and all there is until it has loaded. */
-  --gradient-canvas: radial-gradient(70% 60% at 88% 0%, #2c5227 0%, transparent 100%), linear-gradient(165deg, #06140a 0%, #0d2513 100%);
+  /* Under the picture of the city, and all there is until it has loaded. */
+  --gradient-canvas: radial-gradient(70% 60% at 84% 8%, #14323d 0%, transparent 100%), linear-gradient(180deg, #020909 0%, #0b2a2e 62%, #010707 100%);
   --gradient-header: linear-gradient(90deg, rgba(2, 44, 34, 0.88) 0%, rgba(6, 78, 59, 0.88) 55%, rgba(6, 95, 70, 0.9) 100%);
 }
 @layer components {
@@ -55,78 +55,78 @@
 .on-dark,
 .on-dark .card,
 .on-dark .panel-brand {
-  --gradient-header: linear-gradient(rgba(12, 30, 16, 0.74), rgba(12, 30, 16, 0.74));
-  --gradient-button: linear-gradient(180deg, #fbfff4 0%, #dff3c8 100%);
-  --shadow-button: 0 6px 20px rgba(205, 240, 165, 0.24), inset 0 1px 0 #ffffff;
+  --gradient-header: linear-gradient(rgba(3, 13, 14, 0.74), rgba(3, 13, 14, 0.74));
+  --gradient-button: linear-gradient(180deg, #a2f679 0%, #55cf37 100%);
+  --shadow-button: 0 6px 22px rgba(92, 224, 60, 0.28), inset 0 1px 0 rgba(236, 255, 222, 0.85);
   /* Light caught in the top left corner and, fainter, in the bottom right one; then the tint that keeps text readable. */
-  --glass-shade: rgba(9, 28, 14, 0.4);
-  --glass-light: rgba(240, 255, 224, 0.12);
+  --glass-shade: rgba(3, 15, 16, 0.56);
+  --glass-light: rgba(200, 255, 232, 0.12);
   --glass-tint:
     radial-gradient(120% 90px at 12% 0%, var(--glass-light) 0%, transparent 100%),
-    radial-gradient(70% 120px at 100% 100%, rgba(214, 244, 176, 0.13) 0%, transparent 100%),
-    linear-gradient(150deg, rgba(228, 248, 212, 0.11) 0%, rgba(228, 248, 212, 0.02) 42%, rgba(228, 248, 212, 0.07) 100%),
+    radial-gradient(70% 120px at 100% 100%, rgba(110, 235, 90, 0.1) 0%, transparent 100%),
+    linear-gradient(150deg, rgba(186, 240, 222, 0.11) 0%, rgba(186, 240, 222, 0.02) 42%, rgba(186, 240, 222, 0.07) 100%),
     linear-gradient(var(--glass-shade), var(--glass-shade));
   /* The light on the rim, drawn for the size of each card by liquid-glass.tsx. */
   --rim: initial;
   --lens: initial;
   --card-bg:
     var(--rim, none) 0 0 / 100% 100% no-repeat border-box,
-    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0px), rgb(228 255 196 / calc(var(--glow) * 0.13)), transparent),
-    linear-gradient(112deg, transparent calc(var(--sheen) - 16%), rgba(240, 255, 224, 0.16) var(--sheen), transparent calc(var(--sheen) + 16%)),
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0px), rgb(150 255 170 / calc(var(--glow) * 0.13)), transparent),
+    linear-gradient(112deg, transparent calc(var(--sheen) - 16%), rgba(200, 255, 232, 0.16) var(--sheen), transparent calc(var(--sheen) + 16%)),
     var(--glass-tint);
   --gradient-panel: var(--card-bg);
-  --card-solid: linear-gradient(160deg, #21402a 0%, #152c1b 100%);
-  --card-rim: rgba(236, 250, 224, 0.32);
-  /* Clear enough to see the leaves through it; the lens bends them at the rim. */
+  --card-solid: linear-gradient(160deg, #0d2a2c 0%, #071a1b 100%);
+  --card-rim: rgba(196, 240, 222, 0.32);
+  /* Clear enough to see the city lights through it; the lens bends them at the rim. */
   --clear: blur(2px) saturate(1.45) brightness(1.3);
   --card-blur: var(--clear);
   --panel-blur: var(--card-blur);
-  --card-shadow: 0 18px 44px rgba(2, 12, 5, 0.38), inset 0 1px 0 rgba(244, 255, 232, 0.45), inset 0 -1px 0 rgba(244, 255, 232, 0.14);
+  --card-shadow: 0 18px 44px rgba(0, 5, 6, 0.38), inset 0 1px 0 rgba(222, 255, 241, 0.45), inset 0 -1px 0 rgba(222, 255, 241, 0.14);
   /*
    * The tab bar: clear glass, so the page shows through it. Pages scroll under it, photos and pale buttons too: the
-   * lower contrast pulls those bright spots down and leaves the dark leaves as they are, and labels stay readable.
+   * lower contrast pulls those bright spots down and leaves the dark city as it is, and labels stay readable.
    */
   --bar-bg:
-    radial-gradient(60% 100% at 14% 0%, rgba(240, 255, 224, 0.1) 0%, transparent 100%),
-    radial-gradient(50% 100% at 92% 100%, rgba(214, 244, 176, 0.03) 0%, transparent 100%),
-    linear-gradient(rgba(12, 52, 22, 0.32), rgba(12, 52, 22, 0.32));
+    radial-gradient(60% 100% at 14% 0%, rgba(200, 255, 232, 0.1) 0%, transparent 100%),
+    radial-gradient(50% 100% at 92% 100%, rgba(110, 235, 90, 0.04) 0%, transparent 100%),
+    linear-gradient(rgba(5, 38, 36, 0.36), rgba(5, 38, 36, 0.36));
   --bar-clear: blur(3px) contrast(0.8) saturate(2.2) brightness(0.6);
-  --bar-rim: rgba(236, 250, 224, 0.32);
-  --bar-float: 0 14px 34px rgba(2, 12, 5, 0.46), 0 3px 10px rgba(2, 12, 5, 0.28);
-  --bar-shadow: var(--bar-float), inset 0 1px 0 rgba(244, 255, 232, 0.4);
+  --bar-rim: rgba(196, 240, 222, 0.32);
+  --bar-float: 0 14px 34px rgba(0, 5, 6, 0.46), 0 3px 10px rgba(0, 5, 6, 0.28);
+  --bar-shadow: var(--bar-float), inset 0 1px 0 rgba(222, 255, 241, 0.4);
 }
 /*
  * The admin workspace: the same slabs, a little more misted and darker, because they hold tables of small text.
  * That text is also a little lighter here.
  */
 .on-dark.desk :is(.card, .panel-brand) {
-  --glass-shade: rgba(12, 31, 18, 0.54);
+  --glass-shade: rgba(4, 16, 17, 0.54);
   --glass-tint:
-    radial-gradient(90% 130px at 14% 0%, rgba(246, 255, 238, 0.09) 0%, transparent 100%),
-    radial-gradient(70% 160px at 100% 100%, rgba(226, 250, 200, 0.1) 0%, transparent 100%),
-    linear-gradient(150deg, rgba(238, 250, 232, 0.11) 0%, rgba(238, 250, 232, 0.06) 45%, rgba(238, 250, 232, 0.1) 100%),
+    radial-gradient(90% 130px at 14% 0%, rgba(210, 255, 238, 0.09) 0%, transparent 100%),
+    radial-gradient(70% 160px at 100% 100%, rgba(110, 235, 90, 0.07) 0%, transparent 100%),
+    linear-gradient(150deg, rgba(200, 244, 230, 0.11) 0%, rgba(200, 244, 230, 0.06) 45%, rgba(200, 244, 230, 0.1) 100%),
     linear-gradient(var(--glass-shade), var(--glass-shade));
-  --card-rim: rgba(242, 253, 234, 0.46);
+  --card-rim: rgba(200, 244, 230, 0.46);
   --clear: blur(3px) saturate(1.35) brightness(1.2);
-  --card-shadow: 0 26px 56px -10px rgba(1, 9, 4, 0.62), 0 6px 16px rgba(1, 9, 4, 0.26), inset 0 1px 0 rgba(250, 255, 244, 0.6), inset 1px 0 0 rgba(250, 255, 244, 0.12), inset 0 -1px 0 rgba(244, 255, 232, 0.2);
-  --secondary: #e0ecd9;
-  --muted: #d8e6d0;
+  --card-shadow: 0 26px 56px -10px rgba(0, 5, 6, 0.62), 0 6px 16px rgba(0, 5, 6, 0.26), inset 0 1px 0 rgba(222, 255, 241, 0.6), inset 1px 0 0 rgba(222, 255, 241, 0.12), inset 0 -1px 0 rgba(222, 255, 241, 0.2);
+  --secondary: #d9e7e1;
+  --muted: #c6d7d0;
 }
 /* A pane set into a pane: the frost and the shadow are already there. */
 .on-dark.desk .card .panel-brand {
-  --glass-tint: linear-gradient(rgba(238, 250, 232, 0.05), rgba(238, 250, 232, 0.05));
+  --glass-tint: linear-gradient(rgba(200, 244, 230, 0.05), rgba(200, 244, 230, 0.05));
   --card-blur: none;
-  --card-shadow: inset 0 1px 0 rgba(250, 255, 244, 0.3);
+  --card-shadow: inset 0 1px 0 rgba(222, 255, 241, 0.3);
 }
 /* Once its rim is drawn: that light takes the place of the plain border and inner lines. */
 .on-dark :is(.card, .panel-brand)[data-slab] {
   --card-rim: transparent;
-  --card-shadow: 0 20px 46px -6px rgba(1, 9, 4, 0.55), 0 4px 12px rgba(1, 9, 4, 0.28);
+  --card-shadow: 0 20px 46px -6px rgba(0, 5, 6, 0.55), 0 4px 12px rgba(0, 5, 6, 0.28);
   --panel-shadow: var(--card-shadow);
   --card-blur: var(--clear) var(--lens,);
 }
 /* Rows in a list: many at once and always scrolling, so they are tinted but not blurred. */
 .on-dark .card.lift {
   --card-blur: none;
-  --glass-shade: rgba(9, 28, 14, 0.64);
+  --glass-shade: rgba(3, 15, 16, 0.64);
 }

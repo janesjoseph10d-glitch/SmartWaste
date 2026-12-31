@@ -9,7 +9,7 @@
     width: 52px;
     height: 52px;
     border-radius: 15px;
-    filter: drop-shadow(0 8px 16px rgba(2, 12, 5, 0.5));
+    filter: drop-shadow(0 8px 16px rgba(0, 5, 6, 0.5));
   }
   .auth-divider {
     display: flex;
@@ -36,7 +36,7 @@
     height: 4px;
     overflow: hidden;
     border-radius: 999px;
-    background: rgba(236, 250, 224, 0.2);
+    background: rgba(196, 240, 222, 0.2);
   }
   .meter span::after {
     content: "";
@@ -92,7 +92,7 @@
     width: 32px;
     height: 32px;
     place-items: center;
-    border: 3px solid #f7fbf3;
+    border: 3px solid #f4fbf8;
     border-radius: 999px;
     background: #16864a;
     color: #ffffff;
@@ -115,10 +115,10 @@
     background: #d9f99d;
     opacity: 0;
   }
-  .confetti .confetti-1 { background: #f7fbf3; }
+  .confetti .confetti-1 { background: #f4fbf8; }
   .confetti .confetti-2 { background: #84cc16; }
   .confetti .confetti-3 { background: #34c997; }
-  .confetti .confetti-4 { background: #14532d; }
+  .confetti .confetti-4 { background: #2f7d76; }
 }
 
 /* Outside the layer: .input is a utility, and those win over anything in a layer below them. */

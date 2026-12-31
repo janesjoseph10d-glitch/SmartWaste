@@ -38,7 +38,7 @@ export function Logo({ compact = false, onBrand = false }: { compact?: boolean; 
     <Link href="/" className={`flex items-center gap-2 rounded-lg ${onBrand ? "text-white" : "text-foreground"}`}>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-96.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="40px" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(2,12,5,0.45)]" />
+        <img src="/logo-96.webp" srcSet="/logo-96.webp 96w, /logo-160.webp 160w" sizes="40px" alt="" width={40} height={40} className="h-10 w-10 shrink-0 drop-shadow-[0_2px_8px_rgba(0,5,6,0.45)]" />
       </span>
       <span className="leading-tight">
         <span className={`block font-display font-bold whitespace-nowrap text-[22px] leading-[23px] tracking-[-0.02em] max-[374px]:text-[18px] max-[374px]:leading-5`}>Smart Waste<br className="sm:hidden" /> Watch</span>
@@ -88,7 +88,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
           </div>
         </TopBar>
         <div className="flex flex-1">
-          <aside className="hidden w-64 shrink-0 border-r border-border bg-[rgba(9,28,14,0.62)] lg:block">
+          <aside className="hidden w-64 shrink-0 border-r border-border bg-[rgba(3,15,16,0.62)] lg:block">
             <nav aria-label="Admin sections" className="side-links sticky top-16 p-3">
               <p className="px-3 pb-1 pt-2 text-note font-semibold text-muted">{roleLabel}</p>
               <SideNav name="side" items={nav} />

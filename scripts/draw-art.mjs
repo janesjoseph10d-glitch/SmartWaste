@@ -1,30 +1,6 @@
-// Draws two pictures that the pages used to draw themselves, which held up the first view on phones by about
-// 0.2 s each: the sunlight between the leaves, and the street map on the start page's example card.
+// Draws the street map on the start page's example card. Drawn by the page itself, it held up the first view on phones.
 //   node scripts/draw-art.mjs
 import sharp from "sharp";
-
-/** Rays fanning out from the top right, fading with distance. Angles in degrees, clockwise from 196° (0° is up). */
-const RAYS = [[0, 0], [7, 0.13], [13, 0], [21, 0.09], [27, 0], [36, 0.12], [47, 0]];
-async function light(name, boxW, boxH, w, h) {
-  const px = Buffer.alloc(w * h * 4);
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const x = ((i + 0.5) / w) * boxW;
-      const y = ((j + 0.5) / h) * boxH;
-      const turn = (Math.atan2(x - 0.94 * boxW, -(y + 0.04 * boxH)) * 180) / Math.PI;
-      const at = (((turn - 196) % 360) + 360) % 360;
-      const k = RAYS.findIndex(([a], n) => n > 0 && at <= a);
-      const ray = k < 0 ? 0 : RAYS[k - 1][1] + ((at - RAYS[k - 1][0]) / (RAYS[k][0] - RAYS[k - 1][0])) * (RAYS[k][1] - RAYS[k - 1][1]);
-      const far = Math.hypot((x - 0.94 * boxW) / (0.675 * boxW), y / boxH) / 0.78;
-      px.set([226, 250, 170, Math.round(255 * ray * Math.max(0, 1 - far))], (j * w + i) * 4);
-    }
-  const out = await sharp(px, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 80, alphaQuality: 100 }).toFile(`public/art/${name}.webp`);
-  console.log(name, out.size);
-}
-// The box is 120% of the screen each way (.canopy-light in glass.css). It has to cover the screen, empty left side and
-// all: a picture that does not is taken for the page's main content when loading speed is measured.
-await light("light-tall", 468, 1013, 312, 676);
-await light("light-wide", 1728, 1080, 864, 540);
 
 const MAP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" width="780" height="360">
   <path d="M0 196 C 90 170, 150 214, 240 190 S 400 150, 520 178 L520 240 L0 240Z" fill="#4fbfc9" fill-opacity="0.55"/>

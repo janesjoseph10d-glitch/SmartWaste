@@ -52,15 +52,15 @@
 /* The one thing a page is for: btn-primary, larger and lit from within. At most one per page. Breathes in motion.css. */
 @utility btn-cta {
   @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-base font-semibold;
-  background-image: linear-gradient(180deg, #fbffe9 0%, #dcf7a6 52%, #c0ee74 100%);
-  color: #10290f;
-  box-shadow: 0 0 0 4px rgba(217, 249, 157, 0.2), 0 10px 34px rgba(190, 242, 100, 0.42), inset 0 1px 0 #ffffff;
+  background-image: linear-gradient(180deg, #c6ff9c 0%, #86ea58 48%, #55cf37 100%);
+  color: #04170c;
+  box-shadow: 0 0 0 4px rgba(134, 234, 88, 0.18), 0 10px 34px rgba(92, 224, 60, 0.4), inset 0 1px 0 rgba(244, 255, 236, 0.9);
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: 0 0 0 7px rgba(217, 249, 157, 0.16), 0 0 46px 6px rgba(190, 242, 100, 0.5);
+    box-shadow: 0 0 0 7px rgba(134, 234, 88, 0.14), 0 0 46px 6px rgba(92, 224, 60, 0.46);
     opacity: 0;
     pointer-events: none;
   }
@@ -221,7 +221,7 @@
     visibility: hidden;
     border-radius: 999px;
     background:
-      radial-gradient(70% 90% at 50% 118%, rgba(214, 255, 190, 0.3), transparent 72%),
+      radial-gradient(70% 90% at 50% 118%, rgba(140, 255, 130, 0.26), transparent 72%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.09) 46%, rgba(255, 255, 255, 0.13));
     backdrop-filter: blur(6px) saturate(1.9) brightness(1.2);
     box-shadow:
@@ -295,7 +295,7 @@ button.btn-nope:focus-visible {
 /* Chrome paints saved logins pale blue; keep them on the glass. */
 .on-dark .input:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
-  box-shadow: inset 0 0 0 100px #29452c;
+  box-shadow: inset 0 0 0 100px #0b2224;
   caret-color: var(--foreground);
 }
 
@@ -310,7 +310,7 @@ button.btn-nope:focus-visible {
 }
 /* Shows when a phone's page bounces past its ends. */
 html:has(.canvas) body {
-  background: #06140a;
+  background: #020909;
 }
 .canopy,
 .canopy-light,
@@ -320,23 +320,23 @@ html:has(.canvas) body {
 }
 .canopy {
   inset: -3%;
-  background: url("/art/canopy-tall.webp") center / cover;
+  background: url("/art/city-tall.webp") center / cover; /* drawn, like the ribbon, by scripts/draw-city.mjs */
   translate: calc(var(--px, 0) * -9px) calc(var(--py, 0) * -7px);
 }
-/* Sun through the leaves, from the top right. */
+/* The ribbon of green light at the bottom right. Covers the screen, empty side and all: a picture that does not is
+   taken for the page's main content when loading speed is measured. */
 .canopy-light {
-  inset: -20% -10% 0;
-  transform-origin: 92.5% 0;
-  transform: rotate(-3deg); /* with this opacity: where its drift begins */
-  opacity: 0.55;
-  background: url("/art/light-tall.webp") 0 0 / 100% 100%; /* drawn by scripts/draw-art.mjs */
+  inset: 0 -4% -4% 0;
+  transform: translate(2%, 2.5%); /* with this opacity: where its drift begins */
+  opacity: 0.6;
+  background: url("/art/ribbon-tall.webp") 0 0 / 100% 100%;
 }
 @media (min-aspect-ratio: 1/1) {
   .canopy {
-    background-image: url("/art/canopy-wide.webp");
+    background-image: url("/art/city-wide.webp");
   }
   .canopy-light {
-    background-image: url("/art/light-wide.webp");
+    background-image: url("/art/ribbon-wide.webp");
   }
 }
 /* Leaves close to the lens. Outer box: place and pointer shift. Inner box: the breeze, about the stem. */
@@ -355,28 +355,21 @@ html:has(.canvas) body {
   transform: rotate(-2.6deg) scaleY(0.985); /* where the breeze begins */
 }
 .front-leaf-a {
-  --w: clamp(300px, 40vw, 680px);
-  --r: 128deg;
+  --w: clamp(200px, 23vw, 400px);
+  --r: 146deg;
   --depth: 22px;
-  top: calc(var(--w) * -0.3);
-  right: calc(var(--w) * -0.42);
+  top: calc(var(--w) * -0.18);
+  right: calc(var(--w) * -0.36);
+}
+.front-leaf-a > div {
+  background-image: url("/art/leaf-side.webp");
 }
 .front-leaf-b {
-  --w: clamp(280px, 36vw, 620px);
-  --r: -42deg;
+  --w: clamp(190px, 21vw, 370px);
+  --r: -34deg;
   --depth: 30px;
-  bottom: calc(var(--w) * -0.36);
-  left: calc(var(--w) * -0.4);
-}
-.front-leaf-c {
-  --w: clamp(220px, 27vw, 460px);
-  --r: -128deg;
-  --depth: 16px;
-  right: calc(var(--w) * -0.2);
-  bottom: calc(var(--w) * -0.42);
-}
-.front-leaf-c > div {
-  background-image: url("/art/leaf-side.webp");
+  bottom: calc(var(--w) * -0.26);
+  left: calc(var(--w) * -0.36);
 }
 .pollen span {
   position: absolute;
@@ -385,7 +378,7 @@ html:has(.canvas) body {
   width: var(--s, 4px);
   height: var(--s, 4px);
   border-radius: 999px;
-  background: #ecffc4;
+  background: #a8f884;
   opacity: 0.35;
 }
 .pollen :nth-child(1) { --x: 72%; --y: 22%; }
@@ -430,23 +423,23 @@ html:has(.canvas) body {
   box-shadow: 0 0 8px rgba(52, 201, 138, 0.5);
 }
 
-/* Without blur the leaves stay sharp behind the text, so the glass is darker. */
+/* Without blur the city stays sharp behind the text, so the glass is darker. */
 @supports not (backdrop-filter: blur(1px)) {
   :root {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
   }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.92), rgba(12, 30, 16, 0.92));
-    --bar-bg: rgba(24, 48, 30, 0.95);
-    --glass-shade: rgba(9, 28, 14, 0.72);
+    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.92), rgba(3, 13, 14, 0.92));
+    --bar-bg: rgba(8, 28, 29, 0.95);
+    --glass-shade: rgba(3, 15, 16, 0.72);
   }
   .on-dark.desk :is(.card, .panel-brand) {
-    --glass-shade: rgba(9, 28, 14, 0.8);
+    --glass-shade: rgba(3, 15, 16, 0.8);
   }
 }
 /*
- * Less transparency asked for. Some Android phones ask on their owner's behalf, so on the canopy this means
+ * Less transparency asked for. Some Android phones ask on their owner's behalf, so on the city this means
  * a denser tint, not flat colour: the blur stays, and it is what makes the text easy to read.
  */
 @media (prefers-reduced-transparency: reduce) {
@@ -456,14 +449,14 @@ html:has(.canvas) body {
   }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(12, 30, 16, 0.76), rgba(12, 30, 16, 0.76));
-    --bar-bg: linear-gradient(180deg, rgba(50, 80, 52, 0.72), rgba(16, 38, 21, 0.8));
-    --glass-shade: rgba(9, 28, 14, 0.5);
+    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.76), rgba(3, 13, 14, 0.76));
+    --bar-bg: linear-gradient(180deg, rgba(20, 54, 54, 0.72), rgba(5, 22, 23, 0.8));
+    --glass-shade: rgba(3, 15, 16, 0.5);
   }
   .on-dark.desk :is(.card, .panel-brand) {
-    --glass-shade: rgba(9, 28, 14, 0.7);
+    --glass-shade: rgba(3, 15, 16, 0.7);
   }
   .on-dark .card.lift {
-    --glass-shade: rgba(9, 28, 14, 0.72);
+    --glass-shade: rgba(3, 15, 16, 0.72);
   }
 }
