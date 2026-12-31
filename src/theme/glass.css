@@ -1,19 +1,18 @@
 /*
  * GlassComponents.kt — surfaces, buttons and fields.
  *
- * Opacity follows the content. Cards that hold reading text are nearly opaque; tiles with one big
- * number are clear. Blur is spent only on the few surfaces with something behind them (header, tab
- * bar, hero panel): a blurred layer per list card would make scrolling stutter on cheap phones.
+ * Everything that floats is one solid, softly raised material (the shadows are in gradients.css), and what is chosen,
+ * filled in or being pressed sinks into it. Only the header is still see-through. Nothing else is blurred, which is
+ * also what keeps scrolling smooth on cheap phones. Some class names still say "glass", from the design before this one.
  */
 @utility card {
   @apply rounded-[var(--radius-card)];
   border: 1px solid var(--card-rim);
   background: var(--card-bg);
-  backdrop-filter: var(--card-blur);
   box-shadow: var(--card-shadow);
   transition: --glow 500ms var(--ease);
 }
-/* For a card that floats over other content (notifications): solid, or the page shows through the text. */
+/* For a card that floats over other content (notifications, messages): without the light that crosses the others. */
 @utility card-solid {
   background: var(--card-solid);
 }
@@ -21,68 +20,92 @@
   @apply rounded-[var(--radius-card)];
   border: 1px solid var(--card-rim);
   background: var(--gradient-panel);
-  backdrop-filter: var(--panel-blur);
   box-shadow: var(--panel-shadow, var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.22));
   transition: --glow 500ms var(--ease);
 }
-/* Clear tile on a panel. No blur of its own: what is behind it is already smooth. */
+/* Smaller raised tile on a panel. */
 @utility glass {
-  @apply rounded-[var(--radius-tile)] border border-border bg-surface;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  @apply rounded-[var(--radius-tile)];
+  background: var(--clay-face);
+  box-shadow: var(--up-sm);
+  transition: box-shadow 200ms, filter 200ms, scale 200ms;
 }
-/* The floating tab bar: a capsule of the same glass as the cards. liquid-glass.tsx draws its rim and lens. */
+/* Anything small that can be pressed: round header buttons, choices. `knob-on` is a choice that is made. */
+@utility knob {
+  background: var(--clay-face) border-box;
+  box-shadow: var(--up-sm);
+  transition: box-shadow 160ms, filter 160ms, color 160ms, scale 160ms;
+  &:active {
+    box-shadow: var(--down);
+  }
+}
+@utility knob-on {
+  background: var(--well);
+  box-shadow: var(--down);
+}
+/* A track pressed into the surface: bars and meters. */
+@utility groove {
+  background: var(--well);
+  box-shadow: inset 1px 1px 3px rgba(0, 4, 5, 0.7), inset -1px -1px 2px rgba(150, 232, 216, 0.1);
+}
+/* A raised ring around a profile picture. */
+@utility ring-up {
+  margin: 9px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 9px var(--clay-ring), 10px 12px 22px 5px rgba(0, 4, 5, 0.6), -5px -5px 15px 8px rgba(150, 232, 216, 0.2), inset 0 0 0 1px rgba(200, 255, 240, 0.1);
+}
+/* The floating tab bar. */
 @utility glass-bar {
   border-radius: 999px;
-  border: 1px solid var(--bar-rim);
-  background: var(--rim, none) 0 0 / 100% 100% no-repeat border-box, var(--bar-bg);
-  backdrop-filter: var(--bar-clear) var(--lens,);
-  box-shadow: var(--bar-shadow);
-  &[data-slab] {
-    border-color: transparent;
-    box-shadow: var(--bar-float);
-  }
+  background: var(--clay-face);
+  box-shadow: var(--up);
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-display text-action font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-display text-action font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter,box-shadow] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108;
+  @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108 active:shadow-[var(--press-button)];
 }
-/* The one thing a page is for: btn-primary, larger and lit from within. At most one per page. Breathes in motion.css. */
+/* The one thing a page is for: btn-primary, larger and set in a raised ring. At most one per page. Breathes in motion.css. */
 @utility btn-cta {
   @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-base font-semibold;
   background-image: linear-gradient(180deg, #c6ff9c 0%, #86ea58 48%, #55cf37 100%);
   color: #04170c;
-  box-shadow: 0 0 0 4px rgba(134, 234, 88, 0.18), 0 10px 34px rgba(92, 224, 60, 0.4), inset 0 1px 0 rgba(244, 255, 236, 0.9);
+  margin: 5px;
+  box-shadow: 0 0 0 5px var(--clay-ring), 9px 11px 20px 3px rgba(0, 4, 5, 0.6), -4px -4px 12px 5px rgba(150, 232, 216, 0.14), inset 1px 1px 1px rgba(244, 255, 236, 0.85), inset -2px -2px 6px rgba(20, 96, 14, 0.4);
+  &:active {
+    box-shadow: 0 0 0 5px var(--clay-ring), 5px 6px 12px 3px rgba(0, 4, 5, 0.6), var(--press-button);
+  }
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: 0 0 0 7px rgba(134, 234, 88, 0.14), 0 0 46px 6px rgba(92, 224, 60, 0.46);
+    box-shadow: 0 0 30px 4px rgba(92, 224, 60, 0.34);
     opacity: 0;
     pointer-events: none;
   }
 }
 @utility btn-secondary {
-  @apply btn border border-border-strong bg-surface text-brand-ink hover:bg-brand-soft;
+  @apply btn knob text-brand-ink hover:brightness-125;
 }
 /* Mint action beside a primary one: gallery, exports, directions. */
 @utility btn-mint {
-  @apply btn bg-mint text-forest hover:brightness-96;
+  @apply btn-secondary text-brand;
 }
 @utility btn-ghost {
   @apply btn text-secondary hover:bg-raised hover:text-foreground;
 }
 @utility btn-danger {
   @apply btn bg-error text-white hover:brightness-95;
+  box-shadow: 5px 6px 14px rgba(0, 4, 5, 0.5), -3px -3px 9px rgba(255, 170, 160, 0.1), inset 1px 1px 1px rgba(255, 220, 215, 0.5), inset -2px -2px 5px rgba(90, 0, 0, 0.4);
 }
 @utility btn-sm {
-  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 font-sans text-sm shadow-none max-sm:px-3 max-sm:text-note max-[374px]:px-2;
+  @apply min-h-9 rounded-[14px] px-3.5 py-1.5 font-sans text-sm max-sm:px-3 max-sm:text-note max-[374px]:px-2;
 }
 @utility input {
-  @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-field text-foreground transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger;
+  @apply min-h-11 w-full rounded-[var(--radius-input)] border border-border-strong bg-(--field) px-3 py-2 text-field text-foreground shadow-[var(--down)] transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger;
 }
 
 @layer components {
@@ -169,15 +192,15 @@
   .top-bar[data-away] ~ div .side-links {
     translate: 0 -4rem;
   }
-  /* Links in a channel in the glass with one droplet in it: header, filter tabs. The droplet moves by useDroplet. */
+  /* Links in a channel with one raised pill in it: header, filter tabs. The pill moves by useDroplet. */
   .glass-nav {
     position: relative;
     display: flex;
     gap: 2px;
     padding: 4px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.07);
+    background: var(--well);
+    box-shadow: var(--down);
   }
   .glass-nav a {
     position: relative;
@@ -192,7 +215,7 @@
     white-space: nowrap;
     transition: background-color 200ms;
   }
-  /* The same droplet in a column: admin sections. */
+  /* The same pill in a column: admin sections. */
   .glass-side {
     position: relative;
     display: grid;
@@ -220,17 +243,8 @@
     inset-block: 4px;
     visibility: hidden;
     border-radius: 999px;
-    background:
-      radial-gradient(70% 90% at 50% 118%, rgba(140, 255, 130, 0.26), transparent 72%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.09) 46%, rgba(255, 255, 255, 0.13));
-    backdrop-filter: blur(6px) saturate(1.9) brightness(1.2);
-    box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
-      inset 1.5px 0 1px -0.5px rgba(255, 255, 255, 0.35),
-      inset -1.5px 0 1px -0.5px rgba(255, 255, 255, 0.35),
-      inset 0 -1px 1px rgba(226, 255, 206, 0.42),
-      inset 0 -7px 12px -8px rgba(255, 255, 255, 0.5),
-      0 5px 14px rgba(0, 0, 0, 0.32);
+    background: var(--clay-face);
+    box-shadow: var(--up-sm);
   }
   /*
    * Tabs of the floating bar. Each is as wide as its label plus an equal share of what is left, so the gaps between
@@ -257,15 +271,19 @@
     white-space: nowrap;
     transition: color 300ms;
   }
-  /* Lit from above only: the label sits where the droplet's lower glow would be. */
+  /* The bar itself is raised, so here the chosen tab is pressed in. */
   .glass-tabs .glass-drop {
     inset-block: 5px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 56%, rgba(255, 255, 255, 0.03));
+    background: var(--well);
+    box-shadow: var(--down);
   }
   [data-ready] > .glass-drop {
     visibility: visible;
   }
-  /* Until the droplet has been placed. */
+  :is(.glass-nav, .glass-side) a[aria-current] {
+    color: var(--brand);
+  }
+  /* Until the pill has been placed. */
   :is(.glass-nav, .glass-side, .glass-tabs):not([data-ready]) a[aria-current] {
     background: rgba(255, 255, 255, 0.2);
   }
@@ -295,7 +313,7 @@ button.btn-nope:focus-visible {
 /* Chrome paints saved logins pale blue; keep them on the glass. */
 .on-dark .input:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
-  box-shadow: inset 0 0 0 100px #0b2224;
+  box-shadow: inset 0 0 0 100px #0a1b1d;
   caret-color: var(--foreground);
 }
 
@@ -423,40 +441,14 @@ html:has(.canvas) body {
   box-shadow: 0 0 8px rgba(52, 201, 138, 0.5);
 }
 
-/* Without blur the city stays sharp behind the text, so the glass is darker. */
+/* Without blur, or with less transparency asked for, the header is closer to solid. */
 @supports not (backdrop-filter: blur(1px)) {
-  :root {
-    --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
-  }
-  .on-dark,
-  .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.92), rgba(3, 13, 14, 0.92));
-    --bar-bg: rgba(8, 28, 29, 0.95);
-    --glass-shade: rgba(3, 15, 16, 0.72);
-  }
-  .on-dark.desk :is(.card, .panel-brand) {
-    --glass-shade: rgba(3, 15, 16, 0.8);
+  .on-dark {
+    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.94), rgba(3, 13, 14, 0.94));
   }
 }
-/*
- * Less transparency asked for. Some Android phones ask on their owner's behalf, so on the city this means
- * a denser tint, not flat colour: the blur stays, and it is what makes the text easy to read.
- */
 @media (prefers-reduced-transparency: reduce) {
-  :root {
-    --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
-    --card-bg: #f7fcf9;
-  }
-  .on-dark,
-  .on-dark :is(.card, .panel-brand) {
-    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.76), rgba(3, 13, 14, 0.76));
-    --bar-bg: linear-gradient(180deg, rgba(20, 54, 54, 0.72), rgba(5, 22, 23, 0.8));
-    --glass-shade: rgba(3, 15, 16, 0.5);
-  }
-  .on-dark.desk :is(.card, .panel-brand) {
-    --glass-shade: rgba(3, 15, 16, 0.7);
-  }
-  .on-dark .card.lift {
-    --glass-shade: rgba(3, 15, 16, 0.72);
+  .on-dark {
+    --gradient-header: linear-gradient(rgba(3, 13, 14, 0.94), rgba(3, 13, 14, 0.94));
   }
 }

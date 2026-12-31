@@ -97,7 +97,7 @@ export function PageHeader({ title, subtitle, actions, back }: { title: ReactNod
   return (
     <div className="mb-4 sm:mb-5">
       {back && (
-        <Link href={back.href} className="mb-3 inline-flex items-center gap-1 rounded-full bg-surface py-1.5 pl-2 pr-3.5 text-sm font-semibold text-brand-ink shadow-[var(--shadow-sm)] hover:bg-brand-soft"><LinkSpinner />
+        <Link href={back.href} className="mb-3 inline-flex items-center gap-1 rounded-full knob py-1.5 pl-2 pr-3.5 text-sm font-semibold text-brand-ink hover:brightness-125"><LinkSpinner />
           <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
           {back.label}
         </Link>

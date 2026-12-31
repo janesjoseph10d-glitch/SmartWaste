@@ -351,14 +351,14 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             return (
               <label
                 key={v || "unsure"}
-                className={`relative flex cursor-pointer rounded-[var(--radius-button)] border p-3 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.98] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25  ${
+                className={`relative flex cursor-pointer rounded-[var(--radius-button)] border p-3 active:scale-[0.98] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/25  ${
                   unsure ? "col-span-2 items-center gap-3" : "flex-col gap-2 sm:flex-row sm:items-start sm:gap-3"
-                } ${on ? "border-brand bg-brand-soft shadow-[0_0_0_1px_var(--brand)]" : "border-border bg-surface hover:border-brand/40 hover:bg-brand-soft"}`}
+                } ${on ? "knob-on border-brand" : "knob border-transparent hover:brightness-125"}`}
               >
                 <input type="radio" name="category" value={v} checked={on} onChange={() => setCategoryId(v)} className="sr-only" />
                 <span
                   aria-hidden
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "tab-hop bg-brand-fill text-button-ink" : "bg-raised text-brand"}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "tab-hop bg-brand-fill text-button-ink" : "knob-on text-brand"}`}
                 >
                   <Icon size={19} strokeWidth={1.9} />
                 </span>
@@ -380,7 +380,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
         <h3 className="mt-6 font-sans text-sm font-semibold text-foreground">Approximate size <span className="font-normal text-muted">(optional, a visual estimate)</span></h3>
         <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Approximate size">
           {SEVERITY_BANDS.map((s) => (
-            <label key={s} className={`cursor-pointer rounded-[14px] border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${severity === s ? "border-brand bg-brand-soft" : "border-border-strong hover:bg-raised"}`}>
+            <label key={s} className={`cursor-pointer rounded-[14px] border px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${severity === s ? "knob-on border-brand text-brand" : "knob border-transparent hover:brightness-125"}`}>
               <input type="radio" name="severity" value={s} checked={severity === s} onChange={() => setSeverity(s)} className="sr-only" />
               {SEVERITY_LABELS[s]}
             </label>
@@ -404,7 +404,7 @@ export function ReportForm({ categories, maxUploadMb }: { categories: Category[]
             <span>{progress! < 100 ? "Uploading…" : "Processing…"}</span>
             <span className="font-mono">{progress}%</span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-raised" aria-hidden>
+          <div className="mt-2 h-2 overflow-hidden rounded-full groove" aria-hidden>
             <div className="h-full bg-brand-fill transition-[width]" style={{ width: `${progress}%` }} />
           </div>
         </div>

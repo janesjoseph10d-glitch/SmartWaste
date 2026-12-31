@@ -31,12 +31,12 @@ export function AvatarForm({ name, url }: { name: string; url: string | null }) 
     <div className="flex flex-wrap items-center gap-2" aria-busy={busy}>
       <button
         type="button"
-        className="relative rounded-full disabled:opacity-60"
+        className="ring-up relative disabled:opacity-60"
         aria-label={url ? "Change profile photo" : "Add profile photo"}
         disabled={busy}
         onClick={() => pick.current?.click()}
       >
-        <Avatar name={name} url={url} className="h-20 w-20 text-2xl font-display ring-2 ring-white/60" />
+        <Avatar name={name} url={url} className="h-20 w-20 text-2xl font-display" />
         <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-lime text-night ring-2 ring-forest">
           <Camera size={15} strokeWidth={2} />
         </span>

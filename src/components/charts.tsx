@@ -13,7 +13,7 @@ export function BarList({ data, label, empty = "No data for these filters", high
             <span className="min-w-0 truncate text-secondary" title={d.name}>{d.name}</span>
             <span className="font-mono text-xs tabular-nums text-foreground">{d.count}</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full groove" aria-hidden>
             <div
               className={`bar-grow h-full rounded-full ${i === highlight && d.count > 0 ? "bg-series-1" : "bg-series-neutral"}`}
               style={{ width: `${(d.count / max) * 100}%`, animationDelay: `${i * 50}ms` }}

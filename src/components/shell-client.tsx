@@ -53,7 +53,7 @@ function PressTint() {
   return <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-current transition-opacity duration-300 ${useLinkStatus().pending ? "opacity-10" : "opacity-0"}`} />;
 }
 
-/** Main links in the desktop header, with one droplet of glass that slides to the chosen one. */
+/** Main links in the desktop header, with one raised pill that slides to the chosen one. */
 export function GlassNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const current = items.findIndex((i) => isActive(i, path));
@@ -101,7 +101,7 @@ export function PageEnter({ children }: { children: ReactNode }) {
   return <div key={usePathname()} className="enter">{children}</div>;
 }
 
-/** Floating bar of liquid glass on phones. A glass droplet slides to a tab as soon as it is tapped. */
+/** Floating raised bar on phones. A hollow slides to a tab as soon as it is tapped. */
 export function TabBar({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const current = items.findIndex((i) => isActive(i, path));
@@ -120,7 +120,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
           const on = i === shown;
           const Icon = ICONS[item.icon] ?? List;
           return (
-            <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className="text-foreground">
+            <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={on ? "text-brand" : "text-foreground"}>
               <Icon aria-hidden size={22} strokeWidth={on ? 2.25 : 1.9} className={on ? "tab-hop" : ""} />
               {item.short ?? item.label}
             </Link>
@@ -158,7 +158,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
     <div className="lg:hidden">
       <button
         type="button"
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white hover:bg-white/20"
+        className="flex h-10 w-10 items-center justify-center rounded-full knob text-white hover:brightness-125"
         aria-label="Open menu"
         aria-expanded={open}
         aria-controls="admin-menu"
@@ -182,7 +182,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
       >
         <div className="brand-band relative z-0 flex h-16 items-center justify-between px-4">
           <span className="card-title">Menu</span>
-          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-white hover:bg-white/20" aria-label="Close menu" onClick={() => setOpen(false)}>
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full knob text-white hover:brightness-125" aria-label="Close menu" onClick={() => setOpen(false)}>
             <X aria-hidden size={20} strokeWidth={1.75} />
           </button>
         </div>
@@ -200,7 +200,7 @@ export function LogoutButton({ onBrand = false }: { onBrand?: boolean }) {
   return (
     <Button
       type="button"
-      className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold transition-colors disabled:opacity-55 lg:px-3.5 ${onBrand ? "bg-surface text-white hover:bg-white/20" : "text-secondary hover:bg-raised hover:text-foreground"}`}
+      className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold disabled:opacity-55 lg:px-3.5 ${onBrand ? "knob text-white hover:brightness-125" : "text-secondary hover:bg-raised hover:text-foreground"}`}
       loading={busy}
       aria-label="Sign out"
       onClick={async () => {

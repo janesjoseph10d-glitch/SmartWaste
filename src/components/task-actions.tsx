@@ -143,7 +143,7 @@ export function TaskActions({ taskId, taskStatus, maxUploadMb }: { taskId: numbe
           {uploading && (
             <div role="status" aria-live="polite">
               <div className="flex justify-between text-sm"><span>Uploading…</span><span className="font-mono">{progress}%</span></div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-raised" aria-hidden>
+              <div className="mt-1 h-2 overflow-hidden rounded-full groove" aria-hidden>
                 <div className="h-full bg-brand-fill transition-[width] duration-200" style={{ width: `${progress}%` }} />
               </div>
             </div>

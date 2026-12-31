@@ -39,17 +39,17 @@
 .stagger > :nth-child(11) { animation-delay: 330ms; }
 /* Clickable card: lifts on hover (pointer devices), presses on tap. */
 .lift {
-  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease), --glow 500ms var(--ease);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), filter 220ms var(--ease), --glow 500ms var(--ease);
 }
 @media (hover: hover) {
   .lift:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-float);
-    border-color: color-mix(in srgb, var(--eco) 45%, transparent);
+    filter: brightness(1.08);
   }
 }
 .lift:active {
   transform: translateY(0) scale(0.985);
+  box-shadow: var(--down);
 }
 .bar-grow {
   transform-origin: left;
@@ -308,8 +308,7 @@
     animation: settle 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   /*
-   * Glass arrives panel by panel, with light crossing it once. The page wrapper itself must not fade:
-   * a see-through parent switches off the blur of everything inside it until it is done.
+   * Cards arrive one by one, with light crossing each of them once, so the page wrapper itself does not fade.
    */
   .on-dark .enter:not(.card) {
     animation: none;

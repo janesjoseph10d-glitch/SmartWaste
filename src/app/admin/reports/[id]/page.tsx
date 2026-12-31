@@ -151,7 +151,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
                       <p className="min-w-0"><span className="block text-xs text-muted">Suggested category</span><span className="card-title">{ai.predictedCategory}</span></p>
                       <p className="shrink-0 text-right"><span className="block text-xs text-muted">Confidence</span><span className="font-display text-[22px] font-bold leading-none tabular-nums">{Math.round(ai.confidence * 100)}%</span></p>
                     </div>
-                    <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="bar-grow h-full rounded-full bg-lime" style={{ width: `${Math.round(ai.confidence * 100)}%` }} /></div>
+                    <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full groove"><div className="bar-grow h-full rounded-full bg-lime" style={{ width: `${Math.round(ai.confidence * 100)}%` }} /></div>
                   </div>
                 )}
                 <Facts rows={[

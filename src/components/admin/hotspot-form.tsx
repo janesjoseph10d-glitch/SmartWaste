@@ -35,7 +35,7 @@ export function HotspotForm({ defaults, filters }: { defaults: { eps: number; mi
       {messages}
       <div className="flex gap-2" role="radiogroup" aria-label="Algorithm">
         {(["DBSCAN", "KMEANS"] as const).map((a) => (
-          <label key={a} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium ${algo === a ? "border-brand bg-brand-soft text-brand" : "border-border"}`}>
+          <label key={a} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium ${algo === a ? "knob-on border-brand text-brand" : "knob border-transparent hover:brightness-125"}`}>
             <input type="radio" className="sr-only" checked={algo === a} onChange={() => setAlgo(a)} />
             {a === "DBSCAN" ? "DBSCAN (recommended)" : "K-Means"}
           </label>

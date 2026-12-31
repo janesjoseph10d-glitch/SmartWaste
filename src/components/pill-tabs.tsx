@@ -18,7 +18,7 @@ export function useTappedIndex(current: number, page: string | number) {
   return [seen === page && tapped !== null ? tapped : current, setTapped] as const;
 }
 
-/** Filter links in a glass channel; the droplet slides to the chosen one. */
+/** Filter links in a sunken channel; a raised pill slides to the chosen one. */
 export function PillTabs({ label, items, current, className = "" }: { label: string; items: { href: string; label: string }[]; current: number; className?: string }) {
   const [shown, tap] = useTappedIndex(current, current);
   const { track, drop } = useDroplet(label, shown);
