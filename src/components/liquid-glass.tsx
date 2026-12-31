@@ -49,6 +49,10 @@ export function LiquidGlass() {
       const tall = slab.height > TALL;
       const pictures = await draw({ key, slab, scale: tall ? 1 : scale, bends: bends && !tall });
       const rim = URL.createObjectURL(pictures.rim);
+      // Ready to paint before the plain rim goes, or the pane is without one for a moment.
+      const ready = new Image();
+      ready.src = rim;
+      await ready.decode().catch(() => {});
       const bend = pictures.bend ? URL.createObjectURL(pictures.bend) : "";
       const id = `lens-${key}`;
       const filter = document.createElementNS(SVG, "filter");

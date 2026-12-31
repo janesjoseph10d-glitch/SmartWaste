@@ -260,7 +260,7 @@
   /* Lit from above only: the label sits where the droplet's lower glow would be. */
   .glass-tabs .glass-drop {
     inset-block: 5px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.08));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 56%, rgba(255, 255, 255, 0.03));
   }
   [data-ready] > .glass-drop {
     visibility: visible;

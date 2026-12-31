@@ -120,7 +120,7 @@ export function TabBar({ items }: { items: NavItem[] }) {
           const on = i === shown;
           const Icon = ICONS[item.icon] ?? List;
           return (
-            <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={on ? "text-foreground" : "text-secondary"}>
+            <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className="text-foreground">
               <Icon aria-hidden size={22} strokeWidth={on ? 2.25 : 1.9} className={on ? "tab-hop" : ""} />
               {item.short ?? item.label}
             </Link>
