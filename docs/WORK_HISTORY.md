@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 31 Dec 2026, session 38
+- **Last updated:** 31 Dec 2026, session 39
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–38)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–39)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -33,7 +33,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Slabs of dark liquid glass over Kochi's waterfront at night, with lime buttons, on every page (session 38; the glass is from sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones, of the same glass (sessions 6 and 37) |
+| Visual design | Solid, softly raised blue-green cards, buttons and tab bar (session 39) over Kochi's waterfront at night, with lime main buttons (session 38), on every page. Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones, of the same glass (sessions 6 and 37) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
 | Maps | MapLibre with OpenFreeMap streets: place search, directions, four styles and full screen (session 31), green by default (session 33). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 149 tests pass, database tests included (session 38). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 38), with one intentional lint warning |
+| Automated tests | 145 tests pass, database tests included (session 39). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 39), with one intentional lint warning |
 | PageSpeed | Performance 95 for the start page and 97 for log-in, 100 for Accessibility, Best Practices and SEO (session 35). The privacy page was last measured in session 28 (97–100). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Pages and maps in headless Chrome | 18 pages at phone and desktop size, 30 map checks and 14 checks of the glass cards pass (session 35), on a test database on this computer |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
@@ -80,7 +80,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 ### Checks
 
-9. Try the app on a real iPhone and Android phone, especially the in-app camera, the new maps, the larger text, the stretching header, the glass and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
+9. Try the app on a real iPhone and Android phone, especially the in-app camera, the new maps, the larger text, the stretching header, the raised cards and the motion. So far an Android phone has been used to sign in, open the citizen pages and get a GPS position.
 10. Sign in on the live site and try the maps there: search, directions, the worker's map and "Correct the location". Since session 31 they have only been tested on this computer.
 11. Check that the keep-awake task has run after a restart of this computer (no restart since 28 Dec), and that the four daily jobs have run in Vercel.
 12. Confirm the PageSpeed scores on Google's own site.
@@ -219,6 +219,7 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [36](#session-36-full-check-up) | 31 Dec | Full check-up, four small fixes | see `git log` |
 | [37](#session-37-liquid-glass-tab-bar) | 31 Dec | Liquid glass tab bar with even gaps | `233a128`, `aecd8a9` |
 | [38](#session-38-night-city-theme) | 31 Dec | Night city theme | see `git log` |
+| [39](#session-39-raised-soft-cards-buttons-and-tab-bar) | 31 Dec | Raised soft cards, buttons and tab bar | `c72fedf` |
 
 ---
 
@@ -788,3 +789,16 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Where:** `src/theme/colors.css`, `gradients.css`, `glass.css`, `map.css`, `auth.css` and `motion.css`, `src/components/canopy.tsx`.
 - **To go back:** undo this session's commit. The leaf pictures come back with it.
 - **Checked:** types, lint, 149 tests, build, and 27 page views at 1360 and 390 px in headless Chrome on a test database on this computer, with nothing wider than the screen. The contrast of 935 pieces of text was measured on those views: all reach 4.5:1 (large text 3:1), except four lines that were partly under the floating tab bar. **Not checked:** PageSpeed, a real phone, Safari and Firefox.
+
+### Session 39: raised soft cards, buttons and tab bar
+
+*31 Dec 2026.* Asked, with a picture of a light music player whose parts stand softly out of the page: use it for all floating cards, buttons and the tab bar. Chosen colours: dark, over the night city.
+
+- **Raised:** cards, tiles, buttons, map controls and the phone tab bar are one solid blue-green material, with light at the top left and a dark shadow at the bottom right. The profile picture and the largest button of a page sit in a raised ring.
+- **Sunk in:** fields, bars in charts, the chosen tab on phones, chosen options and any button while it is pressed. In the desktop menus and filter tabs it is the other way round: the channel is sunk and the chosen link is raised.
+- **Chosen links** are also lime now. Card corners are 20 px (were 24).
+- **Gone:** the clear glass, its blur and the bent light at the rims (sessions 15, 18, 30 and 37), with their code and 4 tests. Only the header is still see-through.
+- **Not changed:** background, lime main buttons, layout, texts and typefaces.
+- **Where:** `--clay-face`, `--up`, `--up-sm` and `--down` in `src/theme/gradients.css`; `card`, `glass`, `knob`, `knob-on`, `groove`, `ring-up` and `glass-bar` in `src/theme/glass.css`.
+- **To go back:** undo commit `c72fedf`.
+- **Checked:** types, lint, 145 tests, build, and 27 page views at 1360 and 390 px in headless Chrome on a test database on this computer. The contrast of 935 pieces of text was measured: all reach 4.5:1 (large text 3:1). Also a chosen option, a pressed button, open notifications, and two pages at 320 px. **Not checked:** PageSpeed, a real phone, Safari and Firefox.
