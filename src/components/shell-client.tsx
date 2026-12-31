@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   BarChart3,
   ClipboardList,
@@ -101,31 +101,65 @@ export function PageEnter({ children }: { children: ReactNode }) {
   return <div key={usePathname()} className="enter">{children}</div>;
 }
 
-/** Floating bar of liquid glass on phones. A glass droplet slides to a tab as soon as it is tapped. */
+// Where the disc was when the bar last unmounted: Profile has its own layout, so the bar is rebuilt
+// on the way there and back, and the disc should carry on from where it was.
+let left: { at: number; tabs: number; time: number } | null = null;
+
+/** Floating glass tab bar on phones. One emerald disc glides to a tab as soon as it is tapped. */
 export function TabBar({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const current = items.findIndex((i) => isActive(i, path));
   const [shown, tap] = useTappedIndex(current, path);
-  const { track, drop } = useDroplet("tabs", shown);
+  const disc = useRef<HTMLSpanElement>(null);
+  const tabs = items.length;
+
+  useLayoutEffect(() => {
+    const el = disc.current!;
+    const position = () => {
+      const width = el.offsetWidth;
+      return width ? (el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left) / width : null;
+    };
+    const to = position();
+    if (left && to !== null && left.tabs === tabs && Date.now() - left.time < 1000 && Math.abs(left.at - to) > 0.01 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.animate([{ translate: `${left.at * 100}% 0` }, { translate: `${to * 100}% 0` }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    return () => {
+      const at = position();
+      left = at === null ? null : { at, tabs, time: Date.now() };
+    };
+  }, [tabs]);
 
   return (
     <nav
       aria-label="Main"
-      className="glass-bar fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto md:hidden"
-      style={{ maxWidth: items.length * 112 }}
+      className="glass-bar fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto rounded-full px-3 md:hidden"
+      style={{ maxWidth: tabs * 112 }}
     >
-      <div ref={track} className="glass-tabs">
-        <span ref={drop} aria-hidden className="glass-drop" />
-        {items.map((item, i) => {
-          const on = i === shown;
-          const Icon = ICONS[item.icon] ?? List;
-          return (
-            <Link key={item.href} href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={on ? "text-foreground" : "text-secondary"}>
-              <Icon aria-hidden size={22} strokeWidth={on ? 2.25 : 1.9} className={on ? "tab-hop" : ""} />
-              {item.short ?? item.label}
-            </Link>
-          );
-        })}
+      <div className="relative">
+        <span
+          ref={disc}
+          aria-hidden
+          className={`absolute left-0 top-2.5 flex justify-center transition-[translate,opacity] duration-[420ms] ease-out ${shown < 0 ? "opacity-0" : "opacity-100"}`}
+          style={{ width: `${100 / tabs}%`, translate: `${Math.max(0, shown) * 100}% 0` }}
+        >
+          <span key={shown} className="disc-stretch h-10 w-10 rounded-full bg-brand-fill bg-(image:--gradient-button) shadow-[var(--shadow-button)]" />
+        </span>
+        <ul className="relative grid" style={{ gridTemplateColumns: `repeat(${tabs}, minmax(0, 1fr))` }}>
+          {items.map((item, i) => {
+            const on = i === shown;
+            const Icon = ICONS[item.icon] ?? List;
+            return (
+              <li key={item.href}>
+                <Link href={item.href} onNavigate={() => tap(i)} aria-current={i === current ? "page" : undefined} className={`flex h-20 flex-col items-center gap-1 pt-2.5 text-tab leading-4 font-semibold text-foreground`}>
+                  <span aria-hidden className={`flex h-10 w-10 items-center justify-center transition-[color,scale] duration-300 active:scale-90 ${on ? "tab-hop text-button-ink" : "text-secondary"}`}>
+                    <Icon size={20} strokeWidth={on ? 2.25 : 1.9} />
+                  </span>
+                  <span className="whitespace-nowrap">{item.short ?? item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </nav>
   );

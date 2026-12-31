@@ -5,7 +5,7 @@ import { rimWidth, type Slab } from "@/lib/client/lens";
 import type { LensJob, LensPictures } from "@/lib/client/lens-worker";
 
 const SVG = "http://www.w3.org/2000/svg";
-const PANES = ".on-dark :is(.card, .panel-brand, .glass-bar):not(.card-solid)";
+const PANES = ".on-dark :is(.card, .panel-brand):not(.card-solid)";
 /** Taller panes (long tables, the privacy text) have a lit rim that does not bend: a lens is worked out again for all of
  * the pane on every frame. */
 const TALL = 1600;
@@ -17,7 +17,7 @@ type Lens = { id: string; rim: string; bend: string; filter: SVGElement };
 type Pane = { want: string; held: string; timer: number };
 
 /**
- * Turns every card, and the tab bar, into a slab of glass: draws the light on its rim and, where the browser can, bends the
+ * Turns every card into a slab of glass: draws the light on its rim and, where the browser can, bends the
  * leaves behind the rim. Both depend on the size of the card, so they are made once per size and shared.
  * Safari and Firefox cannot use an SVG filter as a backdrop; there the rim is lit but does not bend.
  * Without this script, or in a browser too old for it, a card has the simpler rim from gradients.css.
@@ -83,13 +83,7 @@ export function LiquidGlass() {
       const seen = panes.get(pane);
       if (!seen) return;
       const style = getComputedStyle(pane);
-      const [width, height] = [pane.offsetWidth, pane.offsetHeight];
-      const slab = {
-        width,
-        height,
-        radius: Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2), // a capsule asks for far more
-        full: parseFloat(style.paddingTop) < 8 && !pane.matches(".glass-bar"),
-      };
+      const slab = { width: pane.offsetWidth, height: pane.offsetHeight, radius: parseFloat(style.borderTopLeftRadius) || 0, full: parseFloat(style.paddingTop) < 8 };
       const ok = slab.width > 40 && slab.height > 40 && slab.height <= TALLEST;
       const key = ok ? `${slab.width}x${slab.height}x${slab.radius}${slab.full ? "-full" : ""}` : "";
       seen.want = key;

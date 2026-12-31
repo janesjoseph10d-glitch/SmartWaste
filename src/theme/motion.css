@@ -77,9 +77,20 @@
     transform: translateY(28px);
   }
 }
-/* Tab bar: the chosen icon hops. */
+/* Tab bar: the disc stretches as it travels and the chosen icon hops. */
+.disc-stretch {
+  animation: disc-stretch 420ms var(--ease) backwards;
+}
 @keyframes breathe {
   to { opacity: 1; }
+}
+@keyframes disc-stretch {
+  30% {
+    transform: scale(1.35, 0.8);
+  }
+  70% {
+    transform: scale(0.94, 1.06);
+  }
 }
 .tab-hop {
   animation: tab-hop 460ms var(--ease) backwards;
@@ -205,6 +216,7 @@
   .tick-mark,
   .tick-disc,
   .scan-line,
+  .disc-stretch,
   .tab-hop,
   .bell-ring,
   .badge-pop,
@@ -298,7 +310,7 @@
   .canvas:not([data-awake~="pollen"]) .pollen span {
     animation: none;
   }
-  html:not([data-settled]) :is(.enter, .enter > *, .enter :is(.card, .panel-brand), .stagger > *, .pin-fall, .pin-ripple, .step-dot, .bar-grow, .col-grow, .tab-hop, .badge-pop) {
+  html:not([data-settled]) :is(.enter, .enter > *, .enter :is(.card, .panel-brand), .stagger > *, .pin-fall, .pin-ripple, .step-dot, .bar-grow, .col-grow, .tab-hop, .disc-stretch, .badge-pop) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
