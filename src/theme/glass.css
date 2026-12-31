@@ -28,20 +28,26 @@
   @apply rounded-[var(--radius-tile)];
   background: var(--clay-face);
   box-shadow: var(--up-sm);
-  transition: box-shadow 200ms, filter 200ms, scale 200ms;
+  transition: var(--press);
+  &:active {
+    transition-duration: 90ms;
+  }
 }
 /* Anything small that can be pressed: round header buttons, choices. `knob-on` is a choice that is made. */
 @utility knob {
   background: var(--clay-face) border-box;
   box-shadow: var(--up-sm);
-  transition: box-shadow 160ms, filter 160ms, color 160ms, scale 160ms;
-  &:active {
+  transition: var(--press);
+  &:active:not(:disabled) {
+    scale: 0.95;
     box-shadow: var(--down);
+    transition-duration: 90ms;
   }
 }
 @utility knob-on {
   background: var(--well);
   box-shadow: var(--down);
+  transition: var(--press);
 }
 /* A track pressed into the surface: bars and meters. */
 @utility groove {
@@ -53,6 +59,17 @@
   margin: 9px;
   border-radius: 999px;
   box-shadow: 0 0 0 9px var(--clay-ring), 10px 12px 22px 5px rgba(0, 4, 5, 0.6), -5px -5px 15px 8px rgba(150, 232, 216, 0.2), inset 0 0 0 1px rgba(200, 255, 240, 0.1);
+  /* Light that runs round the ring once (motion.css). */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: inherit;
+    background: conic-gradient(transparent 55%, var(--brand) 96%, transparent);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 /* The floating tab bar. */
 @utility glass-bar {
@@ -62,7 +79,12 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-display text-action font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform,filter,box-shadow] duration-150 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2 font-display text-action font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-55;
+  transition: var(--press);
+  &:active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
 }
 @utility btn-primary {
   @apply btn bg-emerald bg-(image:--gradient-button) text-button-ink shadow-[var(--shadow-button)] hover:brightness-108 active:shadow-[var(--press-button)];
@@ -72,10 +94,21 @@
   @apply btn-primary relative min-h-14 rounded-[18px] px-7 text-base font-semibold;
   background-image: linear-gradient(180deg, #c6ff9c 0%, #86ea58 48%, #55cf37 100%);
   color: #04170c;
+  isolation: isolate;
   margin: 5px;
   box-shadow: 0 0 0 5px var(--clay-ring), 9px 11px 20px 3px rgba(0, 4, 5, 0.6), -4px -4px 12px 5px rgba(150, 232, 216, 0.14), inset 1px 1px 1px rgba(244, 255, 236, 0.85), inset -2px -2px 6px rgba(20, 96, 14, 0.4);
   &:active {
     box-shadow: 0 0 0 5px var(--clay-ring), 5px 6px 12px 3px rgba(0, 4, 5, 0.6), var(--press-button);
+  }
+  /* A band of light, under the words, that motion.css moves across now and then. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+    pointer-events: none;
   }
   &::after {
     content: "";
@@ -270,6 +303,13 @@
     font-weight: 600;
     white-space: nowrap;
     transition: color 300ms;
+  }
+  .glass-tabs svg {
+    transition: scale 420ms var(--spring);
+  }
+  .glass-tabs a:active svg {
+    scale: 0.8;
+    transition-duration: 90ms;
   }
   /* The bar itself is raised, so here the chosen tab is pressed in. */
   .glass-tabs .glass-drop {

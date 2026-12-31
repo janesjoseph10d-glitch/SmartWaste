@@ -1,6 +1,6 @@
 /* ---------- Motion ----------
  * Page content fades and rises in; lists and grids cascade in one item at a time;
- * clickable cards lift on hover and press down on tap; bars grow from zero.
+ * cards and tiles come up out of the page; what is pressed goes in and springs back; bars grow from zero.
  * Everything is switched off for people who ask for reduced motion. */
 @keyframes rise {
   from {
@@ -39,7 +39,7 @@
 .stagger > :nth-child(11) { animation-delay: 330ms; }
 /* Clickable card: lifts on hover (pointer devices), presses on tap. */
 .lift {
-  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), filter 220ms var(--ease), --glow 500ms var(--ease);
+  transition: transform 420ms var(--spring), box-shadow 320ms var(--ease), filter 220ms var(--ease), --glow 500ms var(--ease);
 }
 @media (hover: hover) {
   .lift:hover {
@@ -48,8 +48,9 @@
   }
 }
 .lift:active {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(0.98);
   box-shadow: var(--down);
+  transition-duration: 90ms;
 }
 .bar-grow {
   transform-origin: left;
@@ -254,6 +255,32 @@
   .btn-cta::after {
     animation: breathe 2.8s ease-in-out infinite alternate;
   }
+  .btn-cta::before {
+    animation: gleam 6s ease-in-out 1.6s infinite;
+  }
+  /* Tiles in a card start level with it and stand up one after another; then the icon pops into its hollow. */
+  .stagger .glass {
+    animation: stand-up 620ms var(--ease) var(--wait, 240ms) backwards;
+  }
+  .stagger .glass span > svg:not(.spinner) {
+    animation: pop 460ms var(--spring) calc(var(--wait, 240ms) + 160ms) backwards;
+  }
+  .stagger > :nth-child(2) .glass { --wait: 330ms; }
+  .stagger > :nth-child(3) .glass { --wait: 420ms; }
+  .stagger > :nth-child(4) .glass { --wait: 510ms; }
+  /* The ring around a profile picture swells into place, then a light runs round it. */
+  .ring-up {
+    animation: pop 620ms var(--spring) 160ms backwards;
+  }
+  .ring-up::before {
+    animation: run-round 1500ms ease-in-out 600ms;
+  }
+  @media (hover: hover) {
+    a.glass:hover,
+    :is(.btn, .btn-primary, .btn-cta, .btn-secondary, .btn-mint, .btn-danger):hover:not(:active, :disabled) {
+      translate: 0 -2px;
+    }
+  }
   /* A field that needs correcting. */
   .field-error,
   .input[aria-invalid="true"] {
@@ -294,7 +321,7 @@
   .canvas:not([data-awake~="pollen"]) .pollen span {
     animation: none;
   }
-  html:not([data-settled]) :is(.enter, .enter > *, .enter :is(.card, .panel-brand), .stagger > *, .pin-fall, .pin-ripple, .step-dot, .bar-grow, .col-grow, .tab-hop, .badge-pop) {
+  html:not([data-settled]) :is(.enter, .enter > *, .enter :is(.card, .panel-brand), .stagger > *, .pin-fall, .pin-ripple, .step-dot, .bar-grow, .col-grow, .tab-hop, .badge-pop, .glass, .glass svg, .ring-up) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
@@ -360,7 +387,20 @@
   from { scale: 1.12; filter: brightness(0.45); }
 }
 @keyframes glass-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  from { opacity: 0; transform: translateY(18px) scale(0.985); box-shadow: var(--flat); }
+}
+@keyframes stand-up {
+  from { box-shadow: var(--flat); transform: scale(0.95); }
+}
+/* Crosses in the first fifth, then rests. */
+@keyframes gleam {
+  from { background-position: 130% 0; }
+  20%, to { background-position: -30% 0; }
+}
+@keyframes run-round {
+  from { opacity: 0; transform: rotate(0); }
+  25%, 70% { opacity: 1; }
+  to { opacity: 0; transform: rotate(400deg); }
 }
 @keyframes sheen {
   from { --sheen: -30%; }

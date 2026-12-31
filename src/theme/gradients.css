@@ -67,6 +67,8 @@
   --up: 12px 14px 30px rgba(0, 4, 5, 0.66), -7px -7px 20px rgba(150, 232, 216, 0.17), var(--edge);
   --up-sm: 6px 7px 14px rgba(0, 4, 5, 0.58), -4px -4px 11px rgba(150, 232, 216, 0.17), var(--edge);
   --down: inset 3px 3px 8px rgba(0, 4, 5, 0.68), inset -2px -2px 6px rgba(150, 232, 216, 0.13);
+  /* Level with the page. Same parts as --up, so that one can grow into the other. */
+  --flat: 0 0 0 rgba(0, 4, 5, 0), 0 0 0 rgba(150, 232, 216, 0), var(--edge);
   --card-bg:
     radial-gradient(260px circle at var(--mx, 50%) var(--my, 0px), rgb(150 255 170 / calc(var(--glow) * 0.07)), transparent),
     linear-gradient(112deg, transparent calc(var(--sheen) - 16%), rgba(200, 255, 232, 0.08) var(--sheen), transparent calc(var(--sheen) + 16%)),

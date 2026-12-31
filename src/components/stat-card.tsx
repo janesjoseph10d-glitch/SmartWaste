@@ -19,7 +19,7 @@ export function StatCard({ label, value, icon: Icon, href, highlight = false }: 
     </>
   );
   return href ? (
-    <Link href={href} className={`${cls} hover:brightness-125 active:scale-[0.97] active:shadow-[var(--down)]`}>{body}</Link>
+    <Link href={href} className={`${cls} hover:brightness-125 active:scale-[0.96] active:shadow-[var(--down)]`}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   );
