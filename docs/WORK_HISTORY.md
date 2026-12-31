@@ -782,7 +782,7 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 
 *31 Dec 2026.* Asked, with a picture of all pages in a dark theme: "try this theme".
 
-- **Background:** Kochi's waterfront at night instead of the leaf canopy: lit towers, palms, Chinese fishing nets and their reflections in the water, with a ribbon of green light at the bottom right. Two smaller leaves stay in the corners. The pictures are original, drawn by `scripts/draw-city.mjs`, and as small as the old ones.
+- **Background:** Kochi's waterfront at night instead of the leaf canopy: lit towers, palms, Chinese fishing nets and their reflections in the water, with a ribbon of green light at the bottom right. Two smaller leaves stay in the corners. The pictures are original, drawn by `scripts/draw-city.mjs`. City and ribbon together are 52 KB on phones (the old pair was 34) and 81 KB on computers (was 47).
 - **Colours:** near-black with a blue-green tint for the glass, bright lime for buttons, links and the main bar in charts, dark text on the buttons, darker fields.
 - **Not changed:** layout, texts, typefaces, the green maps, the logo and the status colours. The picture shows a side menu for citizens and workers and "Login with Google", which this site does not have.
 - **Where:** `src/theme/colors.css`, `gradients.css`, `glass.css`, `map.css`, `auth.css` and `motion.css`, `src/components/canopy.tsx`.
