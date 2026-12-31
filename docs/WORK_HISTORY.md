@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 31 Dec 2026, session 39
+- **Last updated:** 31 Dec 2026, session 40
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–39)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–40)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -52,8 +52,8 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 145 tests pass, database tests included (session 39). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 39), with one intentional lint warning |
+| Automated tests | 145 tests pass, database tests included (session 40). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 40), with one intentional lint warning |
 | PageSpeed | Performance 95 for the start page and 97 for log-in, 100 for Accessibility, Best Practices and SEO (session 35). The privacy page was last measured in session 28 (97–100). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Pages and maps in headless Chrome | 18 pages at phone and desktop size, 30 map checks and 14 checks of the glass cards pass (session 35), on a test database on this computer |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
@@ -220,6 +220,7 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [37](#session-37-liquid-glass-tab-bar) | 31 Dec | Liquid glass tab bar with even gaps | `233a128`, `aecd8a9` |
 | [38](#session-38-night-city-theme) | 31 Dec | Night city theme | see `git log` |
 | [39](#session-39-raised-soft-cards-buttons-and-tab-bar) | 31 Dec | Raised soft cards, buttons and tab bar | `c72fedf` |
+| [40](#session-40-motion-for-the-raised-surfaces) | 31 Dec | Motion for the raised surfaces | `41faf20` |
 
 ---
 
@@ -802,3 +803,16 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Where:** `--clay-face`, `--up`, `--up-sm` and `--down` in `src/theme/gradients.css`; `card`, `glass`, `knob`, `knob-on`, `groove`, `ring-up` and `glass-bar` in `src/theme/glass.css`.
 - **To go back:** undo commit `c72fedf`.
 - **Checked:** types, lint, 145 tests, build, and 27 page views at 1360 and 390 px in headless Chrome on a test database on this computer. The contrast of 935 pieces of text was measured: all reach 4.5:1 (large text 3:1). Also a chosen option, a pressed button, open notifications, and two pages at 320 px. **Not checked:** PageSpeed, a real phone, Safari and Firefox.
+
+### Session 40: motion for the raised surfaces
+
+*31 Dec 2026.* Asked: "add same animetion", read as: add some animation to the new style.
+
+- **Pressing:** buttons, tiles, round header buttons, options and list rows sink in at once and spring back when let go. The icon of a pressed tab shrinks and springs back too.
+- **Opening a page:** cards grow their shadow as they arrive. Number tiles start level with their card and stand up one after another, then their icons pop in.
+- **Light:** it runs once round the ring of the profile picture, and crosses the largest button of a page about every 6 seconds.
+- **With a mouse:** buttons and number tiles that are links rise a little under the pointer.
+- **Not shown:** the first page of a visit still opens without entrances, so that it loads fast. People who ask for reduced motion get none of this.
+- **Where:** `--spring` and `--press` in `src/theme/shape.css`, `src/theme/motion.css`, `src/theme/glass.css`.
+- **To go back:** undo commit `41faf20`.
+- **Checked:** types, lint, 145 tests, build, and 27 page views in headless Chrome (919 pieces of text measured, all readable). Frames of the entrances, five kinds of press measured, no motion with reduced motion on. Page changes with the processor slowed 4× were about as smooth with the new motion as without, but this computer's test browser is slow at drawing. **Not checked:** smoothness on a real phone, PageSpeed, Safari and Firefox.
