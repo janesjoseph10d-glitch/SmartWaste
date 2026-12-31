@@ -30,12 +30,17 @@
   @apply rounded-[var(--radius-tile)] border border-border bg-surface;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
-/* Emerald-white capsule for the floating tab bar. */
+/* The floating tab bar: a capsule of the same glass as the cards. liquid-glass.tsx draws its rim and lens. */
 @utility glass-bar {
-  background: var(--bar-bg);
+  border-radius: 999px;
   border: 1px solid var(--bar-rim);
-  backdrop-filter: blur(18px) saturate(1.5);
+  background: var(--rim, none) 0 0 / 100% 100% no-repeat border-box, var(--bar-bg);
+  backdrop-filter: var(--bar-clear) var(--lens,);
   box-shadow: var(--bar-shadow);
+  &[data-slab] {
+    border-color: transparent;
+    box-shadow: var(--bar-float);
+  }
 }
 
 @utility btn {
@@ -227,11 +232,41 @@
       inset 0 -7px 12px -8px rgba(255, 255, 255, 0.5),
       0 5px 14px rgba(0, 0, 0, 0.32);
   }
+  /*
+   * Tabs of the floating bar. Each is as wide as its label plus an equal share of what is left, so the gaps between
+   * the labels are all the same. The droplet keeps the same distance to the bar's edge on every side.
+   */
+  .glass-tabs {
+    position: relative;
+    display: flex;
+    padding: 5px;
+  }
+  .glass-tabs a {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    height: 56px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 999px;
+    font-size: var(--text-tab);
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 300ms;
+  }
+  /* Lit from above only: the label sits where the droplet's lower glow would be. */
+  .glass-tabs .glass-drop {
+    inset-block: 5px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.08));
+  }
   [data-ready] > .glass-drop {
     visibility: visible;
   }
   /* Until the droplet has been placed. */
-  :is(.glass-nav, .glass-side):not([data-ready]) a[aria-current] {
+  :is(.glass-nav, .glass-side, .glass-tabs):not([data-ready]) a[aria-current] {
     background: rgba(255, 255, 255, 0.2);
   }
   @media (hover: hover) {
@@ -399,7 +434,6 @@ html:has(.canvas) body {
 @supports not (backdrop-filter: blur(1px)) {
   :root {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
-    --bar-bg: #f0fdf4;
   }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
@@ -419,7 +453,6 @@ html:has(.canvas) body {
   :root {
     --gradient-header: linear-gradient(90deg, #022c22, #064e3b 55%, #065f46);
     --card-bg: #f7fcf9;
-    --bar-bg: #f0fdf4;
   }
   .on-dark,
   .on-dark :is(.card, .panel-brand) {
