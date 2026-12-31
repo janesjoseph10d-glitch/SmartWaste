@@ -5,7 +5,7 @@ How this project was built with Claude Code: where it stands, what is left to do
 - **Live site:** https://smart-waste-wine.vercel.app
 - **Code:** https://github.com/janesjoseph10d-glitch/SmartWaste (public, `master` branch)
 - **Requirements:** `D:\Project\Smart_Waste_Watch_SRS_and_Build_Prompt.pdf`
-- **Last updated:** 30 Dec 2026, session 35
+- **Last updated:** 31 Dec 2026, session 37
 
 ## Contents
 
@@ -19,7 +19,7 @@ How this project was built with Claude Code: where it stands, what is left to do
    - [Phase 2: design and phone use](#phase-2-design-and-phone-use) (sessions 3–7)
    - [Phase 3: testing and sharing](#phase-3-testing-and-sharing) (sessions 8–11)
    - [Phase 4: going online](#phase-4-going-online) (sessions 12–16)
-   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–35)
+   - [Phase 5: finishing the design and the live site](#phase-5-finishing-the-design-and-the-live-site) (sessions 17–37)
 
 New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the same time.
 
@@ -33,7 +33,7 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 | --- | --- |
 | Citizen, worker and admin portals | Built and tested in a browser |
 | REST API (`/api/v1`) | Built; every route checks role and ownership again |
-| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones (sessions 6 and 29) |
+| Visual design | Slabs of liquid glass over a dark leaf canopy on every page (sessions 15, 18 and 30). Parkinsans titles and buttons (session 35), DM Sans text (session 32), larger on phones (session 34); 8/16/24 px spacing (session 9). Log-in card that turns over to greet (session 24), status labels with icons (session 26), floating tab bar on phones, of the same glass (sessions 6 and 37) |
 | Motion | Moving leaves and pollen, light that follows the pointer, a stretching header, scroll reveals and more, in `src/theme/motion.css`. The top bar hides while scrolling down (session 27). The first page of a visit is still until it has loaded (session 28). Off for reduced motion |
 | Maps | MapLibre with OpenFreeMap streets: place search, directions, four styles and full screen (session 31), green by default (session 33). Free, without keys |
 | Phone use | GPS, in-app camera and report submission work over https (sessions 3 and 4). The location button was checked with a simulated GPS fix |
@@ -52,11 +52,12 @@ New sessions go at the end of the file. Update sections 1, 2, 3 and 5 at the sam
 
 | Check | Latest result |
 | --- | --- |
-| Automated tests | 148 tests pass, database tests included (session 35). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
-| Types, lint, production build | Pass (session 35), with one intentional lint warning |
+| Automated tests | 149 tests pass, database tests included (session 36). The database tests need `TEST_DATABASE_URL`, a seeded database on this computer |
+| Types, lint, production build | Pass (session 36), with one intentional lint warning |
 | PageSpeed | Performance 95 for the start page and 97 for log-in, 100 for Accessibility, Best Practices and SEO (session 35). The privacy page was last measured in session 28 (97–100). Measured with Lighthouse on this computer, not yet confirmed on Google's own site |
 | Pages and maps in headless Chrome | 18 pages at phone and desktop size, 30 map checks and 14 checks of the glass cards pass (session 35), on a test database on this computer |
 | Workflow on Supabase | 36 of 36 checks passed on 28 Dec (sessions 12 and 13): sign-in, submit, search, approve, assign, start, complete, reopen, hotspots, 15 pages and data API access |
+| Workflow and pages on the current design | 119 API, access and workflow checks and 23 pages at 360, 390 and 1360 px pass on 31 Dec (session 36), on a test database on this computer. Buttons were not clicked one by one |
 | Full test on a local PostgreSQL | Passed on 28 Dec (session 13): 171 API, access and page checks, 73 PostgreSQL checks, 48 button and 28 sign-in checks, and 29 screens at phone, tablet and desktop size. **Not repeated since the redesign** |
 
 ---
@@ -215,6 +216,8 @@ The work was first committed to Git in session 12, so earlier sessions have no c
 | [33](#session-33-green-map) | 30 Dec | Maps in the site's greens | `94336f5` |
 | [34](#session-34-larger-text-on-phones) | 30 Dec | Larger text on phones | `f8a0109` |
 | [35](#session-35-a-typeface-like-batica-sans) | 30 Dec | Titles and buttons in Parkinsans | `b9e8d19` |
+| [36](#session-36-full-check-up) | 31 Dec | Full check-up, four small fixes | see `git log` |
+| [37](#session-37-liquid-glass-tab-bar) | 31 Dec | Liquid glass tab bar with even gaps | see `git log` |
 
 ---
 
@@ -748,3 +751,28 @@ Cause of the location complaint: once a browser blocks location for a site, it n
 - **Sizes:** as in session 34, except the start page headline: about 39 px on phones (was 48) and 58 on computers (was 76), because the letters are much wider.
 - **With a web licence for Batica Sans:** put its files in `src/app/fonts` and load them in `src/app/layout.tsx` under the same name (`--font-titles`). Nothing else has to change, but check that the wider or narrower letters still fit.
 - **Checked:** types, lint, 148 tests, build, 18 pages at 360 and 390 px, the same pages at 1360 px before three last small-phone fixes, 30 map checks and the 14 checks of session 30 (one, the version for Safari, failed once with five browsers running and passed three times by itself). PageSpeed on this computer: 95 for the start page, 97 for log-in, 100 for the rest. **Not checked:** a real phone, Safari and Firefox.
+
+### Session 36: full check-up
+
+*31 Dec 2026.* Asked: "full check up".
+
+- **Fixed, duplicates:** a report could be rejected while other reports were marked as duplicates of it, so nobody would have cleaned any of them. It is now refused, with the number of the report to put back under review first.
+- **Fixed, maps on phones:** the scale in the corner was 10 px, now 12 like the map credits.
+- **Fixed, lint:** it also read the copied MapLibre file in `public/maplibre` and showed over 1000 warnings. That file is left out now.
+- **Fixed, packages:** `minimatch`, used only by lint, had a known weakness and was updated. The 4 warnings about Prisma's command-line tool remain.
+- **Live site:** public pages open, the status page reports database and photos as working, and pages behind the log-in send visitors to it. The keep-awake task has run on 29, 30 and 31 Dec.
+- **Where:** `reviewReport` in `src/lib/services/report-service.ts`, `src/theme/map.css`, `eslint.config.mjs`.
+- **Checked:** types, lint, 149 tests (1 new), build, 119 checks of the whole workflow through the API (access by role, damaged photos, two people saving at once, exports, maps), 23 pages at 360, 390 and 1360 px, and three maps drawn in headless Chrome. **Not checked:** signing in on the live site, reset emails, PageSpeed, a real phone, Safari and Firefox.
+
+### Session 37: liquid glass tab bar
+
+*31 Dec 2026.* Asked, with a picture of the phone tab bar: "fix the padding of the bar", and make it look like liquid glass.
+
+- **Spacing:** every tab had the same width, so long labels nearly touched and short ones floated. A tab is now as wide as its label plus an equal share of the rest, so all gaps between labels are the same. The bar is 68 px high (was 82) and lines up with the cards.
+- **Glass:** the bar is a slab like the cards, with a lit rim that bends what is behind it. The pale disc is now the glass droplet of the desktop menu; it sits 6 px from the edge and stretches as it slides.
+- **Clear:** asked afterwards for clear glass, so the page now shows through the bar. It lowers the contrast of what is behind it, which pulls bright photos and buttons down and leaves the leaves as they are.
+- **Easy to read:** with pure white behind it the labels keep a contrast of 4.6:1 or better, except a chosen "Profile" (4.1:1).
+- **Where:** `TabBar` in `src/components/shell-client.tsx`, `glass-bar` and `.glass-tabs` in `src/theme/glass.css`, `--bar-*` in `src/theme/gradients.css`, `src/components/liquid-glass.tsx`.
+- **Checked:** types, lint, 137 tests (the 12 database tests were skipped), build, and the bar on a temporary page in headless Chrome at 320, 360, 390 and 500 px for all three roles, also without the lens, as in Safari. **Not checked:** the bar on the signed-in pages, a real phone, Safari and Firefox.
+- **Outage the same morning:** the live site could not reach the database after the first push. `DATABASE_URL` in Vercel held a wrong password, and a deploy uses the settings saved at that moment. This session and session 36 were undone while the cause was looked for; the old code failed as well. The address was corrected in Vercel, the site redeployed, and both sessions brought back.
+- **Remember:** `/api/v1/health` says whether the live site reaches the database and photos. Look at it after every push.
