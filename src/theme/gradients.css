@@ -51,9 +51,6 @@
   --card-rim: rgba(255, 255, 255, 0.7);
   --card-blur: none;
   --card-shadow: var(--shadow-sm), inset 0 1px 0 #ffffff;
-  --bar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(236, 253, 245, 0.8));
-  --bar-rim: rgba(255, 255, 255, 0.75);
-  --bar-shadow: 0 12px 32px rgba(2, 44, 34, 0.3), 0 2px 6px rgba(2, 44, 34, 0.14), inset 0 1px 0 #ffffff;
 }
 .on-dark,
 .on-dark .card,
@@ -85,9 +82,15 @@
   --card-blur: var(--clear);
   --panel-blur: var(--card-blur);
   --card-shadow: 0 18px 44px rgba(2, 12, 5, 0.38), inset 0 1px 0 rgba(244, 255, 232, 0.45), inset 0 -1px 0 rgba(244, 255, 232, 0.14);
-  --bar-bg: linear-gradient(180deg, rgba(58, 88, 58, 0.6), rgba(16, 38, 21, 0.68));
-  --bar-rim: rgba(236, 250, 224, 0.28);
-  --bar-shadow: 0 14px 34px rgba(2, 12, 5, 0.5), inset 0 1px 0 rgba(244, 255, 232, 0.32);
+  /* The tab bar. Pages scroll under it, photos and pale buttons too, so it dims what it shows. */
+  --bar-bg:
+    radial-gradient(60% 100% at 14% 0%, rgba(240, 255, 224, 0.14) 0%, transparent 100%),
+    radial-gradient(50% 100% at 92% 100%, rgba(214, 244, 176, 0.07) 0%, transparent 100%),
+    linear-gradient(rgba(14, 36, 20, 0.6), rgba(14, 36, 20, 0.6));
+  --bar-clear: blur(5px) saturate(1.7) brightness(0.6);
+  --bar-rim: rgba(236, 250, 224, 0.32);
+  --bar-float: 0 14px 34px rgba(2, 12, 5, 0.46), 0 3px 10px rgba(2, 12, 5, 0.28);
+  --bar-shadow: var(--bar-float), inset 0 1px 0 rgba(244, 255, 232, 0.4);
 }
 /*
  * The admin workspace: the same slabs, a little more misted and darker, because they hold tables of small text.
