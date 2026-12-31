@@ -362,6 +362,9 @@
 .map-frame .maplibregl-ctrl-attrib a {
   color: #1d2b21;
 }
+.map-frame .maplibregl-ctrl-scale {
+  font-size: 12px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .map-me::after {

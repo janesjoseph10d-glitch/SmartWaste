@@ -78,6 +78,15 @@ describe.skipIf(!local)("with a database", () => {
     await expect(mark(c.id, bad.referenceNo)).rejects.toMatchObject({ status: 400 });
   });
 
+  it("refuses to reject a report while others are duplicates of it", async () => {
+    const [copy, original] = [await report(), await report()];
+    const reject = () => reviewReport(admin, original.id, { decision: "REJECTED", note: "Not waste" });
+    await reviewReport(admin, copy.id, { decision: "DUPLICATE", duplicateOfReference: original.referenceNo, note: "Same spot" });
+    await expect(reject()).rejects.toMatchObject({ status: 400, message: expect.stringContaining(copy.referenceNo) });
+    await reviewReport(admin, copy.id, { decision: "UNDER_REVIEW", note: "Look again" });
+    await expect(reject()).resolves.toMatchObject({ status: "REJECTED" });
+  });
+
   it("lists active tasks first", async () => {
     const order = (await listWorkerTasks(worker, "ALL")).map((t) => t.taskStatus);
     expect(order.indexOf("COMPLETED")).toBeGreaterThan(-1);

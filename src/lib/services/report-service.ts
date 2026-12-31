@@ -388,6 +388,12 @@ export async function reviewReport(
       if (problem) throw badRequest(problem, { duplicateOfReference: problem });
       data.duplicateOfId = original.id;
     }
+    if (input.decision === "REJECTED") {
+      // Its duplicates count on this report being cleaned. Locked, so that none can be added in the meantime.
+      await lockReports(tx, reportId);
+      const follower = await tx.report.findFirst({ where: { duplicateOfId: reportId, status: "DUPLICATE", deletedAt: null }, select: { referenceNo: true } });
+      if (follower) throw badRequest(`${follower.referenceNo} is marked as a duplicate of this report, so nobody would clean it. Put that report back under review first.`);
+    }
     if (input.decision === "UNDER_REVIEW") {
       data.duplicateOfId = null;
       data.reviewNote = null;
